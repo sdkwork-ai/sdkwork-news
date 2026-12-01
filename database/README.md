@@ -15,6 +15,7 @@ This module is in **initialization state** for greenfield deployments:
 2. **Migrations** — `database/migrations/{engine}/` is reserved for post-GA incremental schema changes only. It is intentionally empty at initialization.
 3. **Drift** — run `pnpm db:drift:check` before release.
 
+
 ## Entity linking
 
 The news module owns entity attribution without cross-module foreign keys. The
@@ -64,8 +65,6 @@ structured pass logs; it does not change the importer's matching or SQL rules.
 ```bash
 pnpm run db:validate
 pnpm run db:materialize:contract
-pnpm run db:entities:check     # fixture entity-link extraction, no database
-pnpm run db:entities:import    # company seeds + .cache/news-items.json -> .cache/entity-links.sql
 pnpm run db:plan
 pnpm run db:init
 pnpm run db:migrate
