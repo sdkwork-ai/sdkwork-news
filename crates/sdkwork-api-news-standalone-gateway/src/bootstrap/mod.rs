@@ -1,6 +1,7 @@
 use axum::Router;
-use sdkwork_web_bootstrap::{ApiModuleRegistry, infra_public_path_prefixes};
-use tower_http::trace::TraceLayer;
+use sdkwork_web_bootstrap::{infra_public_path_prefixes, ApiModuleRegistry};
+use tower_http::trace::{DefaultOnRequest, DefaultOnResponse, TraceLayer};
+use tracing::Level;
 
 use sdkwork_api_news_assembly::assemble_api_router;
 use sdkwork_iam_web_adapter::{
@@ -28,5 +29,15 @@ pub async fn create_app() -> Result<Router, anyhow::Error> {
             &["SDKWORK_NEWS_ENVIRONMENT"],
             &["SDKWORK_CORS_ALLOWED_ORIGINS"],
         ))
-        .layer(TraceLayer::new_for_http()))
+        // Probe/scrape paths (`/healthz`, `/readyz`, `/livez`, `/metrics`) are
+        // hit on short fixed intervals and must not reach the request log.
+        .layer(
+            TraceLayer::new_for_http()
+                .make_span_with(|_request: &axum::http::Request<_>| {
+                    tracing::span!(Level::INFO, "request")
+                })
+                .on_request(DefaultOnRequest::new().level(Level::INFO))
+                .on_response(DefaultOnResponse::new().level(Level::INFO))
+                .on_failure(tower_http::trace::DefaultOnFailure::new().level(Level::ERROR)),
+        ))
 }
