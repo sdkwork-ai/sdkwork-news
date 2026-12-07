@@ -35,5 +35,5 @@ export function applyH5Theme(theme: NewsH5Theme): void {
   root.style.colorScheme = resolved;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", resolved === "dark" ? "#070f1d" : "#f3f6fc");
+    ?.setAttribute("content", resolved === "dark" ? "#151517" : "#f3f6fc");
 }

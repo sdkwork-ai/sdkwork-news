@@ -111,42 +111,42 @@ abstract final class NewsTheme {
     final scheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFFFF8A7E),
       brightness: Brightness.dark,
-      surface: const Color(0xFF1B1F1C),
+      surface: const Color(0xFF1C1C1F),
     );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme.copyWith(
         primary: const Color(0xFFFF8A7E),
         onPrimary: const Color(0xFF4A0F0A),
-        surface: const Color(0xFF1B1F1C),
-        onSurface: const Color(0xFFE7ECE9),
-        outline: const Color(0xFF3A4540),
+        surface: const Color(0xFF1C1C1F),
+        onSurface: const Color(0xFFECECEF),
+        outline: const Color(0xFF3A3A42),
       ),
-      scaffoldBackgroundColor: const Color(0xFF111512),
+      scaffoldBackgroundColor: const Color(0xFF151517),
       fontFamilyFallback: const [
         'PingFang SC',
         'Microsoft YaHei',
         'sans-serif',
       ],
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF1B1F1C),
-        foregroundColor: Color(0xFFE7ECE9),
+        backgroundColor: Color(0xFF1C1C1F),
+        foregroundColor: Color(0xFFECECEF),
         elevation: 0,
         surfaceTintColor: Colors.transparent,
       ),
       cardTheme: const CardThemeData(
-        color: Color(0xFF1B1F1C),
+        color: Color(0xFF1C1C1F),
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(6)),
-          side: BorderSide(color: Color(0xFF3A4540)),
+          side: BorderSide(color: Color(0xFF3A3A42)),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 66,
-        backgroundColor: const Color(0xFF1B1F1C),
-        indicatorColor: const Color(0xFF4B2622),
+        backgroundColor: const Color(0xFF1C1C1F),
+        indicatorColor: const Color(0xFF3A211E),
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
@@ -155,29 +155,29 @@ abstract final class NewsTheme {
                 states.contains(WidgetState.selected) ? FontWeight.w700 : null,
             color: states.contains(WidgetState.selected)
                 ? const Color(0xFFFF8A7E)
-                : const Color(0xFFA7B2AC),
+                : const Color(0xFF9A9AA3),
           ),
         ),
       ),
       dividerTheme: const DividerThemeData(
-        color: Color(0xFF3A4540),
+        color: Color(0xFF3A3A42),
         thickness: 1,
         space: 1,
       ),
       inputDecorationTheme: const InputDecorationTheme(
         filled: true,
-        fillColor: Color(0xFF1B211E),
+        fillColor: Color(0xFF1F1F23),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(6)),
-          borderSide: BorderSide(color: Color(0xFF3A4540)),
+          borderSide: BorderSide(color: Color(0xFF3A3A42)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(6)),
-          borderSide: BorderSide(color: Color(0xFF3A4540)),
+          borderSide: BorderSide(color: Color(0xFF3A3A42)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(6)),
-          borderSide: BorderSide(color: Color(0xFF65C8A7), width: 1.4),
+          borderSide: BorderSide(color: Color(0xFFFF8A7E), width: 1.4),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
