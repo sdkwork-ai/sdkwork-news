@@ -22,6 +22,7 @@ import {
 import type {
   NewsAccountLocalState,
 } from "@sdkwork/news-account-react";
+import { newsAccountAccentLabel } from "@sdkwork/news-account-react";
 import type { NewsAccountProfile } from "@sdkwork/news-account-service";
 import type { NewsPcAccountPage } from "./account-detail.js";
 
@@ -63,7 +64,7 @@ export function NewsPcAccountOverview({
     <AccountGroup title="偏好设置">
       <AccountRow icon={Bell} label="通知与提醒" onClick={() => onOpen("notifications")} value={localState.notifications.enabled ? "重要更新" : "已关闭"} />
       <AccountRow icon={Languages} label="语言与地区" onClick={() => onOpen("language")} value={localState.language === "zh-CN" ? "简体中文" : "English"} />
-      <AccountRow icon={Moon} label="显示与外观" onClick={() => onOpen("appearance")} value={appearanceLabel(localState.appearance)} />
+      <AccountRow icon={Moon} label="显示与外观" onClick={() => onOpen("appearance")} value={`${newsAccountAccentLabel(localState.accent)} · ${appearanceLabel(localState.appearance)}`} />
     </AccountGroup>
     <AccountGroup title="账号与支持">
       <AccountRow icon={Shield} label="隐私控制" onClick={() => onOpen("privacy")} value="标准保护" />

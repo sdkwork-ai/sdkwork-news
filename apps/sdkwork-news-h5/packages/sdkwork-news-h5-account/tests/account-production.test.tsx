@@ -66,7 +66,7 @@ describe("NewsH5Account production state", () => {
       { button: /智能体用量/, heading: "智能体用量" },
       { button: /通知与提醒/, heading: "通知与提醒" },
       { button: /语言与地区/, heading: "语言与地区" },
-      { button: /显示与外观/, heading: "显示与外观" },
+      { button: /显示与外观/, heading: "主题与外观" },
       { button: /隐私控制/, heading: "隐私控制" },
       { button: /账号安全/, heading: "账号安全" },
       { button: /登录设备/, heading: "登录设备" },
@@ -137,7 +137,7 @@ describe("NewsH5Account production state", () => {
     expect(screen.getByText("林然")).toBeInTheDocument();
   });
 
-  it("persists appearance choices through the injected storage port", () => {
+  it("persists theme choices through the injected storage port", () => {
     const values = new Map<string, string>();
     const storage = {
       getItem: (key: string) => values.get(key) ?? null,
@@ -147,10 +147,11 @@ describe("NewsH5Account production state", () => {
     const first = render(<NewsH5Account demoMode storage={storage} />);
     fireEvent.click(screen.getByRole("button", { name: /显示与外观/ }));
     fireEvent.click(screen.getByRole("radio", { name: /深色/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /青空蓝/ }));
     fireEvent.click(screen.getByRole("button", { name: "返回我的" }));
-    expect(screen.getByRole("button", { name: /显示与外观深色/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /显示与外观.*青空蓝.*深色/ })).toBeInTheDocument();
     first.unmount();
     render(<NewsH5Account demoMode storage={storage} />);
-    expect(screen.getByRole("button", { name: /显示与外观深色/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /显示与外观.*青空蓝.*深色/ })).toBeInTheDocument();
   });
 });

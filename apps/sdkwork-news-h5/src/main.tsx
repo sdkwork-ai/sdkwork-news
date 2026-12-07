@@ -3,6 +3,10 @@ import ReactDOM from "react-dom/client";
 import { createNewsBrowserRuntime } from "@sdkwork/news-runtime";
 import App from "./App";
 import "./styles.css";
+import "./theme.css";
+import { applyH5Theme, readInitialH5Theme } from "./theme";
+
+applyH5Theme(readInitialH5Theme(window.localStorage));
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 

@@ -3,6 +3,10 @@ import ReactDOM from "react-dom/client";
 import { createNewsBrowserRuntime } from "@sdkwork/news-runtime";
 import App from "./App";
 import "./index.css";
+import "./theme.css";
+import { applyPcTheme, readInitialPcTheme } from "./theme";
+
+applyPcTheme(readInitialPcTheme(window.localStorage));
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 

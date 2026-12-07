@@ -4,7 +4,27 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3f6fc" />
     <title>News</title>
+    <script>
+      (function () {
+        try {
+          var stored = JSON.parse(window.localStorage.getItem("sdkwork.news.ui.theme") || "{}");
+          var accent = stored.accent;
+          var appearance = stored.appearance;
+          var dark = appearance === "dark"
+            || (appearance !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var root = document.documentElement;
+          root.dataset.newsTheme = dark ? "dark" : "light";
+          root.dataset.newsAccent = accent === "cyan" || accent === "violet"
+            || accent === "emerald" || accent === "amber" ? accent : "blue";
+          root.style.colorScheme = dark ? "dark" : "light";
+        } catch (error) {
+          document.documentElement.dataset.newsTheme = "light";
+          document.documentElement.dataset.newsAccent = "blue";
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

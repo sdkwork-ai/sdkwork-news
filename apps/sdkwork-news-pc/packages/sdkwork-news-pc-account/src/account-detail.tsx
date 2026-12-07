@@ -16,6 +16,7 @@ import {
   LoaderCircle,
   MonitorSmartphone,
   Moon,
+  Palette,
   RefreshCw,
   ShieldCheck,
   Smartphone,
@@ -28,6 +29,14 @@ import type {
   NewsAccountContentItem,
   NewsAccountController,
   NewsAccountLocalStateController,
+  NewsAccountTheme,
+} from "@sdkwork/news-account-react";
+import {
+  NEWS_ACCOUNT_ACCENT_OPTIONS,
+  newsAccountAccentLabel,
+  newsAccountAppearanceLabel,
+  type NewsAccountAccent,
+  type NewsAccountAppearance,
 } from "@sdkwork/news-account-react";
 import type {
   NewsAccountProfile,
@@ -53,7 +62,7 @@ export type NewsPcAccountPage =
 
 const PAGE_TITLES: Record<NewsPcAccountPage, string> = {
   about: "关于 SDKWork News",
-  appearance: "显示与外观",
+  appearance: "主题与外观",
   devices: "登录设备",
   help: "帮助与支持",
   history: "阅读历史",
@@ -73,13 +82,14 @@ interface DetailProps {
   demoMode: boolean;
   local: NewsAccountLocalStateController;
   onBack(): void;
+  onThemeChange?(theme: NewsAccountTheme): void;
   page: NewsPcAccountPage;
   profile: NewsAccountProfile;
   service?: NewsAccountService;
 }
 
 export function NewsPcAccountDetail(props: DetailProps) {
-  const { controller, demoMode, local, onBack, page, profile, service } = props;
+  const { controller, demoMode, local, onBack, onThemeChange, page, profile, service } = props;
   return <div className={`news-pc-account-detail is-${local.state.appearance}`}>
     <header><button aria-label="返回我的" onClick={onBack} type="button"><ArrowLeft size={18} />返回</button><h1>{PAGE_TITLES[page]}</h1><span /></header>
     <main>
@@ -91,7 +101,7 @@ export function NewsPcAccountDetail(props: DetailProps) {
       {page === "usage" && <UsageDetail demoMode={demoMode} />}
       {page === "notifications" && <NotificationsDetail local={local} />}
       {page === "language" && <LanguageDetail local={local} />}
-      {page === "appearance" && <AppearanceDetail local={local} />}
+      {page === "appearance" && <AppearanceDetail local={local} onThemeChange={onThemeChange} />}
       {page === "privacy" && <PrivacyDetail local={local} />}
       {page === "security" && <SecurityDetail controller={controller} demoMode={demoMode} />}
       {page === "devices" && <DevicesDetail demoMode={demoMode} local={local} service={service} />}
@@ -154,8 +164,65 @@ function LanguageDetail({ local }: { local: NewsAccountLocalStateController }) {
   return <section className="news-pc-account-panel"><ChoiceRow checked={local.state.language === "zh-CN"} description="简体中文（中国）" label="简体中文" onClick={() => local.update((current) => ({ ...current, language: "zh-CN" }))} /><ChoiceRow checked={local.state.language === "en-US"} description="English (United States)" label="English" onClick={() => local.update((current) => ({ ...current, language: "en-US" }))} /><p className="news-pc-account-note"><Languages size={14} />新闻内容保留原文，智能体输出会优先使用所选语言。</p></section>;
 }
 
-function AppearanceDetail({ local }: { local: NewsAccountLocalStateController }) {
-  return <section className="news-pc-account-panel"><ChoiceRow checked={local.state.appearance === "system"} description="根据设备外观自动切换" label="跟随系统" onClick={() => local.update((current) => ({ ...current, appearance: "system" }))} /><ChoiceRow checked={local.state.appearance === "light"} description="始终使用浅色界面" label="浅色" onClick={() => local.update((current) => ({ ...current, appearance: "light" }))} /><ChoiceRow checked={local.state.appearance === "dark"} description="降低暗光环境下的视觉亮度" label="深色" onClick={() => local.update((current) => ({ ...current, appearance: "dark" }))} /></section>;
+function AppearanceDetail({
+  local,
+  onThemeChange,
+}: {
+  local: NewsAccountLocalStateController;
+  onThemeChange?(theme: NewsAccountTheme): void;
+}) {
+  const { accent, appearance } = local.state;
+  const chooseAccent = (next: NewsAccountAccent) => {
+    local.update((current) => ({ ...current, accent: next }));
+    onThemeChange?.({ accent: next, appearance });
+  };
+  const chooseAppearance = (next: NewsAccountAppearance) => {
+    local.update((current) => ({ ...current, appearance: next }));
+    onThemeChange?.({ accent, appearance: next });
+  };
+  return <>
+    <section className={`news-pc-theme-preview is-${appearance}`}>
+      <div className="news-pc-theme-preview__window" aria-hidden="true">
+        <div className="news-pc-theme-preview__bar"><i /><i /><i /></div>
+        <div className="news-pc-theme-preview__body">
+          <div className="news-pc-theme-preview__nav"><i /><i /><i /><i /></div>
+          <div className="news-pc-theme-preview__canvas">
+            <span className="news-pc-theme-preview__eyebrow" />
+            <span className="news-pc-theme-preview__title" />
+            <span className="news-pc-theme-preview__line" />
+            <span className="news-pc-theme-preview__line is-short" />
+            <div className="news-pc-theme-preview__cards"><i /><i /><i /></div>
+          </div>
+        </div>
+      </div>
+      <p>{newsAccountAccentLabel(accent)} · {newsAccountAppearanceLabel(appearance)}，切换后立即生效</p>
+    </section>
+
+    <section className="news-pc-account-panel">
+      <div className="news-pc-account-detail__heading"><Palette size={19} /><div><h2>主题色</h2><p>用于按钮、链接与重点信息</p></div></div>
+      <div className="news-pc-theme-swatches" role="radiogroup" aria-label="主题色">
+        {NEWS_ACCOUNT_ACCENT_OPTIONS.map((option) => <button
+          aria-checked={accent === option.accent}
+          className={accent === option.accent ? "news-pc-theme-swatch is-checked" : "news-pc-theme-swatch"}
+          key={option.accent}
+          onClick={() => chooseAccent(option.accent)}
+          role="radio"
+          type="button"
+        >
+          <span className="news-pc-theme-swatch__dot" data-accent={option.accent} />
+          <span className="news-pc-theme-swatch__copy"><strong>{option.label}</strong><small>{option.description}</small></span>
+          {accent === option.accent && <Check size={17} />}
+        </button>)}
+      </div>
+    </section>
+
+    <section className="news-pc-account-panel">
+      <div className="news-pc-account-detail__heading"><Moon size={19} /><div><h2>外观模式</h2><p>深浅色会同步应用到所有页面</p></div></div>
+      <ChoiceRow checked={appearance === "system"} description="根据设备外观自动切换" label="跟随系统" onClick={() => chooseAppearance("system")} />
+      <ChoiceRow checked={appearance === "light"} description="始终使用浅色界面" label="浅色" onClick={() => chooseAppearance("light")} />
+      <ChoiceRow checked={appearance === "dark"} description="降低暗光环境下的视觉亮度" label="深色" onClick={() => chooseAppearance("dark")} />
+    </section>
+  </>;
 }
 
 function PrivacyDetail({ local }: { local: NewsAccountLocalStateController }) {

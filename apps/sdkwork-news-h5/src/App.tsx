@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   NewsH5Account,
+  writeNewsH5Theme,
   type NewsH5AccountStorage,
+  type NewsH5Theme,
 } from "@sdkwork/news-h5-account";
 import { NewsH5AiStore } from "@sdkwork/news-h5-ai-store";
 import { NewsH5Assistant } from "@sdkwork/news-h5-assistant";
@@ -15,6 +17,7 @@ import type { NewsAccountService } from "@sdkwork/news-account-service";
 import type { AiStoreService } from "@sdkwork/news-ai-store-service";
 import type { NewsCommentsService } from "@sdkwork/news-comments-service";
 import type { NewsFeedService } from "@sdkwork/news-feed-service";
+import { applyH5Theme, readInitialH5Theme } from "./theme";
 
 export interface NewsH5AppProps {
   accountDemoMode: boolean;
@@ -43,10 +46,26 @@ export default function App({
 }: NewsH5AppProps) {
   const [tab, setTab] = useState<NewsH5Tab>("news");
   const [secondaryPage, setSecondaryPage] = useState(false);
+  const [theme, setTheme] = useState<NewsH5Theme>(() => readInitialH5Theme(accountStorage));
   const changeTab = (nextTab: NewsH5Tab) => {
     setTab(nextTab);
     setSecondaryPage(false);
   };
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => applyH5Theme(theme);
+    apply();
+    if (theme.appearance === "system") {
+      media.addEventListener("change", apply);
+      return () => media.removeEventListener("change", apply);
+    }
+    return undefined;
+  }, [theme]);
+  const handleThemeChange = useCallback((next: NewsH5Theme) => {
+    setTheme(next);
+    writeNewsH5Theme(accountStorage ?? window.localStorage, next);
+  }, [accountStorage]);
+
   return <NewsH5Shell activeTab={tab} onTabChange={changeTab} showTabBar={!secondaryPage}>
     {tab === "assistant" && (
       <NewsH5Assistant demoMode={assistantDemoMode} service={agentService} onSecondaryPageChange={setSecondaryPage} />
@@ -71,6 +90,7 @@ export default function App({
       <NewsH5Account
         demoMode={accountDemoMode}
         onSecondaryPageChange={setSecondaryPage}
+        onThemeChange={handleThemeChange}
         service={accountService}
         storage={accountStorage}
       />

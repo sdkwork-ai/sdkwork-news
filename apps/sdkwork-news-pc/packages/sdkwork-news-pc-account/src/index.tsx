@@ -10,6 +10,7 @@ import {
   useNewsAccountController,
   useNewsAccountLocalState,
   type NewsAccountStorage,
+  type NewsAccountTheme,
 } from "@sdkwork/news-account-react";
 import type {
   NewsAccountProfile,
@@ -31,12 +32,14 @@ const DEMO_PROFILE: NewsAccountProfile = {
 
 export interface NewsPcAccountProps {
   demoMode?: boolean;
+  onThemeChange?(theme: NewsAccountTheme): void;
   service?: NewsAccountService;
   storage?: NewsAccountStorage;
 }
 
 export function NewsPcAccount({
   demoMode = false,
+  onThemeChange,
   service,
   storage,
 }: NewsPcAccountProps) {
@@ -56,6 +59,7 @@ export function NewsPcAccount({
       demoMode={demoMode}
       local={local}
       onBack={() => setPage(undefined)}
+      onThemeChange={onThemeChange}
       page={page}
       profile={profile}
       service={service}
@@ -118,4 +122,17 @@ function AccountState({
 }
 
 export type { NewsAccountStorage as NewsPcAccountStorage } from "@sdkwork/news-account-react";
+export {
+  DEFAULT_NEWS_ACCOUNT_THEME as DEFAULT_NEWS_PC_THEME,
+  NEWS_ACCOUNT_ACCENT_OPTIONS as NEWS_PC_ACCENT_OPTIONS,
+  NEWS_ACCOUNT_THEME_STORAGE_KEY as NEWS_PC_THEME_STORAGE_KEY,
+  newsAccountAccentLabel as newsPcAccentLabel,
+  newsAccountAppearanceLabel as newsPcAppearanceLabel,
+  readNewsAccountTheme as readNewsPcTheme,
+  resolveNewsAccountTheme as resolveNewsPcTheme,
+  writeNewsAccountTheme as writeNewsPcTheme,
+  type NewsAccountAccent as NewsPcAccent,
+  type NewsAccountAppearance as NewsPcAppearance,
+  type NewsAccountTheme as NewsPcTheme,
+} from "@sdkwork/news-account-react";
 export default NewsPcAccount;

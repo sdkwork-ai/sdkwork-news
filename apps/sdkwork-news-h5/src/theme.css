@@ -1,0 +1,248 @@
+/*
+ * SDKWork News design tokens.
+ *
+ * Keep in sync with apps/sdkwork-news-h5/src/theme.css.
+ * The root element carries:
+ *   data-news-theme="light" | "dark"
+ *   data-news-accent="blue" | "cyan" | "violet" | "emerald" | "amber"
+ * The default look is the tech-blue theme in light mode.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Accent: tech blue (default) */
+  --nw-accent: #1d4ed8;
+  --nw-accent-bright: #2563eb;
+  --nw-accent-solid: #2563eb;
+  --nw-accent-solid-hover: #1d4ed8;
+  --nw-accent-on-deep: #8db8ff;
+  --nw-accent-soft: #e8f0ff;
+  --nw-accent-line: #c3d7ff;
+  --nw-accent-deep: #0d2a5c;
+  --nw-accent-glow: rgba(37, 99, 235, 0.3);
+  --nw-accent-glow-soft: rgba(37, 99, 235, 0.12);
+  --nw-on-accent: #ffffff;
+
+  /* Surfaces and lines */
+  --nw-bg: #f3f6fc;
+  --nw-surface: #ffffff;
+  --nw-surface-soft: #f8fafd;
+  --nw-surface-sunken: #eef3fa;
+  --nw-surface-hover: #eff4fb;
+  --nw-surface-active: #e6eef9;
+  --nw-surface-glass: rgba(255, 255, 255, 0.96);
+  --nw-line-soft: #eef2f8;
+  --nw-line: #e1e8f2;
+  --nw-line-strong: #cbd7e7;
+
+  /* Text */
+  --nw-ink: #0e1a2c;
+  --nw-ink-2: #35445c;
+  --nw-muted: #65758c;
+  --nw-faint: #8b99ac;
+  --nw-subtle: #a7b4c4;
+
+  /* Deep brand surfaces (title bar, hero, dark cards) */
+  --nw-deep: #07182f;
+  --nw-deep-2: #0d2444;
+  --nw-deep-3: #16345c;
+  --nw-on-deep: #ffffff;
+  --nw-on-deep-2: #d3e0f2;
+  --nw-on-deep-3: #93a9c6;
+
+  /* Status */
+  --nw-success: #0f9f6e;
+  --nw-success-soft: #e3f8ef;
+  --nw-warning: #b7791f;
+  --nw-warning-soft: #fdf3e1;
+  --nw-danger: #d14343;
+  --nw-danger-strong: #b42318;
+  --nw-danger-soft: #fdecec;
+  --nw-danger-line: #f3c2c0;
+
+  /* Overlays and shadows */
+  --nw-overlay: rgba(4, 13, 29, 0.58);
+  --nw-hero-overlay: rgba(4, 12, 26, 0.92);
+  --nw-shadow-color: rgba(15, 39, 80, 0.1);
+  --nw-shadow-color-soft: rgba(15, 39, 80, 0.06);
+  --nw-shadow-color-strong: rgba(5, 18, 40, 0.32);
+}
+
+:root[data-news-theme="dark"] {
+  color-scheme: dark;
+
+  --nw-accent: #7fb1ff;
+  --nw-accent-bright: #a9c8ff;
+  --nw-accent-solid: #2f6bff;
+  --nw-accent-solid-hover: #4f8dff;
+  --nw-accent-on-deep: #9cc2ff;
+  --nw-accent-soft: rgba(79, 141, 255, 0.16);
+  --nw-accent-line: rgba(79, 141, 255, 0.34);
+  --nw-accent-deep: #0d2350;
+  --nw-accent-glow: rgba(79, 141, 255, 0.32);
+  --nw-accent-glow-soft: rgba(79, 141, 255, 0.14);
+
+  --nw-bg: #070f1d;
+  --nw-surface: #0d1a2e;
+  --nw-surface-soft: #101f36;
+  --nw-surface-sunken: #0a1526;
+  --nw-surface-hover: #15263f;
+  --nw-surface-active: #1b3050;
+  --nw-surface-glass: rgba(13, 26, 46, 0.94);
+  --nw-line-soft: #182941;
+  --nw-line: #21334c;
+  --nw-line-strong: #31496a;
+
+  --nw-ink: #eaf1fb;
+  --nw-ink-2: #c2d0e3;
+  --nw-muted: #8da0ba;
+  --nw-faint: #6c7f99;
+  --nw-subtle: #566b87;
+
+  --nw-deep: #050b15;
+  --nw-deep-2: #0a1729;
+  --nw-deep-3: #10233d;
+  --nw-on-deep: #f3f8ff;
+  --nw-on-deep-2: #c6d6ea;
+  --nw-on-deep-3: #8fa5c2;
+
+  --nw-success: #34d399;
+  --nw-success-soft: rgba(52, 211, 153, 0.14);
+  --nw-warning: #f0b34f;
+  --nw-warning-soft: rgba(240, 179, 79, 0.14);
+  --nw-danger: #ff7b7b;
+  --nw-danger-strong: #ff9b9b;
+  --nw-danger-soft: rgba(255, 123, 123, 0.13);
+  --nw-danger-line: rgba(255, 123, 123, 0.34);
+
+  --nw-overlay: rgba(2, 7, 16, 0.74);
+  --nw-hero-overlay: rgba(2, 7, 15, 0.94);
+  --nw-shadow-color: rgba(0, 0, 0, 0.46);
+  --nw-shadow-color-soft: rgba(0, 0, 0, 0.3);
+  --nw-shadow-color-strong: rgba(0, 0, 0, 0.66);
+}
+
+/* Accent palettes ------------------------------------------------------- */
+
+:root[data-news-accent="cyan"] {
+  --nw-accent: #0e7490;
+  --nw-accent-bright: #0891b2;
+  --nw-accent-solid: #0891b2;
+  --nw-accent-solid-hover: #0e7490;
+  --nw-accent-on-deep: #63dbee;
+  --nw-accent-soft: #e0f7fb;
+  --nw-accent-line: #b5e8f2;
+  --nw-accent-deep: #083a47;
+  --nw-accent-glow: rgba(8, 145, 178, 0.3);
+  --nw-accent-glow-soft: rgba(8, 145, 178, 0.12);
+}
+
+:root[data-news-accent="violet"] {
+  --nw-accent: #6d28d9;
+  --nw-accent-bright: #7c3aed;
+  --nw-accent-solid: #7c3aed;
+  --nw-accent-solid-hover: #6d28d9;
+  --nw-accent-on-deep: #b79aff;
+  --nw-accent-soft: #f1eaff;
+  --nw-accent-line: #ded0ff;
+  --nw-accent-deep: #2a1358;
+  --nw-accent-glow: rgba(124, 58, 237, 0.3);
+  --nw-accent-glow-soft: rgba(124, 58, 237, 0.12);
+}
+
+:root[data-news-accent="emerald"] {
+  --nw-accent: #0b7a55;
+  --nw-accent-bright: #0f9f6e;
+  --nw-accent-solid: #0f9f6e;
+  --nw-accent-solid-hover: #0b7a55;
+  --nw-accent-on-deep: #6fe0b5;
+  --nw-accent-soft: #e3f8f0;
+  --nw-accent-line: #b8ebd9;
+  --nw-accent-deep: #083b2a;
+  --nw-accent-glow: rgba(15, 159, 110, 0.28);
+  --nw-accent-glow-soft: rgba(15, 159, 110, 0.11);
+}
+
+:root[data-news-accent="amber"] {
+  --nw-accent: #b45309;
+  --nw-accent-bright: #d97706;
+  --nw-accent-solid: #d97706;
+  --nw-accent-solid-hover: #b45309;
+  --nw-accent-on-deep: #f7c166;
+  --nw-accent-soft: #fdf1dc;
+  --nw-accent-line: #f2d6a2;
+  --nw-accent-deep: #4a2a05;
+  --nw-accent-glow: rgba(217, 119, 6, 0.28);
+  --nw-accent-glow-soft: rgba(217, 119, 6, 0.11);
+}
+
+:root[data-news-theme="dark"][data-news-accent="cyan"] {
+  --nw-accent: #4fd6e8;
+  --nw-accent-bright: #8ae8f5;
+  --nw-accent-solid: #0891b2;
+  --nw-accent-solid-hover: #22b6d4;
+  --nw-accent-on-deep: #7fe6f4;
+  --nw-accent-soft: rgba(8, 145, 178, 0.18);
+  --nw-accent-line: rgba(34, 211, 238, 0.35);
+  --nw-accent-deep: #062f3b;
+  --nw-accent-glow: rgba(34, 211, 238, 0.32);
+  --nw-accent-glow-soft: rgba(34, 211, 238, 0.14);
+}
+
+:root[data-news-theme="dark"][data-news-accent="violet"] {
+  --nw-accent: #b79aff;
+  --nw-accent-bright: #d3c4ff;
+  --nw-accent-solid: #7c3aed;
+  --nw-accent-solid-hover: #9461ff;
+  --nw-accent-on-deep: #c9b2ff;
+  --nw-accent-soft: rgba(124, 58, 237, 0.18);
+  --nw-accent-line: rgba(167, 139, 250, 0.35);
+  --nw-accent-deep: #24104d;
+  --nw-accent-glow: rgba(167, 139, 250, 0.32);
+  --nw-accent-glow-soft: rgba(167, 139, 250, 0.14);
+}
+
+:root[data-news-theme="dark"][data-news-accent="emerald"] {
+  --nw-accent: #4ad6a6;
+  --nw-accent-bright: #86efc4;
+  --nw-accent-solid: #0f9f6e;
+  --nw-accent-solid-hover: #22c48b;
+  --nw-accent-on-deep: #7ce9c0;
+  --nw-accent-soft: rgba(15, 159, 110, 0.16);
+  --nw-accent-line: rgba(52, 211, 153, 0.32);
+  --nw-accent-deep: #072f22;
+  --nw-accent-glow: rgba(52, 211, 153, 0.3);
+  --nw-accent-glow-soft: rgba(52, 211, 153, 0.13);
+}
+
+:root[data-news-theme="dark"][data-news-accent="amber"] {
+  --nw-accent: #f3b34d;
+  --nw-accent-bright: #fbd38d;
+  --nw-accent-solid: #d97706;
+  --nw-accent-solid-hover: #f59e0b;
+  --nw-accent-on-deep: #f8c97a;
+  --nw-accent-soft: rgba(217, 119, 6, 0.16);
+  --nw-accent-line: rgba(251, 191, 36, 0.32);
+  --nw-accent-deep: #3d2305;
+  --nw-accent-glow: rgba(251, 191, 36, 0.3);
+  --nw-accent-glow-soft: rgba(251, 191, 36, 0.13);
+}
+
+/* Global canvas --------------------------------------------------------- */
+
+html,
+body {
+  background: var(--nw-bg);
+  color: var(--nw-ink);
+}
+
+::selection {
+  background: var(--nw-accent-soft);
+  color: var(--nw-accent);
+}
+
+:root[data-news-theme="dark"] ::selection {
+  background: var(--nw-accent-line);
+  color: var(--nw-on-deep);
+}

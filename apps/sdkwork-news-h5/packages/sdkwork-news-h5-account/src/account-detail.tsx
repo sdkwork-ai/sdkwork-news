@@ -16,6 +16,7 @@ import {
   LoaderCircle,
   MonitorSmartphone,
   Moon,
+  Palette,
   RefreshCw,
   ShieldCheck,
   Smartphone,
@@ -23,16 +24,21 @@ import {
   UserRound,
   Wifi,
 } from "lucide-react";
-import type { NewsAccountController } from "@sdkwork/news-account-react";
+import type { NewsAccountController, NewsAccountTheme } from "@sdkwork/news-account-react";
+import {
+  NEWS_ACCOUNT_ACCENT_OPTIONS,
+  newsAccountAccentLabel,
+  newsAccountAppearanceLabel,
+  type NewsAccountAccent,
+  type NewsAccountAppearance,
+} from "@sdkwork/news-account-react";
 import type {
   NewsAccountProfile,
   NewsAccountService,
   NewsAccountSession,
 } from "@sdkwork/news-account-service";
-import type {
-  NewsAccountContentItem,
-  NewsH5AccountLocalStateController,
-} from "./account-local-state.js";
+import type { NewsAccountContentItem, NewsH5AccountLocalStateController } from "./account-local-state.js";
+import { useResolvedAppearance } from "./use-resolved-appearance.js";
 
 export type NewsH5AccountPage =
   | "about"
@@ -52,7 +58,7 @@ export type NewsH5AccountPage =
 
 const PAGE_TITLES: Record<NewsH5AccountPage, string> = {
   about: "关于 SDKWork News",
-  appearance: "显示与外观",
+  appearance: "主题与外观",
   devices: "登录设备",
   help: "帮助与支持",
   history: "阅读历史",
@@ -72,6 +78,7 @@ export interface NewsH5AccountDetailProps {
   demoMode: boolean;
   local: NewsH5AccountLocalStateController;
   onBack(): void;
+  onThemeChange?(theme: NewsAccountTheme): void;
   page: NewsH5AccountPage;
   profile: NewsAccountProfile;
   service?: NewsAccountService;
@@ -82,11 +89,13 @@ export function NewsH5AccountDetail({
   demoMode,
   local,
   onBack,
+  onThemeChange,
   page,
   profile,
   service,
 }: NewsH5AccountDetailProps) {
-  return <div className={`news-h5-account-detail is-${local.state.appearance}`}>
+  const appearance = useResolvedAppearance();
+  return <div className={`news-h5-account-detail is-${appearance}`}>
     <header>
       <button aria-label="返回我的" onClick={onBack} title="返回" type="button"><ArrowLeft size={20} /></button>
       <h1>{PAGE_TITLES[page]}</h1>
@@ -105,7 +114,7 @@ export function NewsH5AccountDetail({
       {page === "usage" && <UsageDetail demoMode={demoMode} />}
       {page === "notifications" && <NotificationsDetail local={local} />}
       {page === "language" && <LanguageDetail local={local} />}
-      {page === "appearance" && <AppearanceDetail local={local} />}
+      {page === "appearance" && <AppearanceDetail local={local} onThemeChange={onThemeChange} />}
       {page === "privacy" && <PrivacyDetail local={local} />}
       {page === "security" && <SecurityDetail controller={controller} demoMode={demoMode} />}
       {page === "devices" && <DevicesDetail demoMode={demoMode} local={local} service={service} />}
@@ -220,12 +229,62 @@ function LanguageDetail({ local }: { local: NewsH5AccountLocalStateController })
   </section>;
 }
 
-function AppearanceDetail({ local }: { local: NewsH5AccountLocalStateController }) {
-  return <section className="news-h5-account-panel">
-    <ChoiceRow checked={local.state.appearance === "system"} description="根据设备外观自动切换" label="跟随系统" onClick={() => local.update((current) => ({ ...current, appearance: "system" }))} />
-    <ChoiceRow checked={local.state.appearance === "light"} description="始终使用浅色界面" label="浅色" onClick={() => local.update((current) => ({ ...current, appearance: "light" }))} />
-    <ChoiceRow checked={local.state.appearance === "dark"} description="降低暗光环境下的视觉亮度" label="深色" onClick={() => local.update((current) => ({ ...current, appearance: "dark" }))} />
-  </section>;
+function AppearanceDetail({
+  local,
+  onThemeChange,
+}: {
+  local: NewsH5AccountLocalStateController;
+  onThemeChange?(theme: NewsAccountTheme): void;
+}) {
+  const { accent, appearance } = local.state;
+  const chooseAccent = (next: NewsAccountAccent) => {
+    local.update((current) => ({ ...current, accent: next }));
+    onThemeChange?.({ accent: next, appearance });
+  };
+  const chooseAppearance = (next: NewsAccountAppearance) => {
+    local.update((current) => ({ ...current, appearance: next }));
+    onThemeChange?.({ accent, appearance: next });
+  };
+  return <>
+    <section className={`news-h5-theme-preview is-${appearance}`}>
+      <div className="news-h5-theme-preview__window" aria-hidden="true">
+        <div className="news-h5-theme-preview__bar"><i /><i /><i /></div>
+        <div className="news-h5-theme-preview__body">
+          <span className="news-h5-theme-preview__eyebrow" />
+          <span className="news-h5-theme-preview__title" />
+          <span className="news-h5-theme-preview__line" />
+          <span className="news-h5-theme-preview__line is-short" />
+          <div className="news-h5-theme-preview__cards"><i /><i /><i /></div>
+        </div>
+      </div>
+      <p>{newsAccountAccentLabel(accent)} · {newsAccountAppearanceLabel(appearance)}，切换后立即生效</p>
+    </section>
+
+    <section className="news-h5-account-panel">
+      <div className="news-h5-account-detail__heading"><Palette size={18} /><div><h2>主题色</h2><p>用于按钮、链接与重点信息</p></div></div>
+      <div className="news-h5-theme-swatches" role="radiogroup" aria-label="主题色">
+        {NEWS_ACCOUNT_ACCENT_OPTIONS.map((option) => <button
+          aria-checked={accent === option.accent}
+          className={accent === option.accent ? "news-h5-theme-swatch is-checked" : "news-h5-theme-swatch"}
+          key={option.accent}
+          onClick={() => chooseAccent(option.accent)}
+          role="radio"
+          type="button"
+        >
+          <span className="news-h5-theme-swatch__dot" data-accent={option.accent} />
+          <span className="news-h5-theme-swatch__copy"><strong>{option.label}</strong><small>{option.description}</small></span>
+          {accent === option.accent && <Check size={16} />}
+        </button>)}
+      </div>
+    </section>
+
+    <section className="news-h5-account-panel">
+      <div className="news-h5-account-detail__heading"><Moon size={18} /><div><h2>外观模式</h2><p>深浅色会同步应用到所有页面</p></div></div>
+      <ChoiceRow checked={appearance === "system"} description="根据设备外观自动切换" label="跟随系统" onClick={() => chooseAppearance("system")} />
+      <ChoiceRow checked={appearance === "light"} description="始终使用浅色界面" label="浅色" onClick={() => chooseAppearance("light")} />
+      <ChoiceRow checked={appearance === "dark"} description="降低暗光环境下的视觉亮度" label="深色" onClick={() => chooseAppearance("dark")} />
+    </section>
+  </>;
 }
 
 function PrivacyDetail({ local }: { local: NewsH5AccountLocalStateController }) {

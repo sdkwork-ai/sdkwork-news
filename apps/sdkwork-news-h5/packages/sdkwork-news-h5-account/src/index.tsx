@@ -6,7 +6,10 @@ import {
   Shield,
   UserRound,
 } from "lucide-react";
-import { useNewsAccountController } from "@sdkwork/news-account-react";
+import {
+  useNewsAccountController,
+  type NewsAccountTheme,
+} from "@sdkwork/news-account-react";
 import type {
   NewsAccountProfile,
   NewsAccountService,
@@ -20,11 +23,13 @@ import {
   useNewsH5AccountLocalState,
 } from "./account-local-state.js";
 import { NewsH5AccountOverview } from "./account-overview.js";
+import { useResolvedAppearance } from "./use-resolved-appearance.js";
 import "./styles.css";
 
 export interface NewsH5AccountProps {
   demoMode?: boolean;
   onSecondaryPageChange?(value: boolean): void;
+  onThemeChange?(theme: NewsAccountTheme): void;
   service?: NewsAccountService;
   storage?: NewsH5AccountStorage;
 }
@@ -39,11 +44,13 @@ const DEMO_PROFILE: NewsAccountProfile = {
 export function NewsH5Account({
   demoMode = false,
   onSecondaryPageChange,
+  onThemeChange,
   service,
   storage,
 }: NewsH5AccountProps) {
   const controller = useNewsAccountController(service);
   const local = useNewsH5AccountLocalState(storage, demoMode);
+  const appearance = useResolvedAppearance();
   const [activePage, setActivePage] = useState<NewsH5AccountPage>();
   const [demoSignedOut, setDemoSignedOut] = useState(false);
   const [username, setUsername] = useState("");
@@ -70,6 +77,7 @@ export function NewsH5Account({
         demoMode={demoMode}
         local={local}
         onBack={closePage}
+        onThemeChange={onThemeChange}
         page={activePage}
         profile={profile}
         service={service}
@@ -108,7 +116,7 @@ export function NewsH5Account({
     void controller.login(password, username);
   };
 
-  return <div className={`news-h5-account is-${local.state.appearance}`}>
+  return <div className={`news-h5-account is-${appearance}`}>
     <header><h1>我的</h1></header>
     <main>
       {!demoMode && controller.status === "loading" && <AccountState icon={LoaderCircle} spinning title="正在读取账号" />}
@@ -144,4 +152,17 @@ function AccountState({
 }
 
 export type { NewsH5AccountPage, NewsH5AccountStorage };
+export {
+  DEFAULT_NEWS_ACCOUNT_THEME as DEFAULT_NEWS_H5_THEME,
+  NEWS_ACCOUNT_ACCENT_OPTIONS as NEWS_H5_ACCENT_OPTIONS,
+  NEWS_ACCOUNT_THEME_STORAGE_KEY as NEWS_H5_THEME_STORAGE_KEY,
+  newsAccountAccentLabel as newsH5AccentLabel,
+  newsAccountAppearanceLabel as newsH5AppearanceLabel,
+  readNewsAccountTheme as readNewsH5Theme,
+  resolveNewsAccountTheme as resolveNewsH5Theme,
+  writeNewsAccountTheme as writeNewsH5Theme,
+  type NewsAccountAccent as NewsH5Accent,
+  type NewsAccountAppearance as NewsH5Appearance,
+  type NewsAccountTheme as NewsH5Theme,
+} from "@sdkwork/news-account-react";
 export default NewsH5Account;

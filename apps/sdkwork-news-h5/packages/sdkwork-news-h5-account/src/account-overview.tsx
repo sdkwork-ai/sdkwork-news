@@ -19,8 +19,10 @@ import {
   UserRound,
 } from "lucide-react";
 import type { NewsAccountProfile } from "@sdkwork/news-account-service";
+import { newsAccountAccentLabel } from "@sdkwork/news-account-react";
 import type { NewsH5AccountLocalState } from "./account-local-state.js";
 import type { NewsH5AccountPage } from "./account-detail.js";
+import { useResolvedAppearance } from "./use-resolved-appearance.js";
 
 export interface NewsH5AccountOverviewProps {
   demoMode: boolean;
@@ -40,7 +42,8 @@ export function NewsH5AccountOverview({
   profile,
 }: NewsH5AccountOverviewProps) {
   const displayName = demoMode ? localState.demoDisplayName : profile.displayName;
-  return <div className={`news-h5-account is-${localState.appearance}`}>
+  const appearance = useResolvedAppearance();
+  return <div className={`news-h5-account is-${appearance}`}>
     <header><h1>我的</h1></header>
     <main>
       <button className="news-h5-profile" onClick={() => onOpen("profile")} type="button">
@@ -64,7 +67,7 @@ export function NewsH5AccountOverview({
       <AccountGroup title="偏好设置">
         <AccountRow icon={Bell} label="通知与提醒" onClick={() => onOpen("notifications")} value={localState.notifications.enabled ? "重要更新" : "已关闭"} />
         <AccountRow icon={Languages} label="语言与地区" onClick={() => onOpen("language")} value={localState.language === "zh-CN" ? "简体中文" : "English"} />
-        <AccountRow icon={Moon} label="显示与外观" onClick={() => onOpen("appearance")} value={appearanceLabel(localState.appearance)} />
+        <AccountRow icon={Moon} label="显示与外观" onClick={() => onOpen("appearance")} value={`${newsAccountAccentLabel(localState.accent)} · ${appearanceLabel(localState.appearance)}`} />
       </AccountGroup>
 
       <AccountGroup title="账号与安全">

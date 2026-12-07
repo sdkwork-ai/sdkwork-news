@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   NewsPcAccount,
+  writeNewsPcTheme,
   type NewsPcAccountStorage,
+  type NewsPcTheme,
 } from "@sdkwork/news-pc-account";
 import { NewsPcAiStore } from "@sdkwork/news-pc-ai-store";
 import { NewsPcAssistant } from "@sdkwork/news-pc-assistant";
@@ -18,6 +20,7 @@ import type { NewsAccountService } from "@sdkwork/news-account-service";
 import type { AiStoreService } from "@sdkwork/news-ai-store-service";
 import type { NewsCommentsService } from "@sdkwork/news-comments-service";
 import type { NewsFeedService } from "@sdkwork/news-feed-service";
+import { applyPcTheme, readInitialPcTheme } from "./theme";
 
 const TAB_HASHES: Record<NewsPcWorkspaceTab, string> = {
   account: "account",
@@ -58,10 +61,27 @@ export default function App({
   newsService,
 }: NewsPcAppProps) {
   const [activeTab, setActiveTab] = useState<NewsPcWorkspaceTab>(resolveInitialTab);
+  const [theme, setTheme] = useState<NewsPcTheme>(() => readInitialPcTheme(accountStorage));
 
   useEffect(() => {
     window.location.hash = `/${TAB_HASHES[activeTab]}`;
   }, [activeTab]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => applyPcTheme(theme);
+    apply();
+    if (theme.appearance === "system") {
+      media.addEventListener("change", apply);
+      return () => media.removeEventListener("change", apply);
+    }
+    return undefined;
+  }, [theme]);
+
+  const handleThemeChange = useCallback((next: NewsPcTheme) => {
+    setTheme(next);
+    writeNewsPcTheme(accountStorage ?? window.localStorage, next);
+  }, [accountStorage]);
 
   return (
     <NewsPcWorkspaceShell activeTab={activeTab} onTabChange={setActiveTab}>
@@ -82,6 +102,7 @@ export default function App({
       {activeTab === "account" && (
         <NewsPcAccount
           demoMode={accountDemoMode}
+          onThemeChange={handleThemeChange}
           service={accountService}
           storage={accountStorage}
         />

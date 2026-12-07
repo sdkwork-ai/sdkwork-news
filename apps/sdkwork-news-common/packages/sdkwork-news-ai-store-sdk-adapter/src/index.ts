@@ -124,7 +124,7 @@ async function listMcpServers(
   input: Parameters<AiStorePort["list"]>[0],
 ): Promise<AiStorePage> {
   const page = readPage<McpServerRecord>(
-    await client.mcp.servers.list({
+    await client.mcp.listServers({
       cursor: input.cursor,
       pageSize: input.pageSize,
       q: input.q,
