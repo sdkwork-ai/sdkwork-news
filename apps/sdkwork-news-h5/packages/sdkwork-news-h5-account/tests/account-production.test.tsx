@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { vi } from "vitest";
 import type { NewsAccountService } from "@sdkwork/news-account-service";
 import { NewsH5Account } from "../src/index.js";
@@ -64,10 +64,6 @@ describe("NewsH5Account production state", () => {
       { button: /阅读历史/, heading: "阅读历史" },
       { button: /离线内容/, heading: "离线内容" },
       { button: /智能体用量/, heading: "智能体用量" },
-      { button: /通知与提醒/, heading: "通知与提醒" },
-      { button: /语言与地区/, heading: "语言与地区" },
-      { button: /显示与外观/, heading: "主题与外观" },
-      { button: /隐私控制/, heading: "隐私控制" },
       { button: /账号安全/, heading: "账号安全" },
       { button: /登录设备/, heading: "登录设备" },
       { button: /帮助与支持/, heading: "帮助与支持" },
@@ -81,6 +77,21 @@ describe("NewsH5Account production state", () => {
       fireEvent.click(screen.getByRole("button", { name: "返回我的" }));
       expect(onSecondaryPageChange).toHaveBeenLastCalledWith(false);
     }
+  });
+
+  it("opens the shared settings center as a secondary page", () => {
+    const onSecondaryPageChange = vi.fn();
+    render(<NewsH5Account demoMode onSecondaryPageChange={onSecondaryPageChange} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /设置/ }));
+    expect(screen.getByRole("heading", { name: "设置" })).toBeInTheDocument();
+    expect(onSecondaryPageChange).toHaveBeenLastCalledWith(true);
+    expect(screen.getByText("外观")).toBeInTheDocument();
+    expect(screen.getByText("语言与地区")).toBeInTheDocument();
+    expect(screen.getAllByText("通知").length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: /返回/ }));
+    expect(onSecondaryPageChange).toHaveBeenLastCalledWith(false);
   });
 
   it("updates demo profile and validates password changes", () => {
@@ -100,7 +111,7 @@ describe("NewsH5Account production state", () => {
     expect(screen.getByText("演示环境已完成密码规则校验，不会保存密码")).toBeInTheDocument();
   });
 
-  it("updates content and notification settings immediately", () => {
+  it("updates demo content lists immediately", () => {
     render(<NewsH5Account demoMode />);
     fireEvent.click(screen.getByRole("button", { name: /我的收藏/ }));
     fireEvent.click(screen.getByRole("button", { name: "取消收藏 AI Agent 开始进入企业核心工作流，评估标准正在改变" }));
@@ -115,18 +126,9 @@ describe("NewsH5Account production state", () => {
     expect(screen.getByRole("button", { name: /阅读历史0/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /离线内容/ }));
-    fireEvent.click(screen.getByRole("switch", { name: "仅在 Wi-Fi 下下载" }));
-    expect(screen.getByRole("switch", { name: "仅在 Wi-Fi 下下载" })).toHaveAttribute("aria-checked", "false");
     fireEvent.click(screen.getByRole("button", { name: "删除下载 企业软件定价从席位转向结果" }));
     fireEvent.click(screen.getByRole("button", { name: "返回我的" }));
     expect(screen.getByRole("button", { name: /离线内容1/ })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /通知与提醒/ }));
-    fireEvent.click(screen.getByRole("switch", { name: "允许通知" }));
-    expect(screen.getByRole("switch", { name: "允许通知" })).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByRole("switch", { name: "重要新闻" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "返回我的" }));
-    expect(screen.getByRole("button", { name: /通知与提醒已关闭/ })).toBeInTheDocument();
   });
 
   it("supports leaving and re-entering the demo account", () => {
@@ -137,21 +139,24 @@ describe("NewsH5Account production state", () => {
     expect(screen.getByText("林然")).toBeInTheDocument();
   });
 
-  it("persists theme choices through the injected storage port", () => {
+  it("persists settings through the shared settings store", async () => {
     const values = new Map<string, string>();
     const storage = {
       getItem: (key: string) => values.get(key) ?? null,
       removeItem: (key: string) => { values.delete(key); },
       setItem: (key: string, value: string) => { values.set(key, value); },
     };
-    const first = render(<NewsH5Account demoMode storage={storage} />);
-    fireEvent.click(screen.getByRole("button", { name: /显示与外观/ }));
-    fireEvent.click(screen.getByRole("radio", { name: /深色/ }));
-    fireEvent.click(screen.getByRole("radio", { name: /青空蓝/ }));
-    fireEvent.click(screen.getByRole("button", { name: "返回我的" }));
-    expect(screen.getByRole("button", { name: /显示与外观.*青空蓝.*深色/ })).toBeInTheDocument();
-    first.unmount();
     render(<NewsH5Account demoMode storage={storage} />);
-    expect(screen.getByRole("button", { name: /显示与外观.*青空蓝.*深色/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /设置/ }));
+    fireEvent.click(screen.getByRole("button", { name: /外观/ }));
+    fireEvent.click(screen.getByRole("button", { name: "主题" }));
+    fireEvent.click(screen.getByRole("radio", { name: "深色" }));
+
+    await waitFor(() => {
+      const raw = [...values.entries()]
+        .find(([key]) => key.startsWith("sdkwork.settings.v1"))
+        ?.at(1) ?? "";
+      expect(raw).toContain("\"dark\"");
+    }, { timeout: 3000 });
   });
 });

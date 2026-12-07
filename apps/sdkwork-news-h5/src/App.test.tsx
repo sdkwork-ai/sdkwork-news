@@ -61,14 +61,14 @@ describe("News H5 shell navigation", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "我的" }));
     expect(screen.getByRole("navigation", { name: "主导航" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /通知与提醒/ }));
+    fireEvent.click(screen.getByRole("button", { name: /设置/ }));
 
     await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "通知与提醒" })).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "设置" })).toBeTruthy();
       expect(screen.queryByRole("navigation", { name: "主导航" })).toBeNull();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "返回我的" }));
+    fireEvent.click(screen.getByRole("button", { name: "返回" }));
     await waitFor(() => {
       expect(screen.getByRole("navigation", { name: "主导航" })).toBeTruthy();
     });

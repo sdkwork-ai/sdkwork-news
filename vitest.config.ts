@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
     },
+    dedupe: ["react", "react-dom"],
   },
   test: {
     environment: "jsdom",

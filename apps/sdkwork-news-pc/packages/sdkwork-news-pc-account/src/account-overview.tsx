@@ -1,5 +1,4 @@
 import {
-  Bell,
   Bookmark,
   ChevronRight,
   CircleHelp,
@@ -10,11 +9,10 @@ import {
   History,
   Info,
   KeyRound,
-  Languages,
   LoaderCircle,
   LogOut,
   Monitor,
-  Moon,
+  Settings,
   Shield,
   UserRound,
   type LucideIcon,
@@ -22,7 +20,6 @@ import {
 import type {
   NewsAccountLocalState,
 } from "@sdkwork/news-account-react";
-import { newsAccountAccentLabel } from "@sdkwork/news-account-react";
 import type { NewsAccountProfile } from "@sdkwork/news-account-service";
 import type { NewsPcAccountPage } from "./account-detail.js";
 
@@ -62,12 +59,9 @@ export function NewsPcAccountOverview({
       <AccountRow icon={Gauge} label="智能体用量" onClick={() => onOpen("usage")} value="本月" />
     </AccountGroup>
     <AccountGroup title="偏好设置">
-      <AccountRow icon={Bell} label="通知与提醒" onClick={() => onOpen("notifications")} value={localState.notifications.enabled ? "重要更新" : "已关闭"} />
-      <AccountRow icon={Languages} label="语言与地区" onClick={() => onOpen("language")} value={localState.language === "zh-CN" ? "简体中文" : "English"} />
-      <AccountRow icon={Moon} label="显示与外观" onClick={() => onOpen("appearance")} value={`${newsAccountAccentLabel(localState.accent)} · ${appearanceLabel(localState.appearance)}`} />
+      <AccountRow icon={Settings} label="设置" onClick={() => onOpen("settings")} value="主题 · 通知 · 隐私" />
     </AccountGroup>
     <AccountGroup title="账号与支持">
-      <AccountRow icon={Shield} label="隐私控制" onClick={() => onOpen("privacy")} value="标准保护" />
       <AccountRow icon={KeyRound} label="账号安全" onClick={() => onOpen("security")} value="修改密码" />
       <AccountRow icon={Monitor} label="登录设备" onClick={() => onOpen("devices")} value={demoMode ? `${localState.devices.length} 台` : "当前会话"} />
       <AccountRow icon={CircleHelp} label="帮助与支持" onClick={() => onOpen("help")} value="帮助中心" />
@@ -96,10 +90,6 @@ function AccountRow({
   value: string;
 }) {
   return <button className="news-account-row" onClick={onClick} type="button"><span><Icon size={17} /></span><strong>{label}</strong><small>{value}</small><ChevronRight size={15} /></button>;
-}
-
-function appearanceLabel(value: NewsAccountLocalState["appearance"]): string {
-  return value === "dark" ? "深色" : value === "light" ? "浅色" : "跟随系统";
 }
 
 function initials(displayName: string): string {

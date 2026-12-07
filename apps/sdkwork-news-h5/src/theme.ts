@@ -1,10 +1,10 @@
 import {
-  readNewsH5Theme,
   resolveNewsH5Theme,
   type NewsH5Accent,
   type NewsH5AccountStorage,
   type NewsH5Theme,
 } from "@sdkwork/news-h5-account";
+import { readNewsSettingsTheme } from "@sdkwork/news-settings";
 
 const ACCENTS: readonly NewsH5Accent[] = ["blue", "cyan", "violet", "emerald", "amber"];
 
@@ -13,7 +13,7 @@ const ACCENTS: readonly NewsH5Accent[] = ["blue", "cyan", "violet", "emerald", "
  * `?theme=dark|light|system&accent=blue|cyan|violet|emerald|amber`.
  */
 export function readInitialH5Theme(storage?: NewsH5AccountStorage): NewsH5Theme {
-  const stored = readNewsH5Theme(storage ?? window.localStorage);
+  const stored = readNewsSettingsTheme(storage ?? window.localStorage);
   const params = new URLSearchParams(window.location.search);
   const theme = params.get("theme");
   const accent = params.get("accent") as NewsH5Accent | null;

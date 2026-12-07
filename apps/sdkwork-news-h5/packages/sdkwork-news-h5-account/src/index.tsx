@@ -10,6 +10,7 @@ import {
   useNewsAccountController,
   type NewsAccountTheme,
 } from "@sdkwork/news-account-react";
+import { NewsH5Settings } from "@sdkwork/news-h5-settings";
 import type {
   NewsAccountProfile,
   NewsAccountService,
@@ -41,6 +42,17 @@ const DEMO_PROFILE: NewsAccountProfile = {
   username: "linran",
 };
 
+const SETTINGS_ACTION_PAGES: Readonly<Record<string, NewsH5AccountPage>> = {
+  "open-about": "about",
+  "open-account-security": "security",
+  "open-devices": "devices",
+  "open-help": "help",
+  "open-profile": "profile",
+  "open-saved": "saved",
+  "open-subscription": "subscription",
+  "open-usage": "usage",
+};
+
 export function NewsH5Account({
   demoMode = false,
   onSecondaryPageChange,
@@ -52,6 +64,7 @@ export function NewsH5Account({
   const local = useNewsH5AccountLocalState(storage, demoMode);
   const appearance = useResolvedAppearance();
   const [activePage, setActivePage] = useState<NewsH5AccountPage>();
+  const [returnToSettings, setReturnToSettings] = useState(false);
   const [demoSignedOut, setDemoSignedOut] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -59,13 +72,53 @@ export function NewsH5Account({
   useEffect(() => () => onSecondaryPageChange?.(false), [onSecondaryPageChange]);
 
   const openPage = (page: NewsH5AccountPage) => {
+    setReturnToSettings(false);
     setActivePage(page);
     onSecondaryPageChange?.(true);
   };
   const closePage = () => {
+    if (returnToSettings) {
+      setReturnToSettings(false);
+      setActivePage("settings");
+      return;
+    }
     setActivePage(undefined);
     onSecondaryPageChange?.(false);
   };
+
+  if (activePage === "settings") {
+    return <NewsH5Settings
+      locale="zh-CN"
+      onAction={(action) => {
+        if (action === "sign-out") {
+          setReturnToSettings(false);
+          setActivePage(undefined);
+          if (demoMode) {
+            setDemoSignedOut(true);
+          } else {
+            void controller.logout();
+          }
+          return;
+        }
+        const target = SETTINGS_ACTION_PAGES[action];
+        if (!target) {
+          return;
+        }
+        setReturnToSettings(true);
+        setActivePage(target);
+        onSecondaryPageChange?.(true);
+      }}
+      onBack={closePage}
+      onLanguageChange={(locale) => {
+        if (typeof document !== "undefined") {
+          document.documentElement.lang = locale;
+        }
+      }}
+      onThemeChange={onThemeChange}
+      storage={storage}
+      version="0.1.0"
+    />;
+  }
 
   if (activePage) {
     const profile = demoMode
@@ -77,7 +130,6 @@ export function NewsH5Account({
         demoMode={demoMode}
         local={local}
         onBack={closePage}
-        onThemeChange={onThemeChange}
         page={activePage}
         profile={profile}
         service={service}

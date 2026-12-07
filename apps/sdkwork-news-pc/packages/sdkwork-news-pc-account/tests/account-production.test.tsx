@@ -38,23 +38,33 @@ describe("NewsPcAccount production state", () => {
     render(<NewsPcAccount demoMode />);
 
     expect(screen.getByText("我的收藏")).toBeInTheDocument();
-    expect(screen.getByText("语言与地区")).toBeInTheDocument();
-    expect(screen.getByText("隐私控制")).toBeInTheDocument();
+    expect(screen.getByText("设置")).toBeInTheDocument();
     expect(screen.getByText("帮助与支持")).toBeInTheDocument();
   });
 
   it("supports account detail navigation and local preference updates", () => {
     render(<NewsPcAccount demoMode />);
 
-    fireEvent.click(screen.getByRole("button", { name: /语言与地区简体中文/u }));
-    fireEvent.click(screen.getByRole("radio", { name: /English/u }));
-    fireEvent.click(screen.getByRole("button", { name: "返回我的" }));
-    expect(screen.getByRole("button", { name: /语言与地区English/u })).toBeInTheDocument();
-
     fireEvent.click(screen.getByRole("button", { name: /我的收藏3/u }));
     expect(screen.getByText("AI Agent 开始进入企业核心工作流，评估标准正在改变")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /取消收藏 AI Agent/u }));
     expect(screen.queryByText("AI Agent 开始进入企业核心工作流，评估标准正在改变")).not.toBeInTheDocument();
+  });
+
+  it("opens the shared settings center from the account hierarchy", () => {
+    render(<NewsPcAccount demoMode />);
+
+    fireEvent.click(screen.getByRole("button", { name: /设置/u }));
+    expect(screen.getByRole("heading", { name: "设置" })).toBeInTheDocument();
+    expect(screen.getByText("外观")).toBeInTheDocument();
+    expect(screen.getAllByText("通知").length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: /外观/u }));
+    expect(screen.getByLabelText("主题")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("主题"), { target: { value: "dark" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "返回" }));
+    expect(screen.getByText("我的收藏")).toBeInTheDocument();
   });
 
   it("supports leaving and re-entering the demo account", () => {

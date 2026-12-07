@@ -1,0 +1,87 @@
+import {
+  createSdkworkSettingsMessageCatalog,
+  type SdkworkSettingsMessageCatalog,
+} from "@sdkwork/settings-core";
+
+const ZH_CN: Readonly<Record<string, string>> = {
+  "news.settings.group.reading.title": "阅读与智能",
+  "news.settings.group.reading.description": "阅读、摘要与智能体协作方式。",
+  "news.settings.section.reading.title": "阅读与摘要",
+  "news.settings.section.reading.description": "控制 AI 摘要与阅读辅助能力。",
+  "news.settings.section.membership.title": "订阅与用量",
+  "news.settings.section.membership.description": "方案、额度与智能体用量。",
+  "news.settings.appearance.accent.title": "主题色",
+  "news.settings.appearance.accent.description": "用于按钮、链接与重点信息的强调色。",
+  "news.settings.appearance.accent.option.blue": "科技蓝",
+  "news.settings.appearance.accent.option.cyan": "青空蓝",
+  "news.settings.appearance.accent.option.violet": "星云紫",
+  "news.settings.appearance.accent.option.emerald": "极光绿",
+  "news.settings.appearance.accent.option.amber": "晨曦橙",
+  "news.settings.reading.auto-summary.title": "AI 摘要",
+  "news.settings.reading.auto-summary.description": "打开文章时生成结构化摘要。",
+  "news.settings.notifications.breaking.title": "突发新闻",
+  "news.settings.notifications.breaking.description": "重大事件发生时立即提醒。",
+  "news.settings.notifications.agent-digests.title": "智能体简报",
+  "news.settings.notifications.agent-digests.description": "接收阅读智能体整理的每日简报。",
+  "news.settings.notifications.quiet-hours.title": "免打扰时段",
+  "news.settings.notifications.quiet-hours.description": "22:00 - 08:00 静默通知。",
+  "news.settings.privacy.agent-learning.title": "智能体学习偏好",
+  "news.settings.privacy.agent-learning.description": "允许智能体基于阅读行为优化推荐。",
+  "news.settings.storage.wifi-only.title": "仅 Wi-Fi 下载",
+  "news.settings.storage.wifi-only.description": "仅在无线网络下缓存离线内容。",
+  "news.settings.account.devices.title": "登录设备",
+  "news.settings.account.devices.description": "查看并管理当前登录的会话。",
+  "news.settings.account.sign-out.title": "退出登录",
+  "news.settings.account.sign-out.description": "退出当前设备上的 SDKWork News 账号。",
+  "news.settings.account.subscription.title": "订阅与方案",
+  "news.settings.account.subscription.description": "查看当前方案与续费方式。",
+  "news.settings.account.usage.title": "本月效率",
+  "news.settings.account.usage.description": "智能体阅读与节省时间统计。",
+};
+
+const EN_US: Readonly<Record<string, string>> = {
+  "news.settings.group.reading.title": "Reading & AI",
+  "news.settings.group.reading.description": "Reading, summaries, and agent collaboration.",
+  "news.settings.section.reading.title": "Reading & summaries",
+  "news.settings.section.reading.description": "Control AI summaries and reading assistance.",
+  "news.settings.section.membership.title": "Plan & usage",
+  "news.settings.section.membership.description": "Plan, quota, and agent usage.",
+  "news.settings.appearance.accent.title": "Accent color",
+  "news.settings.appearance.accent.description": "Used for buttons, links, and key emphasis.",
+  "news.settings.appearance.accent.option.blue": "Tech blue",
+  "news.settings.appearance.accent.option.cyan": "Sky cyan",
+  "news.settings.appearance.accent.option.violet": "Nebula violet",
+  "news.settings.appearance.accent.option.emerald": "Aurora emerald",
+  "news.settings.appearance.accent.option.amber": "Sunrise amber",
+  "news.settings.reading.auto-summary.title": "AI summary",
+  "news.settings.reading.auto-summary.description": "Summarize articles when they open.",
+  "news.settings.notifications.breaking.title": "Breaking news",
+  "news.settings.notifications.breaking.description": "Alert me when a major story breaks.",
+  "news.settings.notifications.agent-digests.title": "Agent digests",
+  "news.settings.notifications.agent-digests.description": "Receive daily digests from reading agents.",
+  "news.settings.notifications.quiet-hours.title": "Quiet hours",
+  "news.settings.notifications.quiet-hours.description": "Silence notifications from 22:00 to 08:00.",
+  "news.settings.privacy.agent-learning.title": "Agent learning",
+  "news.settings.privacy.agent-learning.description": "Let agents improve recommendations from reading history.",
+  "news.settings.storage.wifi-only.title": "Wi-Fi downloads only",
+  "news.settings.storage.wifi-only.description": "Cache offline stories only on wireless networks.",
+  "news.settings.account.devices.title": "Signed-in devices",
+  "news.settings.account.devices.description": "Review and manage active sessions.",
+  "news.settings.account.sign-out.title": "Sign out",
+  "news.settings.account.sign-out.description": "Sign out of SDKWork News on this device.",
+  "news.settings.account.subscription.title": "Plan & subscription",
+  "news.settings.account.subscription.description": "Review the current plan and renewal.",
+  "news.settings.account.usage.title": "This month",
+  "news.settings.account.usage.description": "Agent reading and time-saved stats.",
+};
+
+/** Creates the message catalog with the shared baseline plus News copy. */
+export function createNewsSettingsMessages(
+  locale = "zh-CN",
+): SdkworkSettingsMessageCatalog {
+  const isChinese = locale.toLowerCase().startsWith("zh");
+  return createSdkworkSettingsMessageCatalog({
+    locale,
+    messages: isChinese ? ZH_CN : EN_US,
+  });
+}

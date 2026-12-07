@@ -34,6 +34,7 @@
                          "@sdkwork/news-app-sdk":  "workspace:*",
                          "@sdkwork/news-feed-service":  "workspace:*",
                          "@sdkwork/news-pc-account":  "workspace:*",
+                         "@sdkwork/news-settings":  "workspace:*",
                          "@sdkwork/news-pc-ai-store":  "workspace:*",
                          "@sdkwork/news-pc-assistant":  "workspace:*",
                          "@sdkwork/news-pc-news":  "workspace:*",

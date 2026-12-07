@@ -1,42 +1,25 @@
 import { type FormEvent, useEffect, useState } from "react";
 import {
   ArrowLeft,
-  Bell,
   Bookmark,
   Check,
   Clock3,
   CreditCard,
   Download,
   ExternalLink,
-  FileText,
   HelpCircle,
   History,
   KeyRound,
-  Languages,
   LoaderCircle,
-  MonitorSmartphone,
-  Moon,
-  Palette,
-  RefreshCw,
-  ShieldCheck,
   Smartphone,
   Trash2,
   UserRound,
-  Wifi,
   type LucideIcon,
 } from "lucide-react";
 import type {
   NewsAccountContentItem,
   NewsAccountController,
   NewsAccountLocalStateController,
-  NewsAccountTheme,
-} from "@sdkwork/news-account-react";
-import {
-  NEWS_ACCOUNT_ACCENT_OPTIONS,
-  newsAccountAccentLabel,
-  newsAccountAppearanceLabel,
-  type NewsAccountAccent,
-  type NewsAccountAppearance,
 } from "@sdkwork/news-account-react";
 import type {
   NewsAccountProfile,
@@ -46,33 +29,27 @@ import type {
 
 export type NewsPcAccountPage =
   | "about"
-  | "appearance"
   | "devices"
   | "help"
   | "history"
-  | "language"
-  | "notifications"
   | "offline"
-  | "privacy"
   | "profile"
   | "saved"
   | "security"
+  | "settings"
   | "subscription"
   | "usage";
 
 const PAGE_TITLES: Record<NewsPcAccountPage, string> = {
   about: "关于 SDKWork News",
-  appearance: "主题与外观",
   devices: "登录设备",
   help: "帮助与支持",
   history: "阅读历史",
-  language: "语言与地区",
-  notifications: "通知与提醒",
   offline: "离线内容",
-  privacy: "隐私控制",
   profile: "个人资料",
   saved: "我的收藏",
   security: "账号安全",
+  settings: "设置",
   subscription: "订阅与方案",
   usage: "智能体用量",
 };
@@ -82,14 +59,13 @@ interface DetailProps {
   demoMode: boolean;
   local: NewsAccountLocalStateController;
   onBack(): void;
-  onThemeChange?(theme: NewsAccountTheme): void;
   page: NewsPcAccountPage;
   profile: NewsAccountProfile;
   service?: NewsAccountService;
 }
 
 export function NewsPcAccountDetail(props: DetailProps) {
-  const { controller, demoMode, local, onBack, onThemeChange, page, profile, service } = props;
+  const { controller, demoMode, local, onBack, page, profile, service } = props;
   return <div className={`news-pc-account-detail is-${local.state.appearance}`}>
     <header><button aria-label="返回我的" onClick={onBack} type="button"><ArrowLeft size={18} />返回</button><h1>{PAGE_TITLES[page]}</h1><span /></header>
     <main>
@@ -99,10 +75,6 @@ export function NewsPcAccountDetail(props: DetailProps) {
       {page === "history" && (demoMode ? <HistoryDetail local={local} /> : <DetailState icon={History} text="阅读历史服务尚未连接" />)}
       {page === "offline" && <OfflineDetail local={local} />}
       {page === "usage" && <UsageDetail demoMode={demoMode} />}
-      {page === "notifications" && <NotificationsDetail local={local} />}
-      {page === "language" && <LanguageDetail local={local} />}
-      {page === "appearance" && <AppearanceDetail local={local} onThemeChange={onThemeChange} />}
-      {page === "privacy" && <PrivacyDetail local={local} />}
       {page === "security" && <SecurityDetail controller={controller} demoMode={demoMode} />}
       {page === "devices" && <DevicesDetail demoMode={demoMode} local={local} service={service} />}
       {page === "help" && <HelpDetail />}
@@ -147,87 +119,12 @@ function HistoryDetail({ local }: { local: NewsAccountLocalStateController }) {
 }
 
 function OfflineDetail({ local }: { local: NewsAccountLocalStateController }) {
-  return <><section className="news-pc-account-panel"><ToggleRow checked={local.state.offlineWifiOnly} icon={Wifi} label="仅在 Wi-Fi 下下载" onChange={(value) => local.update((current) => ({ ...current, offlineWifiOnly: value }))} /></section><ContentList emptyText="暂无离线内容" icon={Download} items={local.state.offlineItems} onRemove={local.removeOfflineItem} removeLabel="删除下载" /></>;
+  return <><ContentList emptyText="暂无离线内容" icon={Download} items={local.state.offlineItems} onRemove={local.removeOfflineItem} removeLabel="删除下载" /></>;
 }
 
 function UsageDetail({ demoMode }: { demoMode: boolean }) {
   if (!demoMode) return <DetailState icon={Clock3} text="智能体用量服务尚未连接" />;
   return <div className="news-pc-account-panels"><section className="news-pc-account-panel"><h2>本月效率</h2><div className="news-pc-usage-summary"><strong>24.6</strong><span>小时已节省</span></div><MetricRow label="市场雷达" value="18 次运行" /><MetricRow label="产品观察" value="14 次运行" /><MetricRow label="政策周报" value="10 次运行" /></section><section className="news-pc-account-panel"><h2>信息处理</h2><MetricRow label="阅读来源" value="1,286 条" /><MetricRow label="去重后发现" value="312 条" /><MetricRow label="有效摘要" value="86 条" /></section></div>;
-}
-
-function NotificationsDetail({ local }: { local: NewsAccountLocalStateController }) {
-  const update = (key: keyof typeof local.state.notifications, value: boolean) => local.update((current) => ({ ...current, notifications: { ...current.notifications, [key]: value } }));
-  return <section className="news-pc-account-panel"><ToggleRow checked={local.state.notifications.enabled} icon={Bell} label="允许通知" onChange={(value) => update("enabled", value)} /><ToggleRow checked={local.state.notifications.breakingNews} disabled={!local.state.notifications.enabled} icon={RefreshCw} label="重要新闻" onChange={(value) => update("breakingNews", value)} /><ToggleRow checked={local.state.notifications.agentDigests} disabled={!local.state.notifications.enabled} icon={Clock3} label="智能体摘要" onChange={(value) => update("agentDigests", value)} /><ToggleRow checked={local.state.notifications.quietHours} disabled={!local.state.notifications.enabled} icon={Moon} label="夜间免打扰 22:00-07:00" onChange={(value) => update("quietHours", value)} /></section>;
-}
-
-function LanguageDetail({ local }: { local: NewsAccountLocalStateController }) {
-  return <section className="news-pc-account-panel"><ChoiceRow checked={local.state.language === "zh-CN"} description="简体中文（中国）" label="简体中文" onClick={() => local.update((current) => ({ ...current, language: "zh-CN" }))} /><ChoiceRow checked={local.state.language === "en-US"} description="English (United States)" label="English" onClick={() => local.update((current) => ({ ...current, language: "en-US" }))} /><p className="news-pc-account-note"><Languages size={14} />新闻内容保留原文，智能体输出会优先使用所选语言。</p></section>;
-}
-
-function AppearanceDetail({
-  local,
-  onThemeChange,
-}: {
-  local: NewsAccountLocalStateController;
-  onThemeChange?(theme: NewsAccountTheme): void;
-}) {
-  const { accent, appearance } = local.state;
-  const chooseAccent = (next: NewsAccountAccent) => {
-    local.update((current) => ({ ...current, accent: next }));
-    onThemeChange?.({ accent: next, appearance });
-  };
-  const chooseAppearance = (next: NewsAccountAppearance) => {
-    local.update((current) => ({ ...current, appearance: next }));
-    onThemeChange?.({ accent, appearance: next });
-  };
-  return <>
-    <section className={`news-pc-theme-preview is-${appearance}`}>
-      <div className="news-pc-theme-preview__window" aria-hidden="true">
-        <div className="news-pc-theme-preview__bar"><i /><i /><i /></div>
-        <div className="news-pc-theme-preview__body">
-          <div className="news-pc-theme-preview__nav"><i /><i /><i /><i /></div>
-          <div className="news-pc-theme-preview__canvas">
-            <span className="news-pc-theme-preview__eyebrow" />
-            <span className="news-pc-theme-preview__title" />
-            <span className="news-pc-theme-preview__line" />
-            <span className="news-pc-theme-preview__line is-short" />
-            <div className="news-pc-theme-preview__cards"><i /><i /><i /></div>
-          </div>
-        </div>
-      </div>
-      <p>{newsAccountAccentLabel(accent)} · {newsAccountAppearanceLabel(appearance)}，切换后立即生效</p>
-    </section>
-
-    <section className="news-pc-account-panel">
-      <div className="news-pc-account-detail__heading"><Palette size={19} /><div><h2>主题色</h2><p>用于按钮、链接与重点信息</p></div></div>
-      <div className="news-pc-theme-swatches" role="radiogroup" aria-label="主题色">
-        {NEWS_ACCOUNT_ACCENT_OPTIONS.map((option) => <button
-          aria-checked={accent === option.accent}
-          className={accent === option.accent ? "news-pc-theme-swatch is-checked" : "news-pc-theme-swatch"}
-          key={option.accent}
-          onClick={() => chooseAccent(option.accent)}
-          role="radio"
-          type="button"
-        >
-          <span className="news-pc-theme-swatch__dot" data-accent={option.accent} />
-          <span className="news-pc-theme-swatch__copy"><strong>{option.label}</strong><small>{option.description}</small></span>
-          {accent === option.accent && <Check size={17} />}
-        </button>)}
-      </div>
-    </section>
-
-    <section className="news-pc-account-panel">
-      <div className="news-pc-account-detail__heading"><Moon size={19} /><div><h2>外观模式</h2><p>深浅色会同步应用到所有页面</p></div></div>
-      <ChoiceRow checked={appearance === "system"} description="根据设备外观自动切换" label="跟随系统" onClick={() => chooseAppearance("system")} />
-      <ChoiceRow checked={appearance === "light"} description="始终使用浅色界面" label="浅色" onClick={() => chooseAppearance("light")} />
-      <ChoiceRow checked={appearance === "dark"} description="降低暗光环境下的视觉亮度" label="深色" onClick={() => chooseAppearance("dark")} />
-    </section>
-  </>;
-}
-
-function PrivacyDetail({ local }: { local: NewsAccountLocalStateController }) {
-  const update = (key: keyof typeof local.state.privacy, value: boolean) => local.update((current) => ({ ...current, privacy: { ...current.privacy, [key]: value } }));
-  return <section className="news-pc-account-panel"><ToggleRow checked={local.state.privacy.personalizedNews} icon={FileText} label="个性化新闻" onChange={(value) => update("personalizedNews", value)} /><ToggleRow checked={local.state.privacy.agentLearning} icon={ShieldCheck} label="允许智能体学习阅读偏好" onChange={(value) => update("agentLearning", value)} /><ToggleRow checked={local.state.privacy.analytics} icon={MonitorSmartphone} label="匿名体验分析" onChange={(value) => update("analytics", value)} /></section>;
 }
 
 function SecurityDetail({ controller, demoMode }: Pick<DetailProps, "controller" | "demoMode">) {
@@ -273,14 +170,6 @@ function AboutDetail() {
 function ContentList({ emptyText, icon: Icon, items, onRemove, removeLabel }: { emptyText: string; icon: LucideIcon; items: readonly NewsAccountContentItem[]; onRemove?(id: string): void; removeLabel?: string }) {
   if (items.length === 0) return <DetailState icon={Icon} text={emptyText} />;
   return <section className="news-pc-account-content-list">{items.map((item) => <article key={item.id}><span><Icon size={17} /></span><div><h2>{item.title}</h2><p>{item.source} · {item.meta}</p></div>{onRemove && <button aria-label={`${removeLabel} ${item.title}`} onClick={() => onRemove(item.id)} type="button"><Trash2 size={15} /></button>}</article>)}</section>;
-}
-
-function ToggleRow({ checked, disabled = false, icon: Icon, label, onChange }: { checked: boolean; disabled?: boolean; icon: LucideIcon; label: string; onChange(value: boolean): void }) {
-  return <div className="news-pc-account-toggle"><span><Icon size={17} /></span><strong>{label}</strong><button aria-checked={checked} aria-label={label} className={checked ? "is-checked" : ""} disabled={disabled} onClick={() => onChange(!checked)} role="switch" type="button"><i /></button></div>;
-}
-
-function ChoiceRow({ checked, description, label, onClick }: { checked: boolean; description: string; label: string; onClick(): void }) {
-  return <button aria-checked={checked} className="news-pc-account-choice" onClick={onClick} role="radio" type="button"><span><strong>{label}</strong><small>{description}</small></span>{checked && <Check size={18} />}</button>;
 }
 
 function MetricRow({ label, value }: { label: string; value: string }) {

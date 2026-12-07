@@ -1,5 +1,4 @@
 import {
-  Bell,
   Bookmark,
   ChevronRight,
   CircleHelp,
@@ -10,16 +9,14 @@ import {
   History,
   Info,
   KeyRound,
-  Languages,
   LoaderCircle,
   LogOut,
   Monitor,
-  Moon,
+  Settings,
   Shield,
   UserRound,
 } from "lucide-react";
 import type { NewsAccountProfile } from "@sdkwork/news-account-service";
-import { newsAccountAccentLabel } from "@sdkwork/news-account-react";
 import type { NewsH5AccountLocalState } from "./account-local-state.js";
 import type { NewsH5AccountPage } from "./account-detail.js";
 import { useResolvedAppearance } from "./use-resolved-appearance.js";
@@ -65,13 +62,10 @@ export function NewsH5AccountOverview({
       </AccountGroup>
 
       <AccountGroup title="偏好设置">
-        <AccountRow icon={Bell} label="通知与提醒" onClick={() => onOpen("notifications")} value={localState.notifications.enabled ? "重要更新" : "已关闭"} />
-        <AccountRow icon={Languages} label="语言与地区" onClick={() => onOpen("language")} value={localState.language === "zh-CN" ? "简体中文" : "English"} />
-        <AccountRow icon={Moon} label="显示与外观" onClick={() => onOpen("appearance")} value={`${newsAccountAccentLabel(localState.accent)} · ${appearanceLabel(localState.appearance)}`} />
+        <AccountRow icon={Settings} label="设置" onClick={() => onOpen("settings")} value="主题 · 通知 · 隐私" />
       </AccountGroup>
 
       <AccountGroup title="账号与安全">
-        <AccountRow icon={Shield} label="隐私控制" onClick={() => onOpen("privacy")} value="标准保护" />
         <AccountRow icon={KeyRound} label="账号安全" onClick={() => onOpen("security")} value="修改密码" />
         <AccountRow icon={Monitor} label="登录设备" onClick={() => onOpen("devices")} value={demoMode ? `${localState.devices.length} 台` : "当前会话"} />
         <AccountRow icon={CircleHelp} label="帮助与支持" onClick={() => onOpen("help")} value="帮助中心" />
@@ -110,10 +104,4 @@ function initials(displayName: string): string {
   return /[^\u0000-\u007f]/u.test(normalized)
     ? Array.from(normalized)[0] ?? "U"
     : normalized.slice(0, 2).toUpperCase();
-}
-
-function appearanceLabel(value: NewsH5AccountLocalState["appearance"]): string {
-  if (value === "dark") return "深色";
-  if (value === "light") return "浅色";
-  return "跟随系统";
 }

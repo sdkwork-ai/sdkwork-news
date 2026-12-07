@@ -1,0 +1,24 @@
+{
+  "name": "@sdkwork/news-h5-settings",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Touch-first H5 settings page composed from the appbase settings center.",
+  "dependencies": {
+    "@sdkwork/news-account-react": "workspace:*",
+    "@sdkwork/news-settings": "workspace:*",
+    "@sdkwork/settings-core": "workspace:*",
+    "@sdkwork/settings-mobile-react": "workspace:*"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run apps/sdkwork-news-h5/packages/sdkwork-news-h5-settings/tests --root ../../../.. --config vitest.config.ts --configLoader native --pool vmThreads",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@sdkwork/news-pc-settings",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Desktop settings page composed from the appbase settings center.",
+  "dependencies": {
+    "@sdkwork/news-account-react": "workspace:*",
+    "@sdkwork/news-settings": "workspace:*",
+    "@sdkwork/settings-core": "workspace:*",
+    "@sdkwork/settings-pc-react": "workspace:*"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run apps/sdkwork-news-pc/packages/sdkwork-news-pc-settings/tests --root ../../../.. --config vitest.config.ts --configLoader native --pool vmThreads",
+    "typecheck": "tsc --noEmit"
+  }
+}

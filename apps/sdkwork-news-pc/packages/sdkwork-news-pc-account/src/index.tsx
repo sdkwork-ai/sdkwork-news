@@ -6,6 +6,7 @@ import {
   Shield,
   UserRound,
 } from "lucide-react";
+import { NewsPcSettings } from "@sdkwork/news-pc-settings";
 import {
   useNewsAccountController,
   useNewsAccountLocalState,
@@ -30,6 +31,17 @@ const DEMO_PROFILE: NewsAccountProfile = {
   username: "linran",
 };
 
+const SETTINGS_ACTION_PAGES: Readonly<Record<string, NewsPcAccountPage>> = {
+  "open-about": "about",
+  "open-account-security": "security",
+  "open-devices": "devices",
+  "open-help": "help",
+  "open-profile": "profile",
+  "open-saved": "saved",
+  "open-subscription": "subscription",
+  "open-usage": "usage",
+};
+
 export interface NewsPcAccountProps {
   demoMode?: boolean;
   onThemeChange?(theme: NewsAccountTheme): void;
@@ -45,6 +57,7 @@ export function NewsPcAccount({
 }: NewsPcAccountProps) {
   const controller = useNewsAccountController(service);
   const local = useNewsAccountLocalState(storage, demoMode);
+  const [returnToSettings, setReturnToSettings] = useState(false);
   const [demoSignedOut, setDemoSignedOut] = useState(false);
   const [page, setPage] = useState<NewsPcAccountPage>();
   const [username, setUsername] = useState("");
@@ -53,13 +66,55 @@ export function NewsPcAccount({
     ? demoSignedOut ? undefined : DEMO_PROFILE
     : controller.profile;
 
+  if (page === "settings" && profile) {
+    return <div className="news-pc-account-detail">
+      <main>
+        <NewsPcSettings
+          locale="zh-CN"
+          onBack={() => setPage(undefined)}
+          onAction={(action) => {
+            if (action === "sign-out") {
+              setPage(undefined);
+              if (demoMode) {
+                setDemoSignedOut(true);
+              } else {
+                void controller.logout();
+              }
+              return;
+            }
+            const target = SETTINGS_ACTION_PAGES[action];
+            if (!target) {
+              return;
+            }
+            setReturnToSettings(true);
+            setPage(target);
+          }}
+          onLanguageChange={(locale) => {
+            if (typeof document !== "undefined") {
+              document.documentElement.lang = locale;
+            }
+          }}
+          onThemeChange={onThemeChange}
+          storage={storage}
+          version="0.1.0"
+        />
+      </main>
+    </div>;
+  }
+
   if (page && profile) {
     return <NewsPcAccountDetail
       controller={controller}
       demoMode={demoMode}
       local={local}
-      onBack={() => setPage(undefined)}
-      onThemeChange={onThemeChange}
+      onBack={() => {
+        if (returnToSettings) {
+          setReturnToSettings(false);
+          setPage("settings");
+          return;
+        }
+        setPage(undefined);
+      }}
       page={page}
       profile={profile}
       service={service}

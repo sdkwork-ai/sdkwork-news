@@ -1,10 +1,10 @@
 import {
-  readNewsPcTheme,
   resolveNewsPcTheme,
   type NewsPcAccent,
   type NewsPcAccountStorage,
   type NewsPcTheme,
 } from "@sdkwork/news-pc-account";
+import { readNewsSettingsTheme } from "@sdkwork/news-settings";
 
 const ACCENTS: readonly NewsPcAccent[] = ["blue", "cyan", "violet", "emerald", "amber"];
 
@@ -13,7 +13,7 @@ const ACCENTS: readonly NewsPcAccent[] = ["blue", "cyan", "violet", "emerald", "
  * `?theme=dark|light|system&accent=blue|cyan|violet|emerald|amber`.
  */
 export function readInitialPcTheme(storage?: NewsPcAccountStorage): NewsPcTheme {
-  const stored = readNewsPcTheme(storage ?? window.localStorage);
+  const stored = readNewsSettingsTheme(storage ?? window.localStorage);
   const params = new URLSearchParams(window.location.search);
   const theme = params.get("theme");
   const accent = params.get("accent") as NewsPcAccent | null;

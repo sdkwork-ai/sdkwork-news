@@ -37,6 +37,7 @@
                          "@sdkwork/news-h5-news":  "workspace:*",
                          "@sdkwork/news-h5-shell":  "workspace:*",
                          "@sdkwork/news-runtime":  "workspace:*",
+                         "@sdkwork/news-settings":  "workspace:*",
                          "@sdkwork/sdk-common":  "workspace:*",
                          "react":  "catalog:",
                          "react-dom":  "catalog:",

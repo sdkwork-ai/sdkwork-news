@@ -6,6 +6,8 @@
   "dependencies": {
     "@sdkwork/news-account-react": "workspace:*",
     "@sdkwork/news-account-service": "workspace:*",
+    "@sdkwork/news-pc-settings": "workspace:*",
+    "@sdkwork/news-settings": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:"
   },

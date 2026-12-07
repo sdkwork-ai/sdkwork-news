@@ -11,7 +11,7 @@ export default defineConfig({
   },
   plugins: [react()],
   resolve: {
-    dedupe: ["@sdkwork/sdk-common"],
+    dedupe: ["@sdkwork/sdk-common", "react", "react-dom"],
   },
   server: {
     port: 3000,

@@ -1,37 +1,21 @@
 import { type FormEvent, useEffect, useState } from "react";
 import {
   ArrowLeft,
-  Bell,
   Bookmark,
   Check,
   Clock3,
   CreditCard,
   Download,
   ExternalLink,
-  FileText,
   HelpCircle,
   History,
   KeyRound,
-  Languages,
   LoaderCircle,
-  MonitorSmartphone,
-  Moon,
-  Palette,
-  RefreshCw,
-  ShieldCheck,
   Smartphone,
   Trash2,
   UserRound,
-  Wifi,
 } from "lucide-react";
-import type { NewsAccountController, NewsAccountTheme } from "@sdkwork/news-account-react";
-import {
-  NEWS_ACCOUNT_ACCENT_OPTIONS,
-  newsAccountAccentLabel,
-  newsAccountAppearanceLabel,
-  type NewsAccountAccent,
-  type NewsAccountAppearance,
-} from "@sdkwork/news-account-react";
+import type { NewsAccountController } from "@sdkwork/news-account-react";
 import type {
   NewsAccountProfile,
   NewsAccountService,
@@ -42,33 +26,27 @@ import { useResolvedAppearance } from "./use-resolved-appearance.js";
 
 export type NewsH5AccountPage =
   | "about"
-  | "appearance"
   | "devices"
   | "help"
   | "history"
-  | "language"
-  | "notifications"
   | "offline"
-  | "privacy"
   | "profile"
   | "saved"
   | "security"
+  | "settings"
   | "subscription"
   | "usage";
 
 const PAGE_TITLES: Record<NewsH5AccountPage, string> = {
   about: "关于 SDKWork News",
-  appearance: "主题与外观",
   devices: "登录设备",
   help: "帮助与支持",
   history: "阅读历史",
-  language: "语言与地区",
-  notifications: "通知与提醒",
   offline: "离线内容",
-  privacy: "隐私控制",
   profile: "个人资料",
   saved: "我的收藏",
   security: "账号安全",
+  settings: "设置",
   subscription: "订阅与方案",
   usage: "智能体用量",
 };
@@ -78,7 +56,6 @@ export interface NewsH5AccountDetailProps {
   demoMode: boolean;
   local: NewsH5AccountLocalStateController;
   onBack(): void;
-  onThemeChange?(theme: NewsAccountTheme): void;
   page: NewsH5AccountPage;
   profile: NewsAccountProfile;
   service?: NewsAccountService;
@@ -89,7 +66,6 @@ export function NewsH5AccountDetail({
   demoMode,
   local,
   onBack,
-  onThemeChange,
   page,
   profile,
   service,
@@ -112,10 +88,6 @@ export function NewsH5AccountDetail({
         : <DetailState icon={History} text="阅读历史服务尚未连接" />)}
       {page === "offline" && <OfflineDetail local={local} />}
       {page === "usage" && <UsageDetail demoMode={demoMode} />}
-      {page === "notifications" && <NotificationsDetail local={local} />}
-      {page === "language" && <LanguageDetail local={local} />}
-      {page === "appearance" && <AppearanceDetail local={local} onThemeChange={onThemeChange} />}
-      {page === "privacy" && <PrivacyDetail local={local} />}
       {page === "security" && <SecurityDetail controller={controller} demoMode={demoMode} />}
       {page === "devices" && <DevicesDetail demoMode={demoMode} local={local} service={service} />}
       {page === "help" && <HelpDetail />}
@@ -185,9 +157,6 @@ function HistoryDetail({ local }: { local: NewsH5AccountLocalStateController }) 
 
 function OfflineDetail({ local }: { local: NewsH5AccountLocalStateController }) {
   return <>
-    <section className="news-h5-account-panel">
-      <ToggleRow checked={local.state.offlineWifiOnly} icon={Wifi} label="仅在 Wi-Fi 下下载" onChange={(value) => local.update((current) => ({ ...current, offlineWifiOnly: value }))} />
-    </section>
     <ContentListDetail emptyText="暂无离线内容" icon={Download} items={local.state.offlineItems} onRemove={local.removeOfflineItem} removeLabel="删除下载" />
   </>;
 }
@@ -206,98 +175,6 @@ function UsageDetail({ demoMode }: { demoMode: boolean }) {
     </section>
     <section className="news-h5-account-panel"><h2>信息处理</h2><MetricRow label="阅读来源" value="1,286 条" /><MetricRow label="去重后发现" value="312 条" /><MetricRow label="有效摘要" value="86 条" /></section>
   </>;
-}
-
-function NotificationsDetail({ local }: { local: NewsH5AccountLocalStateController }) {
-  const updateNotification = (key: keyof NewsH5AccountLocalStateController["state"]["notifications"], value: boolean) => local.update((current) => ({
-    ...current,
-    notifications: { ...current.notifications, [key]: value },
-  }));
-  return <section className="news-h5-account-panel">
-    <ToggleRow checked={local.state.notifications.enabled} icon={Bell} label="允许通知" onChange={(value) => updateNotification("enabled", value)} />
-    <ToggleRow checked={local.state.notifications.breakingNews} disabled={!local.state.notifications.enabled} icon={RefreshCw} label="重要新闻" onChange={(value) => updateNotification("breakingNews", value)} />
-    <ToggleRow checked={local.state.notifications.agentDigests} disabled={!local.state.notifications.enabled} icon={Clock3} label="智能体摘要" onChange={(value) => updateNotification("agentDigests", value)} />
-    <ToggleRow checked={local.state.notifications.quietHours} disabled={!local.state.notifications.enabled} icon={Moon} label="夜间免打扰 22:00-07:00" onChange={(value) => updateNotification("quietHours", value)} />
-  </section>;
-}
-
-function LanguageDetail({ local }: { local: NewsH5AccountLocalStateController }) {
-  return <section className="news-h5-account-panel">
-    <ChoiceRow checked={local.state.language === "zh-CN"} description="简体中文（中国）" label="简体中文" onClick={() => local.update((current) => ({ ...current, language: "zh-CN" }))} />
-    <ChoiceRow checked={local.state.language === "en-US"} description="English (United States)" label="English" onClick={() => local.update((current) => ({ ...current, language: "en-US" }))} />
-    <p className="news-h5-account-detail__note"><Languages size={14} />新闻内容保留原文，智能体输出会优先使用所选语言。</p>
-  </section>;
-}
-
-function AppearanceDetail({
-  local,
-  onThemeChange,
-}: {
-  local: NewsH5AccountLocalStateController;
-  onThemeChange?(theme: NewsAccountTheme): void;
-}) {
-  const { accent, appearance } = local.state;
-  const chooseAccent = (next: NewsAccountAccent) => {
-    local.update((current) => ({ ...current, accent: next }));
-    onThemeChange?.({ accent: next, appearance });
-  };
-  const chooseAppearance = (next: NewsAccountAppearance) => {
-    local.update((current) => ({ ...current, appearance: next }));
-    onThemeChange?.({ accent, appearance: next });
-  };
-  return <>
-    <section className={`news-h5-theme-preview is-${appearance}`}>
-      <div className="news-h5-theme-preview__window" aria-hidden="true">
-        <div className="news-h5-theme-preview__bar"><i /><i /><i /></div>
-        <div className="news-h5-theme-preview__body">
-          <span className="news-h5-theme-preview__eyebrow" />
-          <span className="news-h5-theme-preview__title" />
-          <span className="news-h5-theme-preview__line" />
-          <span className="news-h5-theme-preview__line is-short" />
-          <div className="news-h5-theme-preview__cards"><i /><i /><i /></div>
-        </div>
-      </div>
-      <p>{newsAccountAccentLabel(accent)} · {newsAccountAppearanceLabel(appearance)}，切换后立即生效</p>
-    </section>
-
-    <section className="news-h5-account-panel">
-      <div className="news-h5-account-detail__heading"><Palette size={18} /><div><h2>主题色</h2><p>用于按钮、链接与重点信息</p></div></div>
-      <div className="news-h5-theme-swatches" role="radiogroup" aria-label="主题色">
-        {NEWS_ACCOUNT_ACCENT_OPTIONS.map((option) => <button
-          aria-checked={accent === option.accent}
-          className={accent === option.accent ? "news-h5-theme-swatch is-checked" : "news-h5-theme-swatch"}
-          key={option.accent}
-          onClick={() => chooseAccent(option.accent)}
-          role="radio"
-          type="button"
-        >
-          <span className="news-h5-theme-swatch__dot" data-accent={option.accent} />
-          <span className="news-h5-theme-swatch__copy"><strong>{option.label}</strong><small>{option.description}</small></span>
-          {accent === option.accent && <Check size={16} />}
-        </button>)}
-      </div>
-    </section>
-
-    <section className="news-h5-account-panel">
-      <div className="news-h5-account-detail__heading"><Moon size={18} /><div><h2>外观模式</h2><p>深浅色会同步应用到所有页面</p></div></div>
-      <ChoiceRow checked={appearance === "system"} description="根据设备外观自动切换" label="跟随系统" onClick={() => chooseAppearance("system")} />
-      <ChoiceRow checked={appearance === "light"} description="始终使用浅色界面" label="浅色" onClick={() => chooseAppearance("light")} />
-      <ChoiceRow checked={appearance === "dark"} description="降低暗光环境下的视觉亮度" label="深色" onClick={() => chooseAppearance("dark")} />
-    </section>
-  </>;
-}
-
-function PrivacyDetail({ local }: { local: NewsH5AccountLocalStateController }) {
-  const updatePrivacy = (key: keyof NewsH5AccountLocalStateController["state"]["privacy"], value: boolean) => local.update((current) => ({
-    ...current,
-    privacy: { ...current.privacy, [key]: value },
-  }));
-  return <section className="news-h5-account-panel">
-    <ToggleRow checked={local.state.privacy.personalizedNews} icon={FileText} label="个性化新闻" onChange={(value) => updatePrivacy("personalizedNews", value)} />
-    <ToggleRow checked={local.state.privacy.agentLearning} icon={ShieldCheck} label="允许智能体学习阅读偏好" onChange={(value) => updatePrivacy("agentLearning", value)} />
-    <ToggleRow checked={local.state.privacy.analytics} icon={MonitorSmartphone} label="匿名体验分析" onChange={(value) => updatePrivacy("analytics", value)} />
-    <p className="news-h5-account-detail__note">关闭学习后不会删除既有智能体配置，可在智能体资料中单独调整阅读范围。</p>
-  </section>;
 }
 
 function SecurityDetail({ controller, demoMode }: Pick<NewsH5AccountDetailProps, "controller" | "demoMode">) {
@@ -407,36 +284,6 @@ function ContentListDetail({
   return <section className="news-h5-account-content-list">
     {items.map((item) => <article key={item.id}><span><Icon size={17} /></span><div><h2>{item.title}</h2><p>{item.source} · {item.meta}</p></div>{onRemove && <button aria-label={`${removeLabel} ${item.title}`} onClick={() => onRemove(item.id)} title={removeLabel} type="button"><Trash2 size={15} /></button>}</article>)}
   </section>;
-}
-
-function ToggleRow({
-  checked,
-  disabled = false,
-  icon: Icon,
-  label,
-  onChange,
-}: {
-  checked: boolean;
-  disabled?: boolean;
-  icon: typeof Bell;
-  label: string;
-  onChange(value: boolean): void;
-}) {
-  return <div className="news-h5-account-toggle"><span><Icon size={17} /></span><strong>{label}</strong><button aria-checked={checked} aria-label={label} className={checked ? "is-checked" : ""} disabled={disabled} onClick={() => onChange(!checked)} role="switch" type="button"><i /></button></div>;
-}
-
-function ChoiceRow({
-  checked,
-  description,
-  label,
-  onClick,
-}: {
-  checked: boolean;
-  description: string;
-  label: string;
-  onClick(): void;
-}) {
-  return <button aria-checked={checked} className="news-h5-account-choice" onClick={onClick} role="radio" type="button"><span><strong>{label}</strong><small>{description}</small></span>{checked && <Check size={18} />}</button>;
 }
 
 function MetricRow({ label, value }: { label: string; value: string }) {
