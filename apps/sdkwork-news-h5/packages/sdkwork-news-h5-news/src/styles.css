@@ -11,8 +11,14 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   background: var(--news-canvas);
   color: var(--news-ink);
+}
+
+.news-h5-home::-webkit-scrollbar,
+.news-h5-detail::-webkit-scrollbar {
+  display: none;
 }
 
 .news-h5-home {

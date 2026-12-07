@@ -1,8 +1,15 @@
 .news-h5-store {
   height: 100%;
   overflow: auto;
+  scrollbar-width: none;
   background: #f6f7f5;
   color: #222925;
+}
+
+.news-h5-store::-webkit-scrollbar,
+.news-h5-store-detail::-webkit-scrollbar,
+.news-h5-store__sheet::-webkit-scrollbar {
+  display: none;
 }
 
 .news-h5-store > header {
@@ -237,6 +244,7 @@
 .news-h5-store-detail {
   height: 100%;
   overflow: auto;
+  scrollbar-width: none;
   background: #fff;
   color: #222925;
 }
@@ -437,6 +445,7 @@
   width: 100%;
   max-height: 76vh;
   overflow: auto;
+  scrollbar-width: none;
   border-radius: 8px 8px 0 0;
   background: #fff;
   box-shadow: 0 -16px 44px #111a164d;
