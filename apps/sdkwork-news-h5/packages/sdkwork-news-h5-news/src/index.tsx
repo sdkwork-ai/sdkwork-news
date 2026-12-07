@@ -2,7 +2,6 @@ import { type FormEvent, useState } from "react";
 import {
   ArrowLeft,
   Bookmark,
-  ChevronRight,
   Clock3,
   Flame,
   Hash,
@@ -202,7 +201,7 @@ function NewsH5Live({
       }}
       onSearchChange={setSearchText}
       onSearchOpen={() => setSearchOpen(true)}
-      onShowRanking={() => setShowRanking((current) => !current)}
+      onShowRanking={() => setShowRanking(true)}
       onToggleFavorite={(itemId) => void controller.toggleFavorite(itemId)}
       query={controller.query}
       searchOpen={searchOpen}
@@ -336,7 +335,7 @@ function NewsH5Demo({
       }}
       onSearchChange={setSearchText}
       onSearchOpen={() => setSearchOpen(true)}
-      onShowRanking={() => setShowRanking((current) => !current)}
+      onShowRanking={() => setShowRanking(true)}
       onToggleFavorite={(itemId) =>
         setSaved((current) => withSetValue(current, itemId))}
       query={query}
@@ -450,26 +449,26 @@ function NewsHome({
         </form>
       )}
 
-      {!query && !activeChannelId && (
-        <button className="news-h5-hot-strip" onClick={onShowRanking} type="button">
-          <span><Flame size={14} />热榜</span>
-          <strong>{trending[0]?.title ?? "实时热点正在聚合"}</strong>
-          <ChevronRight aria-hidden="true" size={15} />
-        </button>
-      )}
-
       <nav aria-label="新闻分类" className="news-h5-channels">
         <button
-          className={!activeChannelId && !query ? "is-active" : ""}
+          className={!showRanking && !activeChannelId && !query ? "is-active" : ""}
           onClick={() => onChannel(undefined)}
           type="button"
         >
           推荐
         </button>
+        <button
+          aria-current={showRanking ? "page" : undefined}
+          className={showRanking ? "is-active" : ""}
+          onClick={onShowRanking}
+          type="button"
+        >
+          热榜
+        </button>
         {channels.map((channel) => (
           <button
-            aria-current={activeChannelId === channel.id ? "page" : undefined}
-            className={activeChannelId === channel.id ? "is-active" : ""}
+            aria-current={!showRanking && activeChannelId === channel.id ? "page" : undefined}
+            className={!showRanking && activeChannelId === channel.id ? "is-active" : ""}
             key={channel.id}
             onClick={() => onChannel(channel.id)}
             type="button"
@@ -480,7 +479,7 @@ function NewsHome({
       </nav>
 
       <main>
-        {query && (
+        {query && !showRanking && (
           <div className="news-h5-query">
             <span>“{query}”的搜索结果</span>
             <button onClick={() => onChannel(undefined)} type="button">
@@ -490,10 +489,7 @@ function NewsHome({
         )}
 
         {showRanking ? (
-          <NewsRanking
-            items={trending.length > 0 ? trending : items}
-            onBack={onShowRanking}
-          />
+          <NewsRanking items={trending.length > 0 ? trending : items} />
         ) : (
           <>
             <NewsFeedState onRetry={onRetry} status={status} />
@@ -672,19 +668,10 @@ function NewsThumb({ item }: { item: ViewNewsItem }) {
   );
 }
 
-function NewsRanking({
-  items,
-  onBack,
-}: {
-  items: readonly ViewNewsItem[];
-  onBack(): void;
-}) {
+function NewsRanking({ items }: { items: readonly ViewNewsItem[] }) {
   return (
     <section className="news-h5-ranking" aria-label="今日热榜">
       <header>
-        <button aria-label="返回新闻列表" onClick={onBack} type="button">
-          <ArrowLeft size={20} />
-        </button>
         <div>
           <h1>今日热榜</h1>
           <p>全网热度聚合 · 每 5 分钟更新</p>
