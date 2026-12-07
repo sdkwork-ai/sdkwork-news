@@ -1,3 +1,5 @@
+import "@testing-library/jest-dom/vitest";
+
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -20,9 +22,9 @@ describe("NewsH5Settings", () => {
   it("renders the shared mobile settings center with News catalog entries", async () => {
     render(<NewsH5Settings onBack={() => undefined} storage={createStorage()} />);
 
-    expect(await screen.findByText("设置")).toBeInTheDocument();
-    expect(screen.getByText("外观")).toBeInTheDocument();
-    expect(screen.getByText("语言与地区")).toBeInTheDocument();
+    expect(await screen.findByText("设置")).toBeTruthy();
+    expect(screen.getByText("外观")).toBeTruthy();
+    expect(screen.getByText("语言与地区")).toBeTruthy();
     expect(screen.getAllByText("通知").length).toBeGreaterThan(0);
     expect(screen.getAllByText("隐私").length).toBeGreaterThan(0);
   });

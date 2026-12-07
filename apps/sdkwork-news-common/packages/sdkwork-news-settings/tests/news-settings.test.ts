@@ -53,9 +53,9 @@ describe("news settings catalog", () => {
     const catalog = createNewsSettingsCatalog();
     expect(catalog.settingById[NEWS_SETTINGS_IDS.appearanceAccent]).toBeDefined();
     expect(catalog.settingById[NEWS_SETTINGS_IDS.readingAutoSummary]).toBeDefined();
-    expect(catalog.sectionById[NEWS_SETTINGS_SECTION_IDS.reading].groupId).toBe("reading");
-    expect(catalog.sectionById[NEWS_SETTINGS_SECTION_IDS.membership].groupId).toBe("account");
-    expect(catalog.settingById[NEWS_SETTINGS_IDS.accountSignOut].ui?.destructive).toBe(true);
+    expect(catalog.sectionById[NEWS_SETTINGS_SECTION_IDS.reading]?.groupId).toBe("reading");
+    expect(catalog.sectionById[NEWS_SETTINGS_SECTION_IDS.membership]?.groupId).toBe("account");
+    expect(catalog.settingById[NEWS_SETTINGS_IDS.accountSignOut]?.ui?.destructive).toBe(true);
     expect(catalog.settingById[NEWS_SETTINGS_IDS.appearanceTheme]).toBeDefined();
     expect(catalog.settingById[NEWS_SETTINGS_IDS.languageLocale]).toBeDefined();
   });

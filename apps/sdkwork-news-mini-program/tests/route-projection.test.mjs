@@ -13,7 +13,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 test("route projection covers root and subpackage pages", () => {
   const result = validateProjection(root);
   assert.deepEqual(result.errors, []);
-  assert.equal(result.routes.length, 6);
+  assert.equal(result.routes.length, 7);
   assert.equal(result.app.tabBar.list.length, 4);
   assert.match(formatProjectionReport(result), /subpackage pages: 1/u);
 });

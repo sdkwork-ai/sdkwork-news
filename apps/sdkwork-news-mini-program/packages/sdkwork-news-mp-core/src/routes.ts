@@ -4,6 +4,7 @@ export const NEWS_MINI_PROGRAM_ROUTES = {
   profile: "app.account.profile.home",
   ranking: "app.news.ranking.list",
   search: "app.news.search.results",
+  settings: "app.settings.preferences.home",
   topics: "app.news.topics.list",
 } as const;
 

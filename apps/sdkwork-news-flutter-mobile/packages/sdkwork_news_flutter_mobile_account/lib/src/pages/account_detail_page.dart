@@ -12,10 +12,7 @@ enum AccountDetailKind {
   history,
   offline,
   usage,
-  notifications,
-  language,
-  appearance,
-  privacy,
+  settings,
   security,
   devices,
   help,
@@ -105,23 +102,8 @@ class AccountDetailPage extends StatelessWidget {
           ),
         AccountDetailKind.usage =>
           _UsageDetail(strings: strings, available: demoMode),
-        AccountDetailKind.notifications => _NotificationsDetail(
-            controller: controller,
-            strings: strings,
-          ),
-        AccountDetailKind.language => _LanguageDetail(
-            controller: controller,
-            locale: locale,
-            onLocaleChanged: onLocaleChanged,
-            strings: strings,
-          ),
-        AccountDetailKind.appearance => _AppearanceDetail(
-            controller: controller,
-            strings: strings,
-          ),
-        AccountDetailKind.privacy => _PrivacyDetail(
-            controller: controller,
-            strings: strings,
+        AccountDetailKind.settings => throw StateError(
+            'Settings is rendered by NewsSettingsPage before AccountDetailPage.',
           ),
         AccountDetailKind.security =>
           _SecurityDetail(strings: strings, demoMode: demoMode),
@@ -383,18 +365,6 @@ class _OfflineDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
         children: [
-          _Panel(
-            child: _ToggleRow(
-              key: const ValueKey('account.offline.wifiOnly'),
-              icon: Icons.wifi_rounded,
-              label: strings.text('account.offline.wifiOnly'),
-              value: controller.preferences.offlineWifiOnly,
-              onChanged: (value) => controller.updatePreferences(
-                (current) => current.copyWith(offlineWifiOnly: value),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
           _ContentListDetail(
             emptyKey: 'account.offline.empty',
             icon: Icons.download_outlined,
@@ -443,178 +413,6 @@ class _UsageDetail extends StatelessWidget {
           _MetricRow(
             label: strings.text('account.usage.policyWeekly'),
             value: '10',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NotificationsDetail extends StatelessWidget {
-  const _NotificationsDetail({required this.controller, required this.strings});
-
-  final AccountController controller;
-  final NewsStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    final value = controller.preferences;
-    return _Panel(
-      child: Column(
-        children: [
-          _ToggleRow(
-            key: const ValueKey('account.notifications.enabled'),
-            icon: Icons.notifications_none_rounded,
-            label: strings.text('account.notifications.enabled'),
-            value: value.notificationsEnabled,
-            onChanged: (next) => controller.updatePreferences(
-              (current) => current.copyWith(notificationsEnabled: next),
-            ),
-          ),
-          _ToggleRow(
-            icon: Icons.campaign_outlined,
-            label: strings.text('account.notifications.breaking'),
-            value: value.breakingNews,
-            enabled: value.notificationsEnabled,
-            onChanged: (next) => controller.updatePreferences(
-              (current) => current.copyWith(breakingNews: next),
-            ),
-          ),
-          _ToggleRow(
-            icon: Icons.smart_toy_outlined,
-            label: strings.text('account.notifications.digests'),
-            value: value.agentDigests,
-            enabled: value.notificationsEnabled,
-            onChanged: (next) => controller.updatePreferences(
-              (current) => current.copyWith(agentDigests: next),
-            ),
-          ),
-          _ToggleRow(
-            icon: Icons.dark_mode_outlined,
-            label: strings.text('account.notifications.quietHours'),
-            value: value.quietHours,
-            enabled: value.notificationsEnabled,
-            onChanged: (next) => controller.updatePreferences(
-              (current) => current.copyWith(quietHours: next),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LanguageDetail extends StatelessWidget {
-  const _LanguageDetail({
-    required this.controller,
-    required this.locale,
-    required this.onLocaleChanged,
-    required this.strings,
-  });
-
-  final AccountController controller;
-  final Locale locale;
-  final ValueChanged<Locale>? onLocaleChanged;
-  final NewsStrings strings;
-
-  @override
-  Widget build(BuildContext context) => _Panel(
-        child: Column(
-          children: [
-            _ChoiceRow(
-              key: const ValueKey('account.locale.zh-CN'),
-              label: strings.text('account.language.zhCN'),
-              description: strings.text('account.language.zhDescription'),
-              selected: locale.languageCode == 'zh',
-              onTap: () => _select(const Locale('zh', 'CN')),
-            ),
-            _ChoiceRow(
-              key: const ValueKey('account.locale.en-US'),
-              label: strings.text('account.language.enUS'),
-              description: strings.text('account.language.enDescription'),
-              selected: locale.languageCode == 'en',
-              onTap: () => _select(const Locale('en', 'US')),
-            ),
-          ],
-        ),
-      );
-
-  void _select(Locale next) {
-    onLocaleChanged?.call(next);
-    controller.updatePreferences(
-      (current) => current.copyWith(
-        localeTag: next.languageCode == 'en' ? 'en-US' : 'zh-CN',
-      ),
-    );
-  }
-}
-
-class _AppearanceDetail extends StatelessWidget {
-  const _AppearanceDetail({required this.controller, required this.strings});
-
-  final AccountController controller;
-  final NewsStrings strings;
-
-  @override
-  Widget build(BuildContext context) => _Panel(
-        child: Column(
-          children: AccountAppearance.values
-              .map(
-                (appearance) => _ChoiceRow(
-                  key: ValueKey('account.appearance.${appearance.name}'),
-                  label: strings.text(
-                    'account.appearance.${appearance.name}',
-                  ),
-                  description: strings.text(
-                    'account.appearance.${appearance.name}Description',
-                  ),
-                  selected: controller.preferences.appearance == appearance,
-                  onTap: () => controller.updatePreferences(
-                    (current) => current.copyWith(appearance: appearance),
-                  ),
-                ),
-              )
-              .toList(growable: false),
-        ),
-      );
-}
-
-class _PrivacyDetail extends StatelessWidget {
-  const _PrivacyDetail({required this.controller, required this.strings});
-
-  final AccountController controller;
-  final NewsStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    final value = controller.preferences;
-    return _Panel(
-      child: Column(
-        children: [
-          _ToggleRow(
-            key: const ValueKey('account.privacy.personalized'),
-            icon: Icons.newspaper_outlined,
-            label: strings.text('account.privacy.personalized'),
-            value: value.personalizedNews,
-            onChanged: (next) => controller.updatePreferences(
-              (current) => current.copyWith(personalizedNews: next),
-            ),
-          ),
-          _ToggleRow(
-            icon: Icons.psychology_outlined,
-            label: strings.text('account.privacy.learning'),
-            value: value.agentLearning,
-            onChanged: (next) => controller.updatePreferences(
-              (current) => current.copyWith(agentLearning: next),
-            ),
-          ),
-          _ToggleRow(
-            icon: Icons.analytics_outlined,
-            label: strings.text('account.privacy.analytics'),
-            value: value.analytics,
-            onChanged: (next) => controller.updatePreferences(
-              (current) => current.copyWith(analytics: next),
-            ),
           ),
         ],
       ),
@@ -913,58 +711,6 @@ class _Panel extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: child,
         ),
-      );
-}
-
-class _ToggleRow extends StatelessWidget {
-  const _ToggleRow({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    this.enabled = true,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool value;
-  final bool enabled;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        secondary: Icon(icon, color: NewsPalette.primary),
-        title: Text(label),
-        value: value,
-        onChanged: enabled ? onChanged : null,
-      );
-}
-
-class _ChoiceRow extends StatelessWidget {
-  const _ChoiceRow({
-    super.key,
-    required this.label,
-    required this.description,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final String description;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(label),
-        subtitle: Text(description),
-        trailing: selected
-            ? const Icon(Icons.check_circle_rounded, color: NewsPalette.primary)
-            : const Icon(Icons.circle_outlined, color: NewsPalette.muted),
-        onTap: onTap,
       );
 }
 

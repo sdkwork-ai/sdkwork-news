@@ -67,8 +67,9 @@
       wx:for="{{menu}}"
       wx:key="label"
       class="menu-row tap"
+      data-key="{{item.key}}"
       data-label="{{item.label}}"
-      bindtap="showNotice"
+      bindtap="onMenuTap"
     >
       <view class="menu-copy">
         <text class="menu-label">{{item.label}}</text>

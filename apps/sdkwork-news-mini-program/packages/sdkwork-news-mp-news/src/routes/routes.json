@@ -50,6 +50,16 @@
     "miniProgram": { "rootPackage": true, "pagePath": "pages/profile/index" }
   },
   {
+    "id": "app.settings.preferences.home",
+    "surface": "app",
+    "domain": "settings",
+    "capability": "preferences",
+    "screen": "home",
+    "titleKey": "settings.title",
+    "auth": "required",
+    "miniProgram": { "rootPackage": true, "pagePath": "pages/settings/index" }
+  },
+  {
     "id": "app.news.article.detail",
     "surface": "app",
     "domain": "news",

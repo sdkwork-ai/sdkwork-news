@@ -728,6 +728,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  sdkwork_settings_flutter:
+    dependency: transitive
+    description:
+      path: "../../../sdkwork-appbase/packages/mobile-flutter/system/sdkwork_settings_flutter"
+      relative: true
+    source: path
+    version: "0.1.0"
   shared_preferences:
     dependency: transitive
     description:

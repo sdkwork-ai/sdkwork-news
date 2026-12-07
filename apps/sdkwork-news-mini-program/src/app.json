@@ -4,6 +4,7 @@
     "pages/ranking/index",
     "pages/topics/index",
     "pages/profile/index",
+    "pages/settings/index",
     "pages/search/index"
   ],
   "subpackages": [

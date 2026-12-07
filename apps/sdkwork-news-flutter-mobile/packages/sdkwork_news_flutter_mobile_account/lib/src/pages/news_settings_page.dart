@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:sdkwork_settings_flutter/sdkwork_settings_flutter.dart';
+
+import '../controllers/account_controller.dart';
+import '../settings/news_settings_catalog.dart';
+import '../settings/news_settings_store.dart';
+
+/// News settings surface rendered by the shared appbase Flutter settings center.
+class NewsSettingsPage extends StatefulWidget {
+  const NewsSettingsPage({
+    super.key,
+    required this.controller,
+    required this.onBack,
+    this.headerActions,
+    this.initialSectionId,
+    this.onAction,
+    this.slots,
+  });
+
+  final AccountController controller;
+  final List<Widget>? headerActions;
+  final String? initialSectionId;
+  final VoidCallback onBack;
+  final ValueChanged<String>? onAction;
+  final SdkworkSettingsSlotRegistry? slots;
+
+  @override
+  State<NewsSettingsPage> createState() => _NewsSettingsPageState();
+}
+
+class _NewsSettingsPageState extends State<NewsSettingsPage> {
+  late final SdkworkSettingsController _settingsController =
+      SdkworkSettingsController(
+    catalog: buildNewsSettingsCatalog(),
+    store: NewsAccountSettingsStore(widget.controller),
+    query: const SdkworkSettingsQuery(
+      appId: 'sdkwork-news',
+      scope: SdkworkSettingsScope.user,
+    ),
+  );
+
+  @override
+  void dispose() {
+    _settingsController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Localizations.localeOf(context).languageCode == 'en'
+        ? const SdkworkSettingsStrings()
+        : SdkworkSettingsStrings.chinese;
+    return SdkworkSettingsScreen(
+      controller: _settingsController,
+      headerActions: widget.headerActions,
+      initialSectionId: widget.initialSectionId,
+      slots: widget.slots,
+      strings: strings,
+      onAction: (settingId, setting, _) {
+        final action = setting.metadata['action'] ?? settingId;
+        widget.onAction?.call(action);
+      },
+      onBack: widget.onBack,
+    );
+  }
+}

@@ -1327,6 +1327,12 @@ importers:
       '@sdkwork/news-mp-shell':
         specifier: workspace:*
         version: link:packages/sdkwork-news-mp-shell
+      '@sdkwork/news-settings':
+        specifier: workspace:*
+        version: link:../sdkwork-news-common/packages/sdkwork-news-settings
+      '@sdkwork/settings-mini-program':
+        specifier: workspace:*
+        version: link:../../../sdkwork-appbase/packages/mini-program/system/sdkwork-settings-mini-program
     devDependencies:
       typescript:
         specifier: 'catalog:'

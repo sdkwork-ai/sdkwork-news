@@ -1,5 +1,6 @@
 interface WeixinHostGlobal {
   getStorageSync(key: string): unknown;
+  removeStorageSync(key: string): void;
   getSystemInfoSync?(): { statusBarHeight?: number };
   getWindowInfo?(): { statusBarHeight?: number };
   navigateBack(options?: { success?(): void; fail?(error: unknown): void }): void;

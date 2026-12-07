@@ -32,10 +32,6 @@ packages:
   - "../sdkwork-appbase/packages/pc-react/foundation/sdkwork-i18n-pc-react"
   - "../sdkwork-appbase/packages/mobile-react/foundation/sdkwork-appbase-mobile-react"
   - "../sdkwork-appbase/packages/mobile-react/foundation/sdkwork-shell-mobile-react"
-  - "../sdkwork-appbase/packages/common/system/sdkwork-settings-core"
-  - "../sdkwork-appbase/packages/pc-react/system/sdkwork-settings-pc-react"
-  - "../sdkwork-appbase/packages/mobile-react/system/sdkwork-settings-mobile-react"
-  - "../sdkwork-appbase/packages/mini-program/system/sdkwork-settings-mini-program"
   - "../sdkwork-appbase/sdks/sdkwork-base-data-backend-sdk/sdkwork-base-data-backend-sdk-typescript"
   - "../sdkwork-order/sdks/sdkwork-order-app-sdk/sdkwork-order-app-sdk-typescript"
   - "../sdkwork-core/sdkwork-core-pc-react"
@@ -51,6 +47,10 @@ packages:
   - "../sdkwork-comments/apps/sdkwork-comments-common/packages/sdkwork-comments-contracts"
   - "../sdkwork-comments/apps/sdkwork-comments-common/packages/sdkwork-comments-service"
   - "../sdkwork-comments/sdks/sdkwork-comments-app-sdk/sdkwork-comments-app-sdk-typescript"
+  - "../sdkwork-appbase/packages/common/system/sdkwork-settings-core"
+  - "../sdkwork-appbase/packages/pc-react/system/sdkwork-settings-pc-react"
+  - "../sdkwork-appbase/packages/mobile-react/system/sdkwork-settings-mobile-react"
+  - "../sdkwork-appbase/packages/mini-program/system/sdkwork-settings-mini-program"
   - "../sdkwork-app-topology"
 
 catalog:

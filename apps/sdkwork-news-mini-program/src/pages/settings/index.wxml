@@ -1,0 +1,85 @@
+<view class="settings">
+  <block wx:if="{{view === 'list'}}">
+    <view class="search">
+      <input
+        class="search-input"
+        placeholder="搜索设置"
+        value="{{query}}"
+        bindinput="onSearch"
+      />
+    </view>
+
+    <view wx:for="{{navigation}}" wx:for-item="group" wx:key="id" class="group">
+      <text class="group-title">{{group.title}}</text>
+      <view class="group-body">
+        <view
+          wx:for="{{group.items}}"
+          wx:for-item="item"
+          wx:key="id"
+          class="nav-row tap"
+          data-section-id="{{item.id}}"
+          bindtap="onSelectSection"
+        >
+          <view class="nav-copy">
+            <text class="nav-title">{{item.title}}{{item.dirty ? ' · 未保存' : ''}}</text>
+            <text wx:if="{{item.description}}" class="nav-desc">{{item.description}}</text>
+          </view>
+          <text class="chev">›</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="detail-head">
+      <text class="detail-back tap" bindtap="onBack">‹ 返回</text>
+      <text class="detail-title">{{activeSection.title}}</text>
+    </view>
+
+    <view class="group-body detail-body">
+      <block wx:for="{{activeSection.rows}}" wx:key="settingId">
+        <view class="row">
+          <view class="row-copy">
+            <text class="row-title">{{item.title}}</text>
+            <text wx:if="{{item.description}}" class="row-desc">{{item.description}}</text>
+            <text wx:if="{{item.errors.length > 0}}" class="row-error">{{item.errors[0]}}</text>
+          </view>
+
+          <block wx:if="{{item.kind === 'toggle'}}">
+            <switch
+              checked="{{item.value === true}}"
+              color="#2563eb"
+              data-setting-id="{{item.settingId}}"
+              bindchange="onToggle"
+            />
+          </block>
+          <block wx:elif="{{item.kind === 'select' || item.kind === 'radio'}}">
+            <picker
+              data-setting-id="{{item.settingId}}"
+              range="{{item.options}}"
+              range-key="label"
+              bindchange="onChoice"
+            >
+              <view class="row-value tap">{{item.valueText}} ›</view>
+            </picker>
+          </block>
+          <block wx:elif="{{item.kind === 'action'}}">
+            <view
+              class="row-value tap"
+              data-setting-id="{{item.settingId}}"
+              bindtap="onAction"
+            >›</view>
+          </block>
+          <block wx:else>
+            <text class="row-value">{{item.valueText}}</text>
+          </block>
+        </view>
+      </block>
+    </view>
+
+    <view wx:if="{{savebarVisible}}" class="savebar">
+      <button class="savebar-discard tap" bindtap="onDiscard">放弃</button>
+      <button class="savebar-save tap" bindtap="onSave">保存</button>
+    </view>
+  </block>
+</view>

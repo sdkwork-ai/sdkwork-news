@@ -6,3 +6,5 @@ export 'src/pages/account_page.dart';
 export 'src/pages/account_detail_page.dart';
 export 'src/services/account_preferences_repository.dart';
 export 'src/services/account_repository.dart';
+export 'src/pages/news_settings_page.dart';
+export 'src/settings/news_settings.dart';

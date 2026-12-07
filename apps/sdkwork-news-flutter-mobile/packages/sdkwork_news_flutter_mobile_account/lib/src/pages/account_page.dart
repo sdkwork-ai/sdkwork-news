@@ -4,6 +4,13 @@ import 'package:sdkwork_news_flutter_mobile_commons/sdkwork_news_flutter_mobile_
 import '../controllers/account_controller.dart';
 import '../models/account_profile.dart';
 import 'account_detail_page.dart';
+import 'news_settings_page.dart';
+
+const Map<String, AccountDetailKind> _settingsActionKinds = {
+  'open-devices': AccountDetailKind.devices,
+  'open-subscription': AccountDetailKind.subscription,
+  'open-usage': AccountDetailKind.usage,
+};
 
 class AccountPage extends StatefulWidget {
   const AccountPage({
@@ -57,6 +64,18 @@ class _AccountPageState extends State<AccountPage> {
       builder: (context, _) {
         final strings = NewsStrings.of(context);
         final profile = widget.controller.profile;
+        if (_selectedDetail == AccountDetailKind.settings && profile != null) {
+          return NewsSettingsPage(
+            controller: widget.controller,
+            onBack: _closeDetail,
+            onAction: (action) {
+              final kind = _settingsActionKinds[action];
+              if (kind != null) {
+                setState(() => _selectedDetail = kind);
+              }
+            },
+          );
+        }
         if (_selectedDetail != null && profile != null) {
           return AccountDetailPage(
             controller: widget.controller,
@@ -91,7 +110,7 @@ class _AccountPageState extends State<AccountPage> {
                       key: const ValueKey('account.settings.open'),
                       tooltip: strings.text('account.settings'),
                       onPressed: () => _openDetail(
-                        AccountDetailKind.appearance,
+                        AccountDetailKind.settings,
                       ),
                       icon: const Icon(Icons.tune_rounded),
                     ),
@@ -174,29 +193,11 @@ class _AccountPageState extends State<AccountPage> {
                             title: strings.text('account.settings'),
                             rows: [
                               _SettingsRowData(
-                                icon: Icons.notifications_none_rounded,
-                                label: strings.text('account.notifications'),
-                                value:
-                                    strings.text('account.notificationsValue'),
-                                onTap: () => _openDetail(
-                                  AccountDetailKind.notifications,
-                                ),
-                              ),
-                              _SettingsRowData(
-                                icon: Icons.translate_rounded,
-                                label: strings.text('account.language'),
-                                value: widget.locale.languageCode == 'en'
-                                    ? strings.text('account.language.enUS')
-                                    : strings.text('account.language.zhCN'),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.language),
-                              ),
-                              _SettingsRowData(
-                                icon: Icons.dark_mode_outlined,
-                                label: strings.text('account.appearance'),
+                                icon: Icons.tune_rounded,
+                                label: strings.text('account.settings'),
                                 value: strings.text('account.appearanceValue'),
                                 onTap: () =>
-                                    _openDetail(AccountDetailKind.appearance),
+                                    _openDetail(AccountDetailKind.settings),
                               ),
                             ],
                           ),
@@ -204,12 +205,6 @@ class _AccountPageState extends State<AccountPage> {
                           _SettingsGroup(
                             title: strings.text('account.security'),
                             rows: [
-                              _SettingsRowData(
-                                icon: Icons.shield_outlined,
-                                label: strings.text('account.privacy'),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.privacy),
-                              ),
                               _SettingsRowData(
                                 icon: Icons.key_rounded,
                                 label: strings.text('account.accountSecurity'),

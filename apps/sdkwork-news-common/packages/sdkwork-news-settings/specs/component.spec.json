@@ -20,7 +20,7 @@
     { "file": "FRONTEND_SPEC.md", "path": "../../../../../sdkwork-specs/FRONTEND_SPEC.md", "purpose": "Settings center integration." }
   ],
   "contracts": {
-    "layerRole": "feature-domain",
+    "layerRole": "runtime-composition",
     "publicExports": ["."],
     "providedPorts": [{ "name": "newsSettingsComposition", "export": "." }],
     "requiredPorts": [

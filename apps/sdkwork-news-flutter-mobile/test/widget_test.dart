@@ -139,27 +139,20 @@ void main() {
 
     await tester.tap(find.text('我的'));
     await tester.pumpAndSettle();
-    final language = find.text('语言与地区');
-    await tester.scrollUntilVisible(
-      language,
-      180,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.drag(
-      find.byType(ListView),
-      const Offset(0, -120),
-    );
+    await tester.tap(find.byKey(const ValueKey('account.settings.open')));
     await tester.pumpAndSettle();
-    await tester.tap(language);
+    await tester.tap(find.text('语言与地区').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('English (US)'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('account.locale.en-US')));
+    await tester.tap(find.text('语言'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('English (US)'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('Language and region'), findsOneWidget);
+    expect(runtime.accountController!.preferences.localeTag, 'en-US');
     expect(find.byType(NavigationBar), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('account.detail.back')));
+    await tester.tap(find.byType(BackButton).first);
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
@@ -273,20 +266,21 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.person_outline_rounded));
     await tester.pumpAndSettle();
-    final notifications = find.text('通知与提醒');
-    await tester.scrollUntilVisible(
-      notifications,
-      180,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(notifications);
+    await tester.tap(find.byKey(const ValueKey('account.settings.open')));
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsNothing);
-    final toggle = find.byKey(
-      const ValueKey('account.notifications.enabled'),
+    final notificationsSection = find.text('选择接收哪些动态以及接收方式。');
+    await tester.scrollUntilVisible(
+      notificationsSection,
+      200,
+      scrollable: find.byType(Scrollable).last,
     );
+    await tester.pumpAndSettle();
+    await tester.tap(notificationsSection);
+    await tester.pumpAndSettle();
+
+    final toggle = find.byKey(const ValueKey('notifications.enabled'));
     final switchTile = find.descendant(
       of: toggle,
       matching: find.byType(SwitchListTile),
@@ -294,9 +288,10 @@ void main() {
     expect(tester.widget<SwitchListTile>(switchTile).value, isTrue);
     await tester.tap(switchTile);
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
     expect(runtime.accountController!.preferences.notificationsEnabled, false);
 
-    await tester.tap(find.byKey(const ValueKey('account.detail.back')));
+    await tester.tap(find.byType(BackButton).first);
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
   });

@@ -21,7 +21,9 @@
     "@sdkwork/news-mp-core": "workspace:*",
     "@sdkwork/news-mp-host": "workspace:*",
     "@sdkwork/news-mp-news": "workspace:*",
-    "@sdkwork/news-mp-shell": "workspace:*"
+    "@sdkwork/news-mp-shell": "workspace:*",
+    "@sdkwork/news-settings": "workspace:*",
+    "@sdkwork/settings-mini-program": "workspace:*"
   },
   "devDependencies": {
     "typescript": "catalog:"

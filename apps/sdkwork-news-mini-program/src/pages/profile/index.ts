@@ -7,7 +7,11 @@ const SAVED_KEY = "sdkwork.news.saved.v1";
 interface ProfilePageData {
   errorMessage: string;
   interests: readonly string[];
-  menu: readonly { readonly label: string; readonly value: string }[];
+  menu: readonly {
+    readonly key: string;
+    readonly label: string;
+    readonly value: string;
+  }[];
   savedCount: number;
   savedItems: readonly NewsFeedCardView[];
   statusBarHeight: number;
@@ -24,6 +28,7 @@ interface ProfilePageConfig {
   clearSaved(this: ProfilePageContext): void;
   openArticle(this: ProfilePageContext, event: WeixinEvent): void;
   openSearch(this: ProfilePageContext): void;
+  onMenuTap(this: ProfilePageContext, event: WeixinEvent): void;
   showNotice(this: ProfilePageContext, event: WeixinEvent): void;
 }
 
@@ -36,10 +41,8 @@ Page<ProfilePageConfig>({
     errorMessage: "",
     interests: ["AI Agent", "供应链", "新能源"],
     menu: [
-      { label: "阅读设置", value: "字号、自动播放与数据同步" },
-      { label: "通知与提醒", value: "每日简报与突发新闻" },
-      { label: "隐私与安全", value: "本地收藏与阅读记录" },
-      { label: "关于 SDKWork 头条", value: "版本 0.1.0" },
+      { key: "settings", label: "设置", value: "主题、通知、隐私与智能体" },
+      { key: "about", label: "关于 SDKWork 头条", value: "版本 0.1.0" },
     ],
     savedCount: 0,
     savedItems: [],
@@ -73,6 +76,16 @@ Page<ProfilePageConfig>({
 
   openSearch() {
     void getNewsMiniProgramRuntime().host.navigateTo("/pages/search/index");
+  },
+
+  onMenuTap(this: ProfilePageContext, event: WeixinEvent) {
+    const key = event.currentTarget.dataset.key;
+    if (key === "settings") {
+      void getNewsMiniProgramRuntime().host.navigateTo("/pages/settings/index");
+      return;
+    }
+    const label = event.currentTarget.dataset.label ?? "该功能";
+    void getNewsMiniProgramRuntime().host.showToast(`${label}将在正式版本开放`);
   },
 
   showNotice(this: ProfilePageContext, event: WeixinEvent) {
