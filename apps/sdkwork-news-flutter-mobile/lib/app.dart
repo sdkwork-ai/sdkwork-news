@@ -78,6 +78,10 @@ class _NewsAppState extends State<NewsApp> {
         theme: NewsTheme.light(),
         darkTheme: NewsTheme.dark(),
         themeMode: _themeMode(_accountController?.preferences.appearance),
+        builder: (context, child) {
+          NewsPalette.applyBrightness(Theme.of(context).brightness);
+          return child ?? const SizedBox.shrink();
+        },
         locale: _locale,
         supportedLocales: NewsStrings.supportedLocales,
         localizationsDelegates: const [

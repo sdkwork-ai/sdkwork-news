@@ -1,0 +1,20 @@
+/*
+ * Bind the shared appbase settings center to the News design tokens so the
+ * settings surfaces follow data-news-theme instead of the component defaults.
+ */
+.sdk-settings {
+  --sdk-color-surface-canvas: var(--nw-bg);
+  --sdk-color-surface-panel: var(--nw-surface);
+  --sdk-color-surface-panel-muted: var(--nw-surface-hover);
+  --sdk-color-border-default: var(--nw-line);
+  --sdk-color-border-subtle: var(--nw-line-soft);
+  --sdk-color-text-primary: var(--nw-ink);
+  --sdk-color-text-secondary: var(--nw-ink-2);
+  --sdk-color-text-muted: var(--nw-muted);
+  --sdk-color-brand-primary: var(--nw-accent);
+  --sdk-color-brand-primary-soft: var(--nw-accent-soft);
+  --sdk-color-danger: var(--nw-danger-strong);
+  --sdk-color-danger-soft: var(--nw-danger-soft);
+  --sdk-color-warning: var(--nw-warning);
+  --sdk-color-warning-soft: var(--nw-warning-soft);
+}

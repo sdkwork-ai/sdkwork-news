@@ -20,6 +20,7 @@ import {
   SdkworkSettingsMobile,
   type SdkworkMobileSettingsActionHandler,
 } from "@sdkwork/settings-mobile-react";
+import "./settings-theme.css";
 
 export interface NewsH5SettingsProps {
   /** Header actions rendered by the shared settings center. */

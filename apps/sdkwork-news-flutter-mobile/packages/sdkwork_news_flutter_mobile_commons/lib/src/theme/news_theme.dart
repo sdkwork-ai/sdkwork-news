@@ -1,16 +1,36 @@
 import 'package:flutter/material.dart';
 
 abstract final class NewsPalette {
-  static const ink = Color(0xFF171B18);
-  static const muted = Color(0xFF7A827C);
-  static const canvas = Color(0xFFF4F5F2);
-  static const surface = Color(0xFFFFFFFF);
-  static const line = Color(0xFFE7EBE6);
-  static const primary = Color(0xFFE63B2E);
-  static const primaryDark = Color(0xFF7A1F18);
-  static const primarySoft = Color(0xFFFFF0EE);
-  static const danger = Color(0xFFC44F48);
-  static const warning = Color(0xFFA36C21);
+  static Brightness _brightness = Brightness.light;
+
+  /// Applies the active theme brightness so every widget that reads the
+  /// palette paints the light or dark token set.
+  static void applyBrightness(Brightness value) {
+    _brightness = value;
+  }
+
+  static bool get isDark => _brightness == Brightness.dark;
+
+  static Color get ink =>
+      isDark ? const Color(0xFFF3F3F5) : const Color(0xFF171B18);
+  static Color get muted =>
+      isDark ? const Color(0xFF9A9AA3) : const Color(0xFF7A827C);
+  static Color get canvas =>
+      isDark ? const Color(0xFF151517) : const Color(0xFFF4F5F2);
+  static Color get surface =>
+      isDark ? const Color(0xFF1C1C1F) : const Color(0xFFFFFFFF);
+  static Color get line =>
+      isDark ? const Color(0xFF3A3A42) : const Color(0xFFE7EBE6);
+  static Color get primary =>
+      isDark ? const Color(0xFFFF8A7E) : const Color(0xFFE63B2E);
+  static Color get primaryDark =>
+      isDark ? const Color(0xFFFFB4AC) : const Color(0xFF7A1F18);
+  static Color get primarySoft =>
+      isDark ? const Color(0xFF3A211E) : const Color(0xFFFFF0EE);
+  static Color get danger =>
+      isDark ? const Color(0xFFFF9B9B) : const Color(0xFFC44F48);
+  static Color get warning =>
+      isDark ? const Color(0xFFF0B34F) : const Color(0xFFA36C21);
   static const blue = Color(0xFF286EA6);
   static const plum = Color(0xFF83536C);
 }

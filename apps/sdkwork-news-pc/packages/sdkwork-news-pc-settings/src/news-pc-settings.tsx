@@ -20,6 +20,7 @@ import {
   SdkworkSettingsProvider,
   type SdkworkSettingsActionHandler,
 } from "@sdkwork/settings-pc-react";
+import "./settings-theme.css";
 
 export interface NewsPcSettingsProps {
   /** Header actions rendered by the shared settings center. */
