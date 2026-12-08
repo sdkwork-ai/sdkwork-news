@@ -65,6 +65,7 @@ class AccountPreferences {
   const AccountPreferences({
     this.localeTag = 'zh-CN',
     this.appearance = AccountAppearance.system,
+    this.accent = 'blue',
     this.notificationsEnabled = true,
     this.breakingNews = true,
     this.agentDigests = true,
@@ -89,6 +90,8 @@ class AccountPreferences {
 
   final String localeTag;
   final AccountAppearance appearance;
+  /// Accent swatch id shared with the H5 `data-news-accent` attribute.
+  final String accent;
   final bool notificationsEnabled;
   final bool breakingNews;
   final bool agentDigests;
@@ -105,6 +108,7 @@ class AccountPreferences {
   AccountPreferences copyWith({
     String? localeTag,
     AccountAppearance? appearance,
+    String? accent,
     bool? notificationsEnabled,
     bool? breakingNews,
     bool? agentDigests,
@@ -121,6 +125,7 @@ class AccountPreferences {
       AccountPreferences(
         localeTag: localeTag ?? this.localeTag,
         appearance: appearance ?? this.appearance,
+        accent: accent ?? this.accent,
         notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
         breakingNews: breakingNews ?? this.breakingNews,
         agentDigests: agentDigests ?? this.agentDigests,
@@ -142,6 +147,7 @@ class AccountPreferences {
           (value) => value.name == json['appearance'],
           orElse: () => AccountAppearance.system,
         ),
+        accent: json['accent']?.toString() ?? 'blue',
         notificationsEnabled: json['notificationsEnabled'] != false,
         breakingNews: json['breakingNews'] != false,
         agentDigests: json['agentDigests'] != false,
@@ -159,6 +165,7 @@ class AccountPreferences {
   Map<String, dynamic> toJson() => {
         'localeTag': localeTag,
         'appearance': appearance.name,
+        'accent': accent,
         'notificationsEnabled': notificationsEnabled,
         'breakingNews': breakingNews,
         'agentDigests': agentDigests,

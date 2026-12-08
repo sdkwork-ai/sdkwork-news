@@ -1,4 +1,11 @@
+import {
+  applyNewsMiniProgramTheme,
+  releaseNewsMiniProgramTheme,
+  syncNewsMiniProgramTabBar,
+} from "../../bootstrap/chrome.js";
 import { getNewsMiniProgramRuntime } from "../../bootstrap/runtime.js";
+
+const TOPICS_TAB_INDEX = 2;
 
 interface TopicCard {
   readonly count: string;
@@ -10,23 +17,28 @@ interface TopicCard {
 }
 
 interface TopicsPageData {
+  accentClass: string;
   statusBarHeight: number;
+  themeClass: string;
   topics: readonly TopicCard[];
 }
 
 interface TopicsPageContext {
   data: TopicsPageData;
   setData(data: Partial<TopicsPageData>): void;
+  getTabBar?(): { setData(data: Record<string, unknown>): void } | undefined;
+}
+
+interface WeixinEvent {
+  currentTarget: { dataset: Record<string, string | undefined> };
 }
 
 interface TopicsPageConfig {
   data: TopicsPageData;
   onLoad(this: TopicsPageContext): void;
+  onShow(this: TopicsPageContext): void;
+  onUnload(this: TopicsPageContext): void;
   openTopic(this: TopicsPageContext, event: WeixinEvent): void;
-}
-
-interface WeixinEvent {
-  currentTarget: { dataset: Record<string, string | undefined> };
 }
 
 const TOPICS: readonly TopicCard[] = [
@@ -66,7 +78,9 @@ const TOPICS: readonly TopicCard[] = [
 
 Page<TopicsPageConfig>({
   data: {
+    accentClass: "nw-accent-blue",
     statusBarHeight: 24,
+    themeClass: "nw-theme-light",
     topics: TOPICS,
   },
 
@@ -76,7 +90,16 @@ Page<TopicsPageConfig>({
     });
   },
 
-  openTopic(this: TopicsPageContext, event: WeixinEvent) {
+  onShow() {
+    applyNewsMiniProgramTheme(this);
+    syncNewsMiniProgramTabBar(this, TOPICS_TAB_INDEX);
+  },
+
+  onUnload() {
+    releaseNewsMiniProgramTheme(this);
+  },
+
+  openTopic(event) {
     const query = event.currentTarget.dataset.query;
     if (!query) {
       return;

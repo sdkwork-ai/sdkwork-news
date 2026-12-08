@@ -1,5 +1,11 @@
 {
   "comments.title": "Comments",
+  "comments.disclaimer": "Argue with evidence, respect the facts",
+  "comments.delete": "Delete",
+  "comments.loading": "Loading…",
+  "comments.compose": "Share your view",
+  "comments.me": "Me",
+  "comments.counter": "{count}/300",
   "comments.placeholder": "Share your view or add a source…",
   "comments.replyPlaceholder": "Reply to @{name}…",
   "comments.send": "Post",

@@ -17,6 +17,8 @@ class NewsFeedController extends ChangeNotifier {
   bool isLoading = false;
   bool isLoadingMore = false;
   String? errorMessage;
+  /// `unavailable` when the news service is not connected, `error` otherwise.
+  String? errorCode;
 
   Future<void> initialize() => refresh();
 
@@ -47,6 +49,7 @@ class NewsFeedController extends ChangeNotifier {
     final requestId = ++_requestId;
     isLoading = true;
     errorMessage = null;
+    errorCode = null;
     notifyListeners();
     try {
       final page = await _repository.list(
@@ -63,6 +66,7 @@ class NewsFeedController extends ChangeNotifier {
     } catch (error) {
       if (requestId == _requestId) {
         errorMessage = '$error';
+        errorCode = error is NewsFeedUnavailable ? 'unavailable' : 'error';
       }
     } finally {
       if (requestId == _requestId) {
@@ -99,6 +103,7 @@ class NewsFeedController extends ChangeNotifier {
     } catch (error) {
       if (requestId == _requestId) {
         errorMessage = '$error';
+        errorCode = error is NewsFeedUnavailable ? 'unavailable' : 'error';
       }
     } finally {
       if (requestId == _requestId) {
@@ -122,6 +127,7 @@ class NewsFeedController extends ChangeNotifier {
     hasMore = false;
     isLoadingMore = false;
     errorMessage = null;
+    errorCode = null;
     notifyListeners();
   }
 }

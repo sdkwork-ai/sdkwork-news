@@ -15,6 +15,7 @@ class NewsAccountSettingsStore implements SdkworkSettingsStore {
     final preferences = controller.preferences;
     return <String, Object?>{
       'appearance.theme': preferences.appearance.name,
+      'appearance.accent': preferences.accent,
       'language.locale': preferences.localeTag,
       'news.reading.auto-summary': true,
       'notifications.enabled': preferences.notificationsEnabled,
@@ -37,6 +38,7 @@ class NewsAccountSettingsStore implements SdkworkSettingsStore {
     await controller.updatePreferences((current) {
       return current.copyWith(
         appearance: _appearance(values['appearance.theme']),
+        accent: _accent(values['appearance.accent'], current.accent),
         localeTag: _string(values['language.locale'], current.localeTag),
         notificationsEnabled: _boolean(
           values['notifications.enabled'],
@@ -82,6 +84,7 @@ class NewsAccountSettingsStore implements SdkworkSettingsStore {
     await controller.updatePreferences((current) {
       return current.copyWith(
         appearance: AccountAppearance.system,
+        accent: 'blue',
         localeTag: 'zh-CN',
         notificationsEnabled: true,
         breakingNews: true,
@@ -100,6 +103,11 @@ class NewsAccountSettingsStore implements SdkworkSettingsStore {
       (candidate) => candidate.name == value,
       orElse: () => AccountAppearance.system,
     );
+  }
+
+  String _accent(Object? value, String fallback) {
+    const supported = <String>['blue', 'cyan', 'violet', 'emerald', 'amber'];
+    return value is String && supported.contains(value) ? value : fallback;
   }
 
   String _string(Object? value, String fallback) {

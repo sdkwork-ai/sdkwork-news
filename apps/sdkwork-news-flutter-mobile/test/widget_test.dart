@@ -70,7 +70,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.text('新闻服务暂时不可用'),
+      find.text('新闻服务未连接'),
       findsOneWidget,
       reason: _visibleText(tester),
     );
@@ -81,7 +81,7 @@ void main() {
       _TestApp(child: AiStorePage(controller: storeController)),
     );
     await tester.pumpAndSettle();
-    expect(find.text('此目录暂时不可用'), findsOneWidget);
+    expect(find.text('AI Store 暂不可用'), findsOneWidget);
 
     final accountController =
         AccountController(_UnavailableAccountRepository());
@@ -89,7 +89,7 @@ void main() {
       _TestApp(child: AccountPage(controller: accountController)),
     );
     await tester.pumpAndSettle();
-    expect(find.text('账号资料暂时无法加载'), findsOneWidget);
+    expect(find.text('账号信息暂不可用'), findsOneWidget);
 
     newsController.dispose();
     storeController.dispose();
@@ -149,10 +149,17 @@ void main() {
     await tester.tap(find.text('English (US)'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
 
     expect(runtime.accountController!.preferences.localeTag, 'en-US');
     expect(find.byType(NavigationBar), findsNothing);
-    await tester.tap(find.byType(BackButton).first);
+    // Detail back returns to the settings list (baseline §4.8).
+    await tester.tap(find.byKey(const ValueKey('settings.back')));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    // List back closes settings and restores the tab bar.
+    await tester.tap(find.byKey(const ValueKey('settings.back')));
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
@@ -178,7 +185,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('news.search.submit')));
     await tester.pumpAndSettle();
 
-    expect(find.text('“供应链”'), findsOneWidget);
+    expect(find.text('“供应链”的搜索结果'), findsOneWidget);
     expect(find.text('全球供应链继续区域化，制造企业重新校准库存策略'), findsOneWidget);
     expect(find.text('AI Agent 开始进入企业核心工作流，评估标准正在改变'), findsNothing);
     expect(find.byKey(const ValueKey('news.search.clear')), findsOneWidget);
@@ -203,14 +210,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('news.detail.back')), findsOneWidget);
-    expect(find.text('新闻详情'), findsOneWidget);
+    expect(find.text('资讯详情'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('356'), findsOneWidget);
+    // H5 renders the like count in both the detail header and the 54px action
+    // bar, so the counter appears twice.
+    expect(find.text('356'), findsNWidgets(2));
 
     await tester.tap(find.byKey(const ValueKey('news.detail.like')));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.favorite_rounded), findsWidgets);
-    expect(find.text('357'), findsOneWidget);
+    expect(find.text('357'), findsNWidgets(2));
 
     await tester.tap(find.byKey(const ValueKey('news.detail.save')));
     await tester.pumpAndSettle();
@@ -274,24 +283,27 @@ void main() {
     await tester.scrollUntilVisible(
       notificationsSection,
       200,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(notificationsSection);
     await tester.pumpAndSettle();
 
     final toggle = find.byKey(const ValueKey('notifications.enabled'));
-    final switchTile = find.descendant(
-      of: toggle,
-      matching: find.byType(SwitchListTile),
-    );
-    expect(tester.widget<SwitchListTile>(switchTile).value, isTrue);
-    await tester.tap(switchTile);
+    expect(tester.widget<Semantics>(toggle).properties.toggled, isTrue);
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     expect(runtime.accountController!.preferences.notificationsEnabled, false);
+    expect(tester.widget<Semantics>(toggle).properties.toggled, isFalse);
 
-    await tester.tap(find.byType(BackButton).first);
+    // Detail back returns to the settings list (baseline §4.8).
+    await tester.tap(find.byKey(const ValueKey('settings.back')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsNothing);
+    // List back closes settings and restores the tab bar.
+    await tester.tap(find.byKey(const ValueKey('settings.back')));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
   });

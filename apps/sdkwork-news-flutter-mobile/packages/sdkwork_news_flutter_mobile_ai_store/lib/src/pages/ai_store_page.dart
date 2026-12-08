@@ -21,7 +21,10 @@ class AiStorePage extends StatefulWidget {
 
 class _AiStorePageState extends State<AiStorePage> {
   final _scrollController = ScrollController();
+  final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
   AiStoreEntry? _selectedEntry;
+  bool _searchOpen = false;
 
   @override
   void initState() {
@@ -50,8 +53,29 @@ class _AiStorePageState extends State<AiStorePage> {
   void dispose() {
     _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
+    _searchController.dispose();
+    _searchFocus.dispose();
     widget.onSecondaryPageChanged?.call(false);
     super.dispose();
+  }
+
+  void _toggleSearch() {
+    setState(() => _searchOpen = !_searchOpen);
+    if (_searchOpen) {
+      _searchController.text = widget.controller.query ?? '';
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocus.requestFocus();
+      });
+    } else {
+      _searchFocus.unfocus();
+    }
+  }
+
+  Future<void> _submitSearch() async {
+    final value = _searchController.text.trim();
+    setState(() => _searchOpen = false);
+    _searchFocus.unfocus();
+    await widget.controller.search(value.isEmpty ? null : value);
   }
 
   @override
@@ -60,230 +84,443 @@ class _AiStorePageState extends State<AiStorePage> {
       animation: widget.controller,
       builder: (context, _) {
         final strings = NewsStrings.of(context);
+        final controller = widget.controller;
         if (_selectedEntry != null) {
-          final entry = widget.controller.entries.firstWhere(
+          final entry = controller.entries.firstWhere(
             (item) => item.id == _selectedEntry!.id,
             orElse: () => _selectedEntry!,
           );
           return AiStoreDetailPage(
             entry: entry,
-            installed: widget.controller.installedIds.contains(entry.id),
-            busy: widget.controller.busyIds.contains(entry.id),
-            errorMessage: widget.controller.errorMessage,
+            installed: controller.installedIds.contains(entry.id),
+            busy: controller.busyIds.contains(entry.id),
+            errorMessage: controller.errorMessage,
             onBack: _closeEntry,
-            onToggle: () => widget.controller.toggleInstalled(entry.id),
+            onToggle: () => controller.toggleInstalled(entry.id),
           );
         }
         return SafeArea(
           bottom: false,
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 8, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.text('store.title'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                          Text(
-                            strings.text('store.subtitle'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(color: NewsPalette.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      key: const ValueKey('store.search.open'),
-                      tooltip:
-                          MaterialLocalizations.of(context).searchFieldLabel,
-                      onPressed: () => _showSearchSheet(context, strings),
-                      icon: const Icon(Icons.search_rounded),
-                    ),
-                  ],
-                ),
-              ),
-              _StoreTabs(controller: widget.controller, strings: strings),
-              if (widget.controller.query != null)
-                _StoreSearchContext(
-                  query: widget.controller.query!,
+          child: ColoredBox(
+            color: NewsPalette.bg,
+            child: Column(
+              children: [
+                _StoreHeader(
+                  onToggleSearch: _toggleSearch,
+                  searchOpen: _searchOpen,
                   strings: strings,
-                  onClear: () => widget.controller.search(null),
                 ),
-              Expanded(
-                child: ListView(
-                  controller: _scrollController,
-                  key: const PageStorageKey('ai-store'),
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 30),
-                  children: [
-                    _FeaturedStoreBand(strings: strings),
-                    const SizedBox(height: 18),
-                    Text(
-                      strings.text('store.popular'),
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                if (_searchOpen)
+                  _StoreSearchForm(
+                    controller: _searchController,
+                    focusNode: _searchFocus,
+                    onSubmit: _submitSearch,
+                    strings: strings,
+                  ),
+                _StoreKindBar(controller: controller, strings: strings),
+                Expanded(
+                  child: ListView(
+                    controller: _scrollController,
+                    key: const PageStorageKey('ai-store'),
+                    padding: EdgeInsets.fromLTRB(
+                      14,
+                      12,
+                      14,
+                      28 + MediaQuery.paddingOf(context).bottom,
                     ),
-                    const SizedBox(height: 4),
-                    if (widget.controller.isLoading &&
-                        widget.controller.entries.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    else if (widget.controller.errorMessage != null &&
-                        widget.controller.entries.isEmpty)
-                      _StoreLoadFailure(
-                        message: strings.text('store.loadFailed'),
-                        retryLabel: strings.text('common.retry'),
-                        onRetry: widget.controller.retry,
-                      )
-                    else if (widget.controller.entries.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 38),
-                        child: Center(
-                          child: Text(strings.text('store.empty')),
-                        ),
-                      )
-                    else
-                      for (final entry in widget.controller.entries)
-                        _StoreEntryRow(
-                          entry: entry,
-                          installed:
-                              widget.controller.installedIds.contains(entry.id),
-                          busy: widget.controller.busyIds.contains(entry.id),
-                          onToggle: () =>
-                              widget.controller.toggleInstalled(entry.id),
-                          onOpen: () => _openEntry(entry),
-                          strings: strings,
-                        ),
-                    if (widget.controller.isLoadingMore)
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
+                    children: [
+                      _StoreSectionHeader(
+                        count: controller.entries.length,
+                        strings: strings,
+                        title: controller.query == null
+                            ? strings.text('store.${_kindKey(controller.kind)}')
+                            : strings.format(
+                                'store.queryResults',
+                                {'query': controller.query!},
+                              ),
                       ),
-                  ],
+                      if (controller.isLoading && controller.entries.isEmpty)
+                        _StoreState(
+                          title: strings.text('store.state.loading'),
+                          loading: true,
+                        )
+                      else if (controller.errorMessage != null &&
+                          controller.entries.isEmpty)
+                        _StoreState(
+                          title: strings.text('store.state.unavailable'),
+                          icon: Icons.wifi_off_rounded,
+                          actionLabel: strings.text('common.retry'),
+                          onAction: controller.retry,
+                          liveRegion: true,
+                        )
+                      else if (controller.entries.isEmpty)
+                        _StoreState(
+                          title: strings.text('store.state.empty'),
+                          icon: Icons.search_rounded,
+                        )
+                      else
+                        for (final entry in controller.entries)
+                          _StoreEntryRow(
+                            entry: entry,
+                            installed:
+                                controller.installedIds.contains(entry.id),
+                            busy: controller.busyIds.contains(entry.id),
+                            onToggle: () =>
+                                controller.toggleInstalled(entry.id),
+                            onOpen: () => _openEntry(entry),
+                            strings: strings,
+                          ),
+                      if (controller.entries.isNotEmpty)
+                        Center(
+                          child: controller.isLoadingMore
+                              ? Padding(
+                                  padding: const EdgeInsets.only(top: 18),
+                                  child: SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: NewsPalette.muted,
+                                    ),
+                                  ),
+                                )
+                              : controller.hasMore
+                                  ? OutlinedButton(
+                                      key: const ValueKey('store.loadMore'),
+                                      onPressed: controller.loadMore,
+                                      style: OutlinedButton.styleFrom(
+                                        minimumSize: const Size(126, 34),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                        ),
+                                        side: BorderSide(
+                                          color: NewsPalette.lineStrong,
+                                        ),
+                                        foregroundColor: NewsPalette.accent,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            NewsRadii.sm,
+                                          ),
+                                        ),
+                                        textStyle: TextStyle(fontSize: 10),
+                                      ),
+                                      child: Text(
+                                        strings.text('store.loadMore'),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                        ),
+                      if (controller.errorMessage != null &&
+                          controller.entries.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              strings.text('store.actionFailed'),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: NewsPalette.dangerStrong,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
     );
   }
+}
 
-  Future<void> _showSearchSheet(
-    BuildContext context,
-    NewsStrings strings,
-  ) async {
-    final query = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => _StoreSearchSheet(
-        initialQuery: widget.controller.query ?? '',
-        strings: strings,
+String _kindKey(AiStoreKind kind) => switch (kind) {
+      AiStoreKind.product => 'products',
+      AiStoreKind.skill => 'skills',
+      AiStoreKind.mcp => 'mcp',
+    };
+
+class _StoreHeader extends StatelessWidget {
+  const _StoreHeader({
+    required this.onToggleSearch,
+    required this.searchOpen,
+    required this.strings,
+  });
+
+  final VoidCallback onToggleSearch;
+  final bool searchOpen;
+  final NewsStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 70),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: NewsPalette.surface,
+        border: Border(bottom: BorderSide(color: NewsPalette.line)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings.text('store.title'),
+                  style: NewsTypography.pageTitle(22),
+                ),
+                Text(
+                  strings.text('store.subtitle'),
+                  style: TextStyle(color: NewsPalette.muted, fontSize: 10),
+                ),
+              ],
+            ),
+          ),
+          Semantics(
+            button: true,
+            expanded: searchOpen,
+            label: searchOpen
+                ? strings.text('store.searchClose')
+                : strings.text('store.search'),
+            child: SizedBox(
+              width: 38,
+              height: 38,
+              child: IconButton(
+                key: const ValueKey('store.search.open'),
+                padding: EdgeInsets.zero,
+                style: IconButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(NewsRadii.sm),
+                  ),
+                ),
+                onPressed: onToggleSearch,
+                icon: Icon(
+                  searchOpen ? Icons.close_rounded : Icons.search_rounded,
+                  size: 20,
+                  color: NewsPalette.ink,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
-    if (query != null && mounted) {
-      await widget.controller.search(query);
-    }
   }
 }
 
-class _StoreTabs extends StatelessWidget {
-  const _StoreTabs({required this.controller, required this.strings});
+class _StoreSearchForm extends StatelessWidget {
+  const _StoreSearchForm({
+    required this.controller,
+    required this.focusNode,
+    required this.onSubmit,
+    required this.strings,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final Future<void> Function() onSubmit;
+  final NewsStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: NewsPalette.surface,
+        border: Border(bottom: BorderSide(color: NewsPalette.line)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              key: const ValueKey('store.search.input'),
+              controller: controller,
+              focusNode: focusNode,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => onSubmit(),
+              style: TextStyle(color: NewsPalette.ink, fontSize: 12),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+                hintText: strings.text('store.searchHint'),
+                hintStyle:
+                    TextStyle(color: NewsPalette.faint, fontSize: 12),
+              ),
+            ),
+          ),
+          SizedBox(
+            height: 32,
+            child: TextButton(
+              key: const ValueKey('store.search.submit'),
+              onPressed: onSubmit,
+              style: TextButton.styleFrom(
+                backgroundColor: NewsPalette.accentSolid,
+                foregroundColor: NewsPalette.onAccent,
+                minimumSize: const Size(0, 32),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(NewsRadii.xs),
+                ),
+                textStyle: TextStyle(fontSize: 11),
+              ),
+              child: Text(strings.text('store.searchAction')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StoreKindBar extends StatelessWidget {
+  const _StoreKindBar({required this.controller, required this.strings});
 
   final AiStoreController controller;
   final NewsStrings strings;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(color: Theme.of(context).colorScheme.outline),
+    return Semantics(
+      label: strings.text('store.categoryLabel'),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: NewsPalette.surface,
+          border: Border(bottom: BorderSide(color: NewsPalette.line)),
         ),
-      ),
-      child: SegmentedButton<AiStoreKind>(
-        expandedInsets: EdgeInsets.zero,
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(
-            value: AiStoreKind.product,
-            icon: const Icon(Icons.widgets_outlined, size: 17),
-            label: Text(strings.text('store.products')),
-          ),
-          ButtonSegment(
-            value: AiStoreKind.skill,
-            icon: const Icon(Icons.build_outlined, size: 17),
-            label: Text(strings.text('store.skills')),
-          ),
-          ButtonSegment(
-            value: AiStoreKind.mcp,
-            icon: const Icon(Icons.cable_rounded, size: 17),
-            label: Text(strings.text('store.mcp')),
-          ),
-        ],
-        selected: {controller.kind},
-        onSelectionChanged: (selection) =>
-            controller.selectKind(selection.single),
+        child: Row(
+          children: [
+            Expanded(
+              child: _StoreKindItem(
+                icon: Icons.widgets_outlined,
+                label: strings.text('store.products'),
+                selected: controller.kind == AiStoreKind.product,
+                onTap: () => controller.selectKind(AiStoreKind.product),
+              ),
+            ),
+            Expanded(
+              child: _StoreKindItem(
+                icon: Icons.build_outlined,
+                label: strings.text('store.skills'),
+                selected: controller.kind == AiStoreKind.skill,
+                onTap: () => controller.selectKind(AiStoreKind.skill),
+              ),
+            ),
+            Expanded(
+              child: _StoreKindItem(
+                icon: Icons.cable_rounded,
+                label: strings.text('store.mcp'),
+                selected: controller.kind == AiStoreKind.mcp,
+                onTap: () => controller.selectKind(AiStoreKind.mcp),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _FeaturedStoreBand extends StatelessWidget {
-  const _FeaturedStoreBand({required this.strings});
+class _StoreKindItem extends StatelessWidget {
+  const _StoreKindItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color:
+                    selected ? NewsPalette.accent : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? NewsPalette.accent : NewsPalette.ink2,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  color: selected ? NewsPalette.accent : NewsPalette.ink2,
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StoreSectionHeader extends StatelessWidget {
+  const _StoreSectionHeader({
+    required this.count,
+    required this.strings,
+    required this.title,
+  });
+
+  final int count;
   final NewsStrings strings;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 150,
-      padding: const EdgeInsets.all(18),
+      constraints: const BoxConstraints(minHeight: 44),
       decoration: BoxDecoration(
-        color: NewsPalette.primaryDark,
-        borderRadius: BorderRadius.circular(7),
+        border: Border(bottom: BorderSide(color: NewsPalette.line)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.end,
+      child: Row(
         children: [
-          Text(
-            strings.text('store.featured'),
-            style: const TextStyle(color: Color(0xFFA6DCCB), fontSize: 10),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            strings.text('store.featureTitle'),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: NewsPalette.ink,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-          const SizedBox(height: 5),
           Text(
-            strings.text('store.featureSubtitle'),
-            style: const TextStyle(color: Colors.white70, fontSize: 11),
+            strings.format('store.itemCount', {'count': count}),
+            style: TextStyle(color: NewsPalette.muted, fontSize: 9),
           ),
         ],
       ),
@@ -310,270 +547,277 @@ class _StoreEntryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onOpen,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 120),
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: NewsPalette.line)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Color(entry.colorValue),
-                borderRadius: BorderRadius.circular(7),
-              ),
-              child: Text(
-                entry.monogram,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          entry.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                          ),
+    final iconBackground = switch (entry.kind) {
+      AiStoreKind.product || AiStoreKind.skill => NewsPalette.accentSolid,
+      AiStoreKind.mcp => NewsPalette.deep3,
+    };
+    final meta = <String>[
+      if (entry.userCount != null) entry.userCount!,
+      if (entry.rating != null) '★ ${entry.rating}',
+      'v${entry.version}',
+    ];
+    return Container(
+      constraints: const BoxConstraints(minHeight: 122),
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 15),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: NewsPalette.line)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Semantics(
+              button: true,
+              label: strings.format('store.openEntry', {'name': entry.name}),
+              child: InkWell(
+                onTap: onOpen,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 45,
+                      height: 45,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: iconBackground,
+                        borderRadius:
+                            BorderRadius.circular(NewsRadii.panel),
+                      ),
+                      child: Text(
+                        entry.monogram,
+                        style: TextStyle(
+                          color: NewsPalette.onAccent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      if (entry.verified) ...[
-                        const SizedBox(width: 4),
-                        const Icon(Icons.verified_user_outlined,
-                            size: 15, color: NewsPalette.primary),
-                      ],
-                    ],
-                  ),
-                  Text(entry.publisher,
-                      style: const TextStyle(
-                          color: NewsPalette.muted, fontSize: 10)),
-                  const SizedBox(height: 5),
-                  Text(entry.description,
-                      style: const TextStyle(fontSize: 12, height: 1.4)),
-                  const SizedBox(height: 7),
-                  if (entry.rating != null || entry.userCount != null)
-                    Row(
-                      children: [
-                        if (entry.rating != null) ...[
-                          const Icon(Icons.star_rounded,
-                              size: 14, color: NewsPalette.warning),
-                          Text('${entry.rating}',
-                              style: const TextStyle(fontSize: 10)),
-                        ],
-                        if (entry.rating != null && entry.userCount != null)
-                          const SizedBox(width: 12),
-                        if (entry.userCount != null) ...[
-                          const Icon(Icons.download_outlined,
-                              size: 14, color: NewsPalette.muted),
-                          Text(entry.userCount!,
-                              style: const TextStyle(
-                                  color: NewsPalette.muted, fontSize: 10)),
-                        ],
-                      ],
                     ),
-                ],
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 1),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  entry.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: NewsPalette.ink,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                              if (entry.verified) ...[
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.verified_user_outlined,
+                                  size: 13,
+                                  color: NewsPalette.accent,
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            strings
+                                .text('store.kind.${entry.kind.name}'),
+                            style: TextStyle(
+                              color: NewsPalette.muted,
+                              fontSize: 8,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            entry.description.isEmpty
+                                ? strings.text('store.noDescription')
+                                : entry.description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: NewsPalette.ink2,
+                              fontSize: 10,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Wrap(
+                            spacing: 7,
+                            runSpacing: 3,
+                            children: [
+                              for (final item in meta)
+                                Text(
+                                  item,
+                                  style: TextStyle(
+                                    color: NewsPalette.muted,
+                                    fontSize: 8,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            if (!entry.installable)
-              const SizedBox(
-                width: 40,
-                height: 40,
-                child:
-                    Icon(Icons.info_outline_rounded, color: NewsPalette.muted),
-              )
-            else if (installed)
-              IconButton.filledTonal(
-                tooltip: strings.text('store.uninstall'),
-                onPressed: busy ? null : onToggle,
-                icon: busy
-                    ? const SizedBox.square(
-                        dimension: 17,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.check_rounded),
-              )
-            else
-              FilledButton(
-                onPressed: busy ? null : onToggle,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(60, 38),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                ),
-                child: busy
-                    ? const SizedBox.square(
-                        dimension: 15,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(
-                        strings.text('store.install'),
-                        style: const TextStyle(fontSize: 11),
-                      ),
-              ),
-          ],
-        ),
+          const SizedBox(width: 8),
+          _StoreActionButton(
+            busy: busy,
+            entry: entry,
+            installed: installed,
+            onToggle: onToggle,
+            strings: strings,
+          ),
+        ],
       ),
     );
   }
 }
 
-class _StoreSearchContext extends StatelessWidget {
-  const _StoreSearchContext({
-    required this.query,
-    required this.strings,
-    required this.onClear,
-  });
-
-  final String query;
-  final NewsStrings strings;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        height: 42,
-        padding: const EdgeInsets.only(left: 16, right: 6),
-        color: NewsPalette.primarySoft,
-        child: Row(
-          children: [
-            const Icon(Icons.search_rounded, size: 17),
-            const SizedBox(width: 7),
-            Expanded(
-              child: Text(
-                '“$query”',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            IconButton(
-              key: const ValueKey('store.search.clear'),
-              tooltip: strings.text('store.clearSearch'),
-              onPressed: onClear,
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ],
-        ),
-      );
-}
-
-class _StoreSearchSheet extends StatefulWidget {
-  const _StoreSearchSheet({
-    required this.initialQuery,
+class _StoreActionButton extends StatelessWidget {
+  const _StoreActionButton({
+    required this.busy,
+    required this.entry,
+    required this.installed,
+    required this.onToggle,
     required this.strings,
   });
 
-  final String initialQuery;
+  final bool busy;
+  final AiStoreEntry entry;
+  final bool installed;
+  final VoidCallback onToggle;
   final NewsStrings strings;
-
-  @override
-  State<_StoreSearchSheet> createState() => _StoreSearchSheetState();
-}
-
-class _StoreSearchSheetState extends State<_StoreSearchSheet> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.initialQuery);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          16,
-          16,
-          MediaQuery.viewInsetsOf(context).bottom + 18,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              widget.strings.text('store.search'),
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const ValueKey('store.search.input'),
-              controller: _controller,
-              autofocus: true,
-              textInputAction: TextInputAction.search,
-              onSubmitted: _submit,
-              decoration: InputDecoration(
-                hintText: widget.strings.text('store.searchHint'),
-                prefixIcon: const Icon(Icons.search_rounded),
-              ),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              key: const ValueKey('store.search.submit'),
-              onPressed: () => _submit(_controller.text),
-              icon: const Icon(Icons.search_rounded),
-              label: Text(widget.strings.text('store.searchAction')),
-            ),
-          ],
-        ),
-      );
-
-  void _submit(String value) => Navigator.of(context).pop(value.trim());
-}
-
-class _StoreLoadFailure extends StatelessWidget {
-  const _StoreLoadFailure({
-    required this.message,
-    required this.retryLabel,
-    required this.onRetry,
-  });
-
-  final String message;
-  final String retryLabel;
-  final Future<void> Function() onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 38),
-      child: Column(
-        children: [
-          const Icon(Icons.cloud_off_outlined, color: NewsPalette.muted),
-          const SizedBox(height: 10),
-          Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          IconButton.filledTonal(
-            tooltip: retryLabel,
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
+    if (!entry.installable) {
+      return Container(
+        constraints: const BoxConstraints(minWidth: 42, minHeight: 28),
+        alignment: Alignment.center,
+        child: Text(
+          strings.text('store.viewOnly'),
+          style: TextStyle(color: NewsPalette.ink2, fontSize: 9),
+        ),
+      );
+    }
+    if (busy) {
+      return Container(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 28),
+        alignment: Alignment.center,
+        child: SizedBox(
+          width: 13,
+          height: 13,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: NewsPalette.muted,
           ),
-        ],
+        ),
+      );
+    }
+    final label = installed ? 'store.uninstall' : 'store.install';
+    return SizedBox(
+      height: 28,
+      child: TextButton(
+        onPressed: onToggle,
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 28),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          backgroundColor:
+              installed ? NewsPalette.accentSoft : NewsPalette.accentSolid,
+          foregroundColor:
+              installed ? NewsPalette.accent : NewsPalette.onAccent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(NewsRadii.sm),
+          ),
+          textStyle: TextStyle(
+            fontSize: 9,
+            color: installed ? NewsPalette.accent : NewsPalette.onAccent,
+          ),
+        ),
+        child: Text(strings.text(label)),
+      ),
+    );
+  }
+}
+
+class _StoreState extends StatelessWidget {
+  const _StoreState({
+    required this.title,
+    this.icon,
+    this.loading = false,
+    this.actionLabel,
+    this.onAction,
+    this.liveRegion = false,
+  });
+
+  final String title;
+  final IconData? icon;
+  final bool loading;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final bool liveRegion;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: liveRegion,
+      container: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 310),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 42),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (loading)
+                SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: NewsPalette.muted,
+                  ),
+                )
+              else if (icon != null)
+                Icon(icon, size: 23, color: NewsPalette.muted),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: NewsPalette.ink,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (onAction != null && actionLabel != null) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: onAction,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    side: BorderSide(color: NewsPalette.line),
+                    foregroundColor: NewsPalette.ink2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(NewsRadii.search),
+                    ),
+                    textStyle: TextStyle(fontSize: 11),
+                  ),
+                  icon: const Icon(Icons.refresh_rounded, size: 14),
+                  label: Text(actionLabel!),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

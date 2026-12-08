@@ -1,112 +1,245 @@
-<view class="page">
-  <view style="height: {{statusBarHeight}}px"></view>
-
-  <view class="appbar">
-    <view class="brand">
-      <view class="brand-mark">头</view>
-      <view class="brand-copy">
-        <text class="brand-name">SDKWork 头条</text>
-        <text class="brand-date">{{today}}</text>
+<view class="nw-page {{themeClass}} {{accentClass}}">
+  <view class="nw-appbar">
+    <view class="nw-statusbar" style="height: {{statusBarHeight}}px"></view>
+    <view class="nw-appbar__row" style="padding-right: {{appbarRight}}px">
+      <view class="nw-brand">
+        <view class="nw-brand__mark">头</view>
+        <view class="nw-brand__copy">
+          <text class="nw-brand__name">SDKWork 头条</text>
+          <text class="nw-brand__meta">{{today}}</text>
+        </view>
+      </view>
+      <view
+        wx:if="{{searchOpen}}"
+        class="nw-icon-button tap"
+        bindtap="closeSearch"
+        aria-role="button"
+        aria-label="关闭搜索"
+      >
+        <view class="nw-i-close"></view>
+      </view>
+      <view
+        wx:else
+        class="nw-icon-button tap"
+        bindtap="openSearch"
+        aria-role="button"
+        aria-label="搜索新闻"
+      >
+        <view class="nw-i-search"></view>
       </view>
     </view>
-    <view class="search tap" bindtap="openSearch">
-      <view class="search-icon"></view>
-      <text>搜索新闻、话题</text>
+  </view>
+
+  <view wx:if="{{searchOpen}}" class="feed-search" aria-role="search">
+    <view class="nw-i-search feed-search__icon"></view>
+    <input
+      class="feed-search__input"
+      value="{{searchText}}"
+      focus="{{searchOpen}}"
+      placeholder="搜索新闻、话题或来源"
+      confirm-type="search"
+      aria-label="搜索新闻"
+      bindinput="onSearchInput"
+      bindconfirm="submitSearch"
+    />
+    <view class="nw-btn-primary feed-search__submit" bindtap="submitSearch">搜索</view>
+  </view>
+
+  <scroll-view
+    class="feed-channels"
+    style="top: {{stickyTop}}px"
+    scroll-x
+    enhanced
+    show-scrollbar="{{false}}"
+  >
+    <view class="feed-channels__inner">
+      <view
+        class="feed-channel tap {{!showRanking && !activeChannelId && !query ? 'is-active' : ''}}"
+        bindtap="selectRecommended"
+      >推荐</view>
+      <view
+        class="feed-channel tap {{showRanking ? 'is-active' : ''}}"
+        bindtap="selectRanking"
+      >热榜</view>
+      <view
+        wx:for="{{channels}}"
+        wx:key="id"
+        class="feed-channel tap {{!showRanking && activeChannelId === item.id ? 'is-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="selectChannel"
+      >{{item.title}}</view>
     </view>
-  </view>
-
-  <view class="hotbar tap" bindtap="openRanking">
-    <view class="hot-label"><text class="hot-flame">热</text><text>热榜</text></view>
-    <text class="hot-title">{{hotTitle}}</text>
-    <text class="chev">›</text>
-  </view>
-
-  <scroll-view class="channels" scroll-x enhanced show-scrollbar="{{false}}">
-    <view
-      wx:for="{{channels}}"
-      wx:key="id"
-      class="channel {{item.id === activeChannelId ? 'is-active' : ''}}"
-      data-id="{{item.id}}"
-      bindtap="selectChannel"
-    >{{item.title}}</view>
   </scroll-view>
 
-  <view wx:if="{{loading}}" class="state">
-    <view class="spinner"></view>
-    <text class="state-title">正在加载今日资讯</text>
-    <text class="state-copy">正在连接你的个性化频道</text>
+  <view wx:if="{{query && !showRanking}}" class="nw-query">
+    <text>{{queryLabel}}</text>
+    <view class="nw-query__clear tap" bindtap="clearQuery" aria-role="button" aria-label="清除搜索">清除</view>
   </view>
 
-  <view wx:elif="{{errorMessage}}" class="state">
-    <text class="state-title">资讯暂时不可用</text>
-    <text class="state-copy">{{errorMessage}}</text>
-    <button class="retry" bindtap="retry">重新加载</button>
+  <view wx:if="{{showRanking}}" class="nw-ranking">
+    <view class="nw-ranking__header">
+      <view class="nw-ranking__headline">
+        <view class="nw-ranking__title">今日热榜</view>
+        <view class="nw-ranking__subtitle">全网热度聚合 · 每 5 分钟更新</view>
+      </view>
+      <text class="nw-ranking__mark">↗</text>
+    </view>
+    <view wx:if="{{ranking.length === 0}}" class="nw-ranking__empty">热榜正在聚合，请稍后刷新。</view>
+    <view
+      wx:for="{{ranking}}"
+      wx:key="id"
+      class="nw-ranking__row tap"
+      data-id="{{item.id}}"
+      bindtap="openArticle"
+    >
+      <text class="nw-ranking__rank {{item.isHot ? 'is-hot' : ''}}">{{item.rank}}</text>
+      <view class="nw-ranking__copy">
+        <text class="nw-ranking__item-title nw-ellipsis-2">{{item.title}}</text>
+        <text class="nw-ranking__source">{{item.source}}</text>
+      </view>
+      <view class="nw-i-flame nw-ranking__flame"></view>
+    </view>
+    <view wx:if="{{rankingError}}" class="nw-inline-error" aria-role="alert">{{rankingError}}</view>
   </view>
 
   <block wx:else>
-    <view
-      wx:if="{{hero}}"
-      class="hero tap"
-      data-id="{{hero.id}}"
-      bindtap="openArticle"
-    >
-      <image class="hero-image" src="{{hero.image}}" mode="aspectFill" />
-      <view class="hero-shade"></view>
-      <view class="hero-copy">
-        <view class="hero-badge">今日要闻</view>
-        <text class="hero-title ellipsis-3">{{hero.title}}</text>
-        <text class="hero-meta">{{hero.source}} · {{hero.publishedLabel}}</text>
-      </view>
+    <view wx:if="{{status === 'loading'}}" class="nw-state" aria-role="status">
+      <view class="nw-spinner"></view>
+      <view class="nw-state__title">正在加载今日资讯</view>
+      <view class="nw-state__copy">正在连接你的个性化频道。</view>
     </view>
 
-    <scroll-view class="topics" scroll-x enhanced show-scrollbar="{{false}}">
-      <view
-        wx:for="{{topics}}"
-        wx:key="*this"
-        class="topic tap"
-        data-topic="{{item}}"
-        bindtap="openTopic"
-      ># {{item}}</view>
-    </scroll-view>
-
-    <view class="section-head">
-      <text class="section-title">最新动态</text>
-      <view class="live"><view class="live-dot"></view><text>实时更新</text></view>
+    <view wx:elif="{{status === 'unavailable'}}" class="nw-state" aria-role="status">
+      <view class="nw-state__glyph"></view>
+      <view class="nw-state__title">新闻服务未连接</view>
+      <view class="nw-state__copy">完成登录并连接新闻服务后即可查看内容。</view>
     </view>
 
-    <view class="feed">
+    <view wx:elif="{{status === 'error'}}" class="nw-state" aria-role="alert">
+      <view class="nw-state__glyph"></view>
+      <view class="nw-state__title">新闻流暂不可用</view>
+      <view class="nw-state__action" bindtap="retry">重试</view>
+    </view>
+
+    <view wx:elif="{{status === 'empty'}}" class="nw-state" aria-role="status">
+      <view class="nw-i-search nw-i-search--large"></view>
+      <view class="nw-state__title">暂无匹配新闻</view>
+      <view class="nw-state__copy">可以切换分类或调整搜索关键词。</view>
+    </view>
+
+    <block wx:else>
       <view
-        wx:for="{{cards}}"
-        wx:key="id"
-        class="card tap"
-        data-id="{{item.id}}"
+        wx:if="{{hero && !query}}"
+        class="feed-hero {{hero.image ? '' : 'is-text'}}"
+        data-id="{{hero.id}}"
         bindtap="openArticle"
+        aria-role="button"
+        aria-label="阅读 {{hero.title}}"
       >
-        <view class="card-copy">
-          <view class="card-meta">
-            <text class="card-category">{{item.categoryLabel}}</text>
-            <text wx:if="{{item.featured}}" class="card-feature">精选</text>
+        <image
+          wx:if="{{hero.image}}"
+          class="feed-hero__image"
+          src="{{hero.image}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="feed-hero__glyph">{{hero.thumbGlyph}}</view>
+        <view class="feed-hero__content">
+          <view class="feed-hero__kicker">
+            <view class="nw-i-flame"></view>
+            <text>今日要闻</text>
           </view>
-          <text class="card-title ellipsis-3">{{item.title}}</text>
-          <text class="card-summary ellipsis-2">{{item.summary}}</text>
-          <view class="card-foot">
-            <text>{{item.source}}</text>
-            <text>{{item.publishedLabel}}</text>
-            <text>{{item.readLabel}}</text>
+          <text class="feed-hero__title nw-ellipsis-3">{{hero.title}}</text>
+          <text class="feed-hero__summary nw-ellipsis-2">{{hero.summary}}</text>
+          <view class="feed-hero__foot">
+            <text>{{hero.source}}</text>
+            <text>{{hero.publishedLabel}}</text>
           </view>
         </view>
-        <image
-          wx:if="{{item.image}}"
-          class="card-image"
-          src="{{item.image}}"
-          mode="aspectFill"
-          lazy-load
-        />
       </view>
-    </view>
 
-    <view wx:if="{{loadingMore}}" class="loadmore">正在加载更多</view>
-    <view wx:elif="{{!hasMore && cards.length > 0}}" class="end">— 已经到底了 —</view>
-    <view class="safe-bottom"></view>
+      <scroll-view class="nw-chips" scroll-x enhanced show-scrollbar="{{false}}">
+        <view
+          wx:for="{{topics}}"
+          wx:key="*this"
+          class="nw-chip"
+          data-topic="{{item}}"
+          bindtap="openTopic"
+          aria-role="button"
+          aria-label="搜索 {{item}}"
+        ><text class="feed-topic__hash">#</text>{{item}}</view>
+      </scroll-view>
+
+      <view class="nw-section-heading">
+        <view class="nw-section-heading__left">
+          <text class="nw-section-heading__title">{{sectionTitle}}</text>
+          <view class="nw-live">
+            <view class="nw-live__dot"></view>
+            <text>实时更新</text>
+          </view>
+        </view>
+        <text class="nw-section-heading__count">{{countLabel}}</text>
+      </view>
+
+      <view wx:if="{{favoriteError}}" class="nw-inline-error" aria-role="alert">{{favoriteError}}</view>
+
+      <view class="nw-feed">
+        <view
+          wx:for="{{cards}}"
+          wx:key="id"
+          class="nw-card {{item.largeImage ? 'nw-card--large' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="openArticle"
+          aria-role="button"
+          aria-label="阅读 {{item.title}}"
+        >
+          <view class="nw-card__body">
+            <view class="nw-card__meta">
+              <text class="nw-card__category">{{item.categoryLabel}}</text>
+              <view wx:if="{{item.featured}}" class="nw-card__featured">
+                <view class="nw-i-flame"></view>
+                <text>精选</text>
+              </view>
+            </view>
+            <text class="nw-card__title nw-ellipsis-3">{{item.title}}</text>
+            <text class="nw-card__summary nw-ellipsis-2">{{item.summary}}</text>
+            <view class="nw-card__foot">
+              <view class="nw-card__foot-info">
+                <text>{{item.source}}</text>
+                <text>{{item.publishedLabel}}</text>
+                <text>{{item.readLabel}}</text>
+              </view>
+              <view
+                class="nw-card__fav {{item.favorite ? 'is-saved' : ''}}"
+                data-id="{{item.id}}"
+                catchtap="toggleFavorite"
+                aria-role="button"
+                aria-label="{{item.favorite ? '取消收藏' : '收藏'}} {{item.title}}"
+              >
+                <view wx:if="{{item.favoritePending}}" class="nw-spinner nw-card__fav-spinner"></view>
+                <view wx:else class="nw-i-bookmark {{item.favorite ? 'is-filled' : ''}}"></view>
+              </view>
+            </view>
+          </view>
+          <image
+            wx:if="{{item.image}}"
+            class="nw-card__thumb"
+            src="{{item.image}}"
+            mode="aspectFill"
+            lazy-load
+          />
+          <view
+            wx:else
+            class="nw-card__thumb nw-thumb-glyph {{item.thumbTone === 'amber' ? 'nw-thumb-glyph--amber' : ''}}"
+          >{{item.thumbGlyph}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{loadingMore}}" class="feed-more">正在加载更多</view>
+      <view wx:elif="{{moreError}}" class="nw-inline-error feed-more" aria-role="alert">{{moreError}}</view>
+      <view wx:elif="{{!hasMore && cards.length > 0}}" class="feed-end">已经到底了</view>
+    </block>
   </block>
+
+  <view class="nw-safe-bottom"></view>
+  <view class="nw-tabbar-space"></view>
 </view>

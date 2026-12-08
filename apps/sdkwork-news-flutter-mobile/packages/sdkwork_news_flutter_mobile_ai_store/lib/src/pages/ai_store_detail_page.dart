@@ -75,18 +75,20 @@ class AiStoreDetailPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        width: 70,
-                        height: 70,
+                        width: 58,
+                        height: 58,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: Color(entry.colorValue),
-                          borderRadius: BorderRadius.circular(7),
+                          color: entry.kind == AiStoreKind.mcp
+                              ? NewsPalette.deep3
+                              : NewsPalette.accentDeep,
+                          borderRadius: BorderRadius.circular(NewsRadii.panel),
                         ),
                         child: Text(
                           entry.monogram,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
+                          style: TextStyle(
+                            color: NewsPalette.onDeep,
+                            fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -101,19 +103,14 @@ class AiStoreDetailPage extends StatelessWidget {
                                 Flexible(
                                   child: Text(
                                     entry.name,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                        ),
+                                    style: NewsTypography.pageTitle(23),
                                   ),
                                 ),
                                 if (entry.verified) ...[
                                   const SizedBox(width: 5),
-                                  const Icon(
+                                  Icon(
                                     Icons.verified_rounded,
-                                    color: NewsPalette.primary,
+                                    color: NewsPalette.accent,
                                     size: 18,
                                   ),
                                 ],
@@ -122,7 +119,7 @@ class AiStoreDetailPage extends StatelessWidget {
                             const SizedBox(height: 3),
                             Text(
                               entry.publisher,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: NewsPalette.muted,
                               ),
                             ),
@@ -161,7 +158,10 @@ class AiStoreDetailPage extends StatelessWidget {
                   const SizedBox(height: 20),
                   Text(
                     entry.description,
-                    style: const TextStyle(fontSize: 15, height: 1.65),
+                    style: NewsTypography.note().copyWith(
+                      color: NewsPalette.ink2,
+                      height: 1.65,
+                    ),
                   ),
                   const SizedBox(height: 22),
                   if (entry.capabilities.isNotEmpty) ...[
@@ -190,10 +190,10 @@ class AiStoreDetailPage extends StatelessWidget {
                                     const EdgeInsets.symmetric(vertical: 7),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.check_circle_outline_rounded,
                                       size: 18,
-                                      color: NewsPalette.primary,
+                                      color: NewsPalette.accent,
                                     ),
                                     const SizedBox(width: 9),
                                     Expanded(child: Text(capability)),
@@ -212,7 +212,7 @@ class AiStoreDetailPage extends StatelessWidget {
                       color: NewsPalette.danger.withValues(alpha: 0.08),
                       child: Text(
                         strings.text('store.actionFailed'),
-                        style: const TextStyle(color: NewsPalette.danger),
+                        style: TextStyle(color: NewsPalette.danger),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -221,14 +221,14 @@ class AiStoreDetailPage extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(13),
                       decoration: BoxDecoration(
-                        color: NewsPalette.primarySoft,
+                        color: NewsPalette.accentSoft,
                         borderRadius: BorderRadius.circular(7),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.info_outline_rounded,
-                            color: NewsPalette.primary,
+                            color: NewsPalette.accent,
                           ),
                           const SizedBox(width: 9),
                           Expanded(
@@ -290,7 +290,7 @@ class _Metadata extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             label,
-            style: const TextStyle(color: NewsPalette.muted, fontSize: 11),
+            style: TextStyle(color: NewsPalette.muted, fontSize: 11),
           ),
         ],
       );

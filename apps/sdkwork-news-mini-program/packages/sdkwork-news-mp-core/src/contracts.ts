@@ -53,6 +53,14 @@ export interface NewsListInput {
   readonly q?: string;
 }
 
+/** Article feedback vocabulary shared with the H5 detail page. */
+export type NewsArticleFeedbackType = "less_like_this" | "more_like_this";
+
+export interface NewsArticleFeedbackInput {
+  readonly id: string;
+  readonly type: NewsArticleFeedbackType;
+}
+
 /** User-facing news port. Implementations are injected by the root bootstrap. */
 export interface NewsMiniProgramService {
   getArticle(itemId: string): Promise<NewsArticle>;
@@ -60,6 +68,7 @@ export interface NewsMiniProgramService {
   listFeed(input?: NewsListInput): Promise<NewsPage>;
   listTrending(): Promise<NewsPage>;
   setFavorite?(itemId: string, favorite: boolean): Promise<void>;
+  submitFeedback?(input: NewsArticleFeedbackInput): Promise<void>;
 }
 
 export type HostErrorCode =

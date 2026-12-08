@@ -4,8 +4,13 @@ import 'package:sdkwork_settings_flutter/sdkwork_settings_flutter.dart';
 import '../controllers/account_controller.dart';
 import '../settings/news_settings_catalog.dart';
 import '../settings/news_settings_store.dart';
+import 'news_settings_screen.dart';
 
-/// News settings surface rendered by the shared appbase Flutter settings center.
+/// News settings surface for the account tab.
+///
+/// Owns the shared settings controller (catalog, store, draft values, dirty
+/// tracking, validation, auto/manual save) and renders it with the News-owned
+/// screen that follows the H5 mobile settings center (baseline §3.25).
 class NewsSettingsPage extends StatefulWidget {
   const NewsSettingsPage({
     super.key,
@@ -50,7 +55,7 @@ class _NewsSettingsPageState extends State<NewsSettingsPage> {
     final strings = Localizations.localeOf(context).languageCode == 'en'
         ? const SdkworkSettingsStrings()
         : SdkworkSettingsStrings.chinese;
-    return SdkworkSettingsScreen(
+    return NewsSettingsScreen(
       controller: _settingsController,
       headerActions: widget.headerActions,
       initialSectionId: widget.initialSectionId,

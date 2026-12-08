@@ -1,159 +1,282 @@
-<view class="page">
-  <view style="height: {{statusBarHeight}}px"></view>
-
-  <view class="appbar">
-    <view class="back tap" bindtap="goBack">‹</view>
-    <text class="appbar-title">资讯详情</text>
-    <view class="appbar-action tap" bindtap="toggleFont">Aa</view>
+<view class="nw-page nw-page--surface detail-page {{themeClass}} {{accentClass}}">
+  <view class="detail-header">
+    <view class="nw-statusbar" style="height: {{statusBarHeight}}px"></view>
+    <view class="detail-header__row" style="padding-right: {{appbarRight}}px">
+      <view class="nw-icon-button tap" bindtap="goBack" aria-role="button" aria-label="返回新闻列表">
+        <view class="nw-i-back"></view>
+      </view>
+      <text class="detail-header__title">资讯详情</text>
+      <view wx:if="{{article}}" class="detail-header__actions">
+        <view class="nw-icon-button tap" bindtap="share" aria-role="button" aria-label="分享新闻">
+          <view wx:if="{{sharePending}}" class="nw-spinner detail-header__spinner"></view>
+          <text wx:else class="detail-header__glyph">↗</text>
+        </view>
+        <view
+          class="nw-icon-button tap {{liked ? 'is-liked' : ''}}"
+          bindtap="toggleArticleLike"
+          aria-role="button"
+          aria-label="{{liked ? '取消点赞' : '点赞新闻'}}"
+        >
+          <text class="detail-header__glyph">{{liked ? '♥' : '♡'}}</text>
+          <text class="detail-header__count">{{likeCount > 0 ? likeCount : ''}}</text>
+        </view>
+        <view
+          class="nw-icon-button tap {{saved ? 'is-saved' : ''}}"
+          bindtap="toggleSave"
+          aria-role="button"
+          aria-label="{{saved ? '取消收藏' : '收藏新闻'}}"
+        >
+          <view wx:if="{{favoritePending}}" class="nw-spinner detail-header__spinner"></view>
+          <view wx:else class="nw-i-bookmark {{saved ? 'is-filled' : ''}}"></view>
+        </view>
+      </view>
+    </view>
   </view>
 
-  <view wx:if="{{loading}}" class="state">
-    <view class="spinner"></view>
-    <text>正在加载资讯</text>
+  <view wx:if="{{status === 'loading'}}" class="nw-state" aria-role="status">
+    <view class="nw-spinner"></view>
+    <view class="nw-state__title">正在加载新闻详情</view>
   </view>
 
-  <view wx:elif="{{errorMessage}}" class="state">
-    <text class="state-title">资讯加载失败</text>
-    <text class="state-copy">{{errorMessage}}</text>
+  <view wx:elif="{{status === 'error'}}" class="nw-state" aria-role="alert">
+    <view class="nw-state__glyph"></view>
+    <view class="nw-state__title">新闻详情加载失败</view>
+    <view wx:if="{{errorMessage}}" class="nw-state__copy">{{errorMessage}}</view>
+    <view class="nw-state__action" bindtap="retry">重试</view>
   </view>
 
   <block wx:elif="{{article}}">
-    <scroll-view class="content" scroll-y>
-      <image wx:if="{{article.image}}" class="cover" src="{{article.image}}" mode="aspectFill" />
-      <view class="article">
-        <view class="kicker">
-          <text class="kicker-category">{{article.categoryLabel}}</text>
-          <text>{{article.publishedLabel}}</text>
-          <text>{{article.readLabel}}</text>
-        </view>
-        <text class="title">{{article.title}}</text>
-        <view class="byline">
-          <view class="avatar">{{article.source[0]}}</view>
-          <view class="byline-copy">
-            <text class="source">{{article.source}}</text>
-            <text class="source-meta">已核验来源 · 编辑部</text>
-          </view>
-          <view class="follow tap" bindtap="feedback">关注</view>
-        </view>
+    <image
+      wx:if="{{article.image}}"
+      class="detail-cover"
+      src="{{article.image}}"
+      mode="aspectFill"
+    />
 
-        <view class="ai-card">
-          <view class="ai-head">
-            <text class="ai-icon">✦</text>
-            <text class="ai-title">智能摘要</text>
-            <text class="ai-badge">AI 生成</text>
-          </view>
-          <text class="ai-summary">{{article.summary}}</text>
-          <view wx:if="{{article.keyPoints.length > 0}}" class="ai-points">
-            <view wx:for="{{article.keyPoints}}" wx:key="*this" class="ai-point">
-              <view class="ai-dot"></view>
-              <text>{{item}}</text>
-            </view>
-          </view>
-        </view>
+    <view class="detail-kicker">
+      <text class="detail-kicker__category">{{article.categoryLabel}}</text>
+      <text>{{article.publishedLabel}}</text>
+    </view>
 
-        <view class="body {{isLargeText ? 'is-large' : ''}}">
-          <text wx:for="{{article.body}}" wx:key="*this" class="paragraph">{{item}}</text>
-        </view>
+    <text class="detail-title">{{article.title}}</text>
 
-        <view wx:if="{{article.tags.length > 0}}" class="tags">
-          <text wx:for="{{article.tags}}" wx:key="*this" class="tag"># {{item}}</text>
-        </view>
-
-        <view class="feedback">
-          <text class="feedback-title">这篇内容对你有帮助吗？</text>
-          <view class="feedback-actions">
-            <view class="feedback-button tap" bindtap="feedback">有帮助</view>
-            <view class="feedback-button tap" bindtap="feedback">减少此类</view>
-          </view>
-        </view>
-
-        <view class="comments">
-          <view class="comments-head">
-            <text class="comments-title">评论</text>
-            <text class="comments-count">{{commentsSummary ? commentsSummary.publishedCount : comments.length}}</text>
-            <text class="comments-hint">理性讨论 · 尊重事实</text>
-          </view>
-
-          <view class="composer">
-            <view wx:if="{{commentReplyTo}}" class="reply-bar">
-              <text>回复 @{{commentReplyTo.name}}</text>
-              <text class="reply-cancel" bindtap="cancelCommentReply">取消</text>
-            </view>
-            <textarea
-              class="composer-input"
-              value="{{commentInput}}"
-              maxlength="300"
-              auto-height
-              placeholder="{{commentReplyTo ? '回复 @' + commentReplyTo.name + '…' : '写下你的判断，或补充一条来源…'}}"
-              bindinput="onCommentInput"
-            />
-            <view class="composer-foot">
-              <text class="composer-count">{{commentInput.length}}/300</text>
-              <view
-                class="publish {{commentInput && !commentSubmitting ? '' : 'is-disabled'}}"
-                bindtap="submitComment"
-              >{{commentSubmitting ? '发布中…' : '发布'}}</view>
-            </view>
-          </view>
-
-          <view wx:if="{{commentsLoading && comments.length === 0}}" class="comments-state">正在加载评论</view>
-          <view wx:elif="{{commentsError}}" class="comments-state">{{commentsError}}</view>
-          <view wx:elif="{{comments.length === 0}}" class="comments-state">
-            <text class="comments-empty-title">还没有评论</text>
-            <text class="comments-empty-copy">成为第一个留下判断的人。</text>
-          </view>
-
-          <view wx:else class="comment-list">
-            <view wx:for="{{comments}}" wx:key="id" class="comment">
-              <view class="comment-avatar">{{item.avatarText}}</view>
-              <view class="comment-body">
-                <view class="comment-meta">
-                  <text class="comment-author">{{item.authorName}}</text>
-                  <text wx:if="{{item.quoteAuthorName}}" class="comment-quote">回复 @{{item.quoteAuthorName}}</text>
-                  <text class="comment-time">{{item.timeLabel}}</text>
-                </view>
-                <text class="comment-text">{{item.body}}</text>
-                <view class="comment-actions">
-                  <view
-                    class="comment-action {{item.viewerLiked ? 'is-liked' : ''}}"
-                    data-id="{{item.id}}"
-                    bindtap="toggleCommentLike"
-                  >{{item.viewerLiked ? '♥' : '♡'}} {{item.likeCount > 0 ? item.likeCount : '赞'}}</view>
-                  <view
-                    class="comment-action"
-                    data-id="{{item.id}}"
-                    data-name="{{item.authorName}}"
-                    bindtap="replyToComment"
-                  >回复</view>
-                </view>
-              </view>
-            </view>
-            <view wx:if="{{commentHasMore}}" class="comments-more tap" bindtap="loadMoreComments">
-              {{commentsLoading ? '加载中…' : '查看更多评论'}}
-            </view>
-          </view>
-        </view>
+    <view class="detail-byline">
+      <view class="detail-avatar">{{article.avatarText}}</view>
+      <view class="detail-byline__copy">
+        <text class="detail-byline__source">{{article.source}}</text>
+        <text class="detail-byline__meta">{{article.bylineMeta}}</text>
       </view>
-      <view class="content-bottom"></view>
-    </scroll-view>
+      <view
+        class="detail-font tap"
+        bindtap="toggleFont"
+        aria-role="button"
+        aria-label="{{isLargeText ? '恢复标准字号' : '放大字号'}}"
+      >{{isLargeText ? 'A-' : 'A+'}}</view>
+    </view>
 
-    <view class="actionbar">
-      <view class="action tap {{liked ? 'is-liked' : ''}}" bindtap="toggleArticleLike">
-        <text class="action-icon">{{liked ? '♥' : '♡'}}</text>
-        <text>{{engagementSummary ? engagementSummary.likeCount : '点赞'}}</text>
+    <view class="detail-ai">
+      <view class="detail-ai__head">
+        <text class="detail-ai__spark">✦</text>
+        <text class="detail-ai__title">智能摘要</text>
+        <text class="detail-ai__badge">AI 生成</text>
       </view>
-      <view class="action tap" bindtap="toggleSave">
-        <text class="action-icon">{{saved ? '★' : '☆'}}</text>
-        <text>{{saved ? '已收藏' : '收藏'}}</text>
-      </view>
-      <view class="action tap" bindtap="share">
-        <text class="action-icon">↗</text>
-        <text>分享</text>
-      </view>
-      <view class="action tap" bindtap="toggleFont">
-        <text class="action-icon">Aa</text>
-        <text>字号</text>
+      <text class="detail-ai__summary">{{article.summary}}</text>
+      <view wx:if="{{article.keyPoints.length > 0}}" class="detail-ai__points">
+        <view wx:for="{{article.keyPoints}}" wx:key="*this" class="detail-ai__point">{{item}}</view>
       </view>
     </view>
+
+    <view class="detail-body {{isLargeText ? 'is-large' : ''}}">
+      <text wx:if="{{article.showSummaryOnly}}" class="detail-body__summary-only">当前来源只提供摘要，原文将在来源同步后继续呈现。</text>
+      <text
+        wx:for="{{article.body}}"
+        wx:key="*this"
+        class="detail-body__paragraph"
+      >{{item}}</text>
+    </view>
+
+    <view wx:if="{{article.tags.length > 0}}" class="detail-tags">
+      <text wx:for="{{article.tags}}" wx:key="*this" class="detail-tag">#{{item}}</text>
+    </view>
+
+    <view class="detail-feedback">
+      <view class="detail-feedback__title">这篇内容对你有帮助吗？</view>
+      <view class="detail-feedback__copy">你的反馈会帮助改进推荐质量。</view>
+      <view class="detail-feedback__actions">
+        <view
+          class="detail-feedback__btn {{feedbackPending ? 'is-disabled' : ''}}"
+          data-type="more_like_this"
+          bindtap="feedback"
+        >更多此类</view>
+        <view
+          class="detail-feedback__btn {{feedbackPending ? 'is-disabled' : ''}}"
+          data-type="less_like_this"
+          bindtap="feedback"
+        >减少此类</view>
+      </view>
+      <view
+        wx:if="{{feedbackMessage}}"
+        class="detail-feedback__result {{feedbackTone === 'error' ? 'is-error' : ''}}"
+        aria-role="{{feedbackTone === 'error' ? 'alert' : 'status'}}"
+      >{{feedbackMessage}}</view>
+    </view>
+
+    <view class="detail-comments" aria-role="region" aria-label="评论">
+      <view class="comments-head">
+        <view class="comments-head__left">
+          <text class="comments-head__title">评论</text>
+          <text class="comments-head__count">{{commentsCount}}</text>
+        </view>
+        <text class="comments-head__hint">理性讨论，尊重事实</text>
+      </view>
+
+      <view class="composer">
+        <view class="composer__head">
+          <view class="composer__avatar">我</view>
+          <view class="composer__copy">
+            <text class="composer__title">{{commentReplyTo ? '回复 @' + commentReplyTo.name : '写下你的看法'}}</text>
+            <text
+              wx:if="{{commentReplyTo}}"
+              class="composer__cancel"
+              bindtap="cancelCommentReply"
+            >取消回复</text>
+          </view>
+        </view>
+        <textarea
+          class="composer__input"
+          value="{{commentInput}}"
+          maxlength="300"
+          placeholder="{{commentReplyTo ? '回复 @' + commentReplyTo.name + '…' : '说说你的判断，或补充一条来源…'}}"
+          aria-label="评论内容"
+          bindinput="onCommentInput"
+        />
+        <view class="composer__foot">
+          <text class="composer__count">{{commentInput.length}}/300</text>
+          <view
+            class="composer__send {{commentInput && !commentSubmitting ? '' : 'is-disabled'}}"
+            bindtap="submitComment"
+          >{{commentSubmitting ? '发布中' : '发布'}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{commentsStatus === 'loading'}}" class="comments-state" aria-role="status">
+        <view class="nw-spinner comments-state__spinner"></view>
+        <text class="comments-state__copy">正在加载评论</text>
+      </view>
+      <view wx:elif="{{commentsStatus === 'unavailable'}}" class="comments-state" aria-role="status">
+        <text class="comments-state__title">评论服务未连接</text>
+        <text class="comments-state__copy">连接 SDKWork Comments 后即可参与讨论。</text>
+      </view>
+      <view wx:elif="{{commentsStatus === 'error'}}" class="comments-state" aria-role="alert">
+        <text class="comments-state__title">评论加载失败</text>
+        <text class="comments-state__copy">{{commentsError}}</text>
+      </view>
+      <view wx:elif="{{comments.length === 0}}" class="comments-state" aria-role="status">
+        <text class="comments-state__title">还没有评论</text>
+        <text class="comments-state__copy">成为第一个留下判断的人。</text>
+      </view>
+      <view wx:else class="comment-list">
+        <view wx:for="{{comments}}" wx:key="id" class="comment">
+          <view class="comment__avatar">{{item.avatarText}}</view>
+          <view class="comment__body">
+            <view class="comment__head">
+              <text class="comment__author">{{item.authorName}}</text>
+              <text wx:if="{{item.quoteAuthorName}}" class="comment__quote">回复 @{{item.quoteAuthorName}}</text>
+              <text class="comment__time">{{item.timeLabel}}</text>
+            </view>
+            <text class="comment__text">{{item.body}}</text>
+            <view class="comment__actions">
+              <view
+                class="comment__action tap {{item.viewerLiked ? 'is-liked' : ''}}"
+                data-id="{{item.id}}"
+                bindtap="toggleCommentLike"
+                aria-role="button"
+                aria-label="点赞评论"
+              >{{item.viewerLiked ? '♥' : '♡'}} {{item.likeCount > 0 ? item.likeCount : '赞'}}</view>
+              <view
+                class="comment__action tap"
+                data-id="{{item.id}}"
+                data-name="{{item.authorName}}"
+                bindtap="replyToComment"
+                aria-role="button"
+                aria-label="回复 {{item.authorName}}"
+              >回复</view>
+              <view
+                wx:if="{{item.canDelete}}"
+                class="comment__action tap"
+                data-id="{{item.id}}"
+                bindtap="deleteComment"
+                aria-role="button"
+                aria-label="删除评论"
+              >删除</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view
+        wx:if="{{commentHasMore}}"
+        class="comments-more tap {{commentLoadingMore ? 'is-disabled' : ''}}"
+        bindtap="loadMoreComments"
+      >{{commentLoadingMore ? '加载中…' : '查看更多评论'}}</view>
+
+      <view wx:if="{{actionError}}" class="comments-error" aria-role="alert">{{actionError}}</view>
+    </view>
+
+    <view wx:if="{{related.length > 0}}" class="detail-related">
+      <view class="detail-related__title">继续阅读</view>
+      <view
+        wx:for="{{related}}"
+        wx:key="id"
+        class="detail-related__item tap"
+        data-id="{{item.id}}"
+        bindtap="openRelated"
+        aria-role="button"
+        aria-label="阅读 {{item.title}}"
+      >
+        <view class="detail-related__copy">
+          <text class="detail-related__category">{{item.categoryLabel}}</text>
+          <text class="detail-related__headline nw-ellipsis-2">{{item.title}}</text>
+          <text class="detail-related__summary nw-ellipsis-2">{{item.summary}}</text>
+        </view>
+        <image
+          wx:if="{{item.image}}"
+          class="detail-related__image"
+          src="{{item.image}}"
+          mode="aspectFill"
+        />
+      </view>
+    </view>
+
+    <view wx:if="{{relatedError}}" class="detail-command-error" aria-role="status">{{relatedError}}</view>
   </block>
+
+  <view wx:if="{{article}}" class="detail-actionbar">
+    <view
+      class="detail-action {{liked ? 'is-liked' : ''}}"
+      bindtap="toggleArticleLike"
+      aria-role="button"
+      aria-label="{{liked ? '取消点赞' : '点赞新闻'}}"
+    >
+      <text class="detail-action__icon">{{liked ? '♥' : '♡'}}</text>
+      <text>{{likeCount > 0 ? likeCount : '点赞'}}</text>
+    </view>
+    <view
+      class="detail-action {{saved ? 'is-liked' : ''}}"
+      bindtap="toggleSave"
+      aria-role="button"
+      aria-label="{{saved ? '取消收藏' : '收藏新闻'}}"
+    >
+      <view class="nw-i-bookmark detail-action__bookmark {{saved ? 'is-filled' : ''}}"></view>
+      <text>{{saved ? '已收藏' : '收藏'}}</text>
+    </view>
+    <view class="detail-action" bindtap="share" aria-role="button" aria-label="分享新闻">
+      <text class="detail-action__icon">↗</text>
+      <text>分享</text>
+    </view>
+    <view class="detail-action" bindtap="toggleFont" aria-role="button" aria-label="调整字号">
+      <text class="detail-action__aa">Aa</text>
+      <text>字号</text>
+    </view>
+  </view>
 </view>

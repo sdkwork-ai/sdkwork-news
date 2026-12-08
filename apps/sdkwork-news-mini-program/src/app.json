@@ -16,16 +16,21 @@
   ],
   "window": {
     "navigationBarTitleText": "SDKWork 头条",
-    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarBackgroundColor": "#f3f6fc",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f4f5f2",
+    "backgroundColor": "#f3f6fc",
+    "backgroundColorTop": "#f3f6fc",
+    "backgroundColorBottom": "#f3f6fc",
     "backgroundTextStyle": "dark",
     "navigationStyle": "custom"
   },
+  "darkmode": true,
+  "themeLocation": "theme.json",
   "tabBar": {
-    "color": "#8a928c",
-    "selectedColor": "#e63b2e",
-    "backgroundColor": "#fbfcfa",
+    "custom": true,
+    "color": "#8b99ac",
+    "selectedColor": "#1d4ed8",
+    "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
       {

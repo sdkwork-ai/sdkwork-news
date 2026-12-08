@@ -1,85 +1,144 @@
-<view class="settings">
-  <block wx:if="{{view === 'list'}}">
-    <view class="search">
-      <input
-        class="search-input"
-        placeholder="搜索设置"
-        value="{{query}}"
-        bindinput="onSearch"
-      />
-    </view>
-
-    <view wx:for="{{navigation}}" wx:for-item="group" wx:key="id" class="group">
-      <text class="group-title">{{group.title}}</text>
-      <view class="group-body">
-        <view
-          wx:for="{{group.items}}"
-          wx:for-item="item"
-          wx:key="id"
-          class="nav-row tap"
-          data-section-id="{{item.id}}"
-          bindtap="onSelectSection"
-        >
-          <view class="nav-copy">
-            <text class="nav-title">{{item.title}}{{item.dirty ? ' · 未保存' : ''}}</text>
-            <text wx:if="{{item.description}}" class="nav-desc">{{item.description}}</text>
-          </view>
-          <text class="chev">›</text>
-        </view>
+<view class="nw-page {{themeClass}} {{accentClass}}">
+  <view class="settings-header">
+    <view class="nw-statusbar" style="height: {{statusBarHeight}}px"></view>
+    <view class="settings-header__row">
+      <view class="settings-header__back tap" bindtap="onBack" aria-role="button" aria-label="返回">
+        <view class="nw-i-back"></view>
+      </view>
+      <view class="settings-header__copy">
+        <text class="settings-header__title">{{view === 'list' ? '设置' : activeSection.title}}</text>
+        <text wx:if="{{view === 'detail' && activeSection.description}}" class="settings-header__subtitle">{{activeSection.description}}</text>
       </view>
     </view>
-  </block>
+  </view>
 
-  <block wx:else>
-    <view class="detail-head">
-      <text class="detail-back tap" bindtap="onBack">‹ 返回</text>
-      <text class="detail-title">{{activeSection.title}}</text>
+  <view class="settings-body">
+    <view wx:if="{{status === 'loading' || status === 'idle'}}" class="nw-state nw-state--compact" aria-role="status">
+      <view class="nw-spinner"></view>
+      <view class="nw-state__title">正在加载设置</view>
     </view>
 
-    <view class="group-body detail-body">
-      <block wx:for="{{activeSection.rows}}" wx:key="settingId">
-        <view class="row">
-          <view class="row-copy">
-            <text class="row-title">{{item.title}}</text>
-            <text wx:if="{{item.description}}" class="row-desc">{{item.description}}</text>
-            <text wx:if="{{item.errors.length > 0}}" class="row-error">{{item.errors[0]}}</text>
-          </view>
+    <view wx:elif="{{status === 'error'}}" class="nw-state">
+      <view class="nw-state__glyph"></view>
+      <view class="nw-state__title">无法加载设置</view>
+      <view class="nw-state__copy">请检查连接后重新加载设置项。</view>
+      <view class="nw-state__action" bindtap="onRetry">重试</view>
+    </view>
 
-          <block wx:if="{{item.kind === 'toggle'}}">
-            <switch
-              checked="{{item.value === true}}"
-              color="#2563eb"
-              data-setting-id="{{item.settingId}}"
-              bindchange="onToggle"
-            />
-          </block>
-          <block wx:elif="{{item.kind === 'select' || item.kind === 'radio'}}">
-            <picker
-              data-setting-id="{{item.settingId}}"
-              range="{{item.options}}"
-              range-key="label"
-              bindchange="onChoice"
-            >
-              <view class="row-value tap">{{item.valueText}} ›</view>
-            </picker>
-          </block>
-          <block wx:elif="{{item.kind === 'action'}}">
+    <block wx:else>
+      <view wx:if="{{view === 'list'}}" class="settings-search">
+        <input
+          class="settings-search__input"
+          value="{{query}}"
+          placeholder="搜索设置"
+          aria-label="搜索设置"
+          bindinput="onSearch"
+        />
+      </view>
+
+      <block wx:if="{{view === 'list'}}">
+        <view wx:if="{{navigation.length === 0}}" class="nw-state nw-state--compact" aria-role="status">
+          <view class="nw-i-search nw-i-search--large"></view>
+          <view class="nw-state__title">没有匹配的设置</view>
+        </view>
+
+        <view wx:for="{{navigation}}" wx:for-item="group" wx:key="id" class="settings-group">
+          <view class="settings-group__title">{{group.title}}</view>
+          <view class="settings-group__body">
             <view
-              class="row-value tap"
-              data-setting-id="{{item.settingId}}"
-              bindtap="onAction"
-            >›</view>
-          </block>
-          <block wx:else>
-            <text class="row-value">{{item.valueText}}</text>
-          </block>
+              wx:for="{{group.items}}"
+              wx:for-item="item"
+              wx:key="id"
+              class="settings-nav tap"
+              data-section-id="{{item.id}}"
+              bindtap="onSelectSection"
+              aria-role="button"
+              aria-label="{{item.title}}"
+            >
+              <view class="settings-nav__icon">
+                <view class="settings-nav__glyph"></view>
+              </view>
+              <view class="settings-nav__copy">
+                <view class="settings-nav__title-row">
+                  <text class="settings-nav__title">{{item.title}}</text>
+                  <view wx:if="{{item.dirty}}" class="settings-nav__dot" aria-label="未保存"></view>
+                </view>
+                <text wx:if="{{item.description}}" class="settings-nav__desc">{{item.description}}</text>
+              </view>
+              <text class="settings-nav__chevron">›</text>
+            </view>
+          </view>
         </view>
       </block>
-    </view>
 
-    <view wx:if="{{savebarVisible}}" class="savebar">
-      <button class="savebar-discard tap" bindtap="onDiscard">放弃</button>
-      <button class="savebar-save tap" bindtap="onSave">保存</button>
+      <block wx:elif="{{activeSection}}">
+        <view class="settings-group settings-group--detail">
+          <view class="settings-group__body">
+            <view wx:for="{{activeSection.rows}}" wx:key="settingId" class="settings-row">
+              <view class="settings-row__copy">
+                <text class="settings-row__title">{{item.title}}</text>
+                <text wx:if="{{item.description}}" class="settings-row__desc">{{item.description}}</text>
+                <text wx:if="{{item.errors.length > 0}}" class="settings-row__error">{{item.errors[0]}}</text>
+              </view>
+
+              <block wx:if="{{item.kind === 'toggle'}}">
+                <view
+                  class="settings-toggle {{item.value === true ? 'is-on' : ''}} {{item.disabled ? 'is-disabled' : ''}}"
+                  data-setting-id="{{item.settingId}}"
+                  bindtap="onToggle"
+                  aria-role="switch"
+                  aria-checked="{{item.value === true}}"
+                  aria-label="{{item.title}}"
+                >
+                  <view class="settings-toggle__knob"></view>
+                </view>
+              </block>
+              <block wx:elif="{{item.kind === 'select' || item.kind === 'radio'}}">
+                <picker
+                  data-setting-id="{{item.settingId}}"
+                  range="{{item.options}}"
+                  range-key="label"
+                  bindchange="onChoice"
+                >
+                  <view class="settings-row__choice tap">
+                    <text class="settings-row__value">{{item.valueText}}</text>
+                    <text class="settings-row__chevron">›</text>
+                  </view>
+                </picker>
+              </block>
+              <block wx:elif="{{item.kind === 'action'}}">
+                <view
+                  class="settings-row__choice tap"
+                  data-setting-id="{{item.settingId}}"
+                  bindtap="onAction"
+                  aria-role="button"
+                  aria-label="{{item.title}}"
+                >
+                  <text wx:if="{{item.valueText && item.valueText !== '—'}}" class="settings-row__value">{{item.valueText}}</text>
+                  <text class="settings-row__chevron">›</text>
+                </view>
+              </block>
+              <block wx:else>
+                <text class="settings-row__value">{{item.valueText}}</text>
+              </block>
+            </view>
+          </view>
+        </view>
+      </block>
+    </block>
+  </view>
+
+  <view wx:if="{{savebarVisible}}" class="settings-savebar">
+    <text class="settings-savebar__label" aria-role="status">有未保存的更改</text>
+    <view class="settings-savebar__actions">
+      <view class="settings-savebar__discard tap" bindtap="onDiscard">放弃</view>
+      <view
+        class="settings-savebar__save tap {{status === 'saving' ? 'is-disabled' : ''}}"
+        bindtap="onSave"
+      >{{status === 'saving' ? '正在保存…' : '保存'}}</view>
     </view>
-  </block>
+  </view>
+
+  <view wx:if="{{savebarVisible}}" class="settings-savebar-space"></view>
+  <view class="nw-safe-bottom"></view>
 </view>

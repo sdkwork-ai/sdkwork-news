@@ -1,43 +1,53 @@
-<view class="page">
-  <view style="height: {{statusBarHeight}}px"></view>
+<view class="nw-page {{themeClass}} {{accentClass}}">
+  <view class="nw-statusbar" style="height: {{statusBarHeight}}px"></view>
 
-  <view class="top">
-    <view class="title-row">
-      <text class="title">今日热榜</text>
-      <view class="badge">实时</view>
+  <view wx:if="{{status === 'loading'}}" class="nw-state" aria-role="status">
+    <view class="nw-spinner"></view>
+    <view class="nw-state__title">正在聚合今日热榜</view>
+    <view class="nw-state__copy">正在拉取全网热度数据。</view>
+  </view>
+
+  <view wx:elif="{{status === 'unavailable'}}" class="nw-state" aria-role="status">
+    <view class="nw-state__glyph"></view>
+    <view class="nw-state__title">热榜服务未连接</view>
+    <view class="nw-state__copy">完成登录并连接新闻服务后即可查看热榜。</view>
+  </view>
+
+  <view wx:elif="{{status === 'error'}}" class="nw-state" aria-role="alert">
+    <view class="nw-state__glyph"></view>
+    <view class="nw-state__title">{{rankingError || '实时热榜暂不可用'}}</view>
+    <view class="nw-state__action" bindtap="retry">重试</view>
+  </view>
+
+  <view wx:else class="nw-ranking">
+    <view class="nw-ranking__header">
+      <view class="nw-ranking__headline">
+        <view class="nw-ranking__title">今日热榜</view>
+        <view class="nw-ranking__subtitle">全网热度聚合 · 每 5 分钟更新</view>
+      </view>
+      <text class="nw-ranking__mark">↗</text>
     </view>
-    <text class="subtitle">全网热度聚合 · 每 5 分钟更新</text>
-  </view>
 
-  <view wx:if="{{loading}}" class="state">
-    <view class="spinner"></view>
-    <text>正在聚合热榜</text>
-  </view>
+    <view wx:if="{{status === 'empty'}}" class="nw-ranking__empty">热榜正在聚合，请稍后刷新。</view>
 
-  <view wx:elif="{{errorMessage}}" class="state">
-    <text>{{errorMessage}}</text>
-    <button class="retry" bindtap="retry">重新加载</button>
-  </view>
-
-  <view wx:else class="list">
     <view
-      wx:for="{{items}}"
+      wx:for="{{rows}}"
       wx:key="id"
-      class="row tap"
+      class="nw-ranking__row tap"
       data-id="{{item.id}}"
       bindtap="openArticle"
+      aria-role="button"
+      aria-label="阅读 {{item.title}}"
     >
-      <text class="rank {{item.isHot ? 'is-hot' : ''}}">{{item.rank}}</text>
-      <view class="row-copy">
-        <text class="row-title ellipsis-2">{{item.title}}</text>
-        <view class="row-meta">
-          <text>{{item.source}}</text>
-          <text>{{item.categoryLabel}}</text>
-          <text>{{item.readLabel}}</text>
-        </view>
+      <text class="nw-ranking__rank {{item.isHot ? 'is-hot' : ''}}">{{item.rank}}</text>
+      <view class="nw-ranking__copy">
+        <text class="nw-ranking__item-title nw-ellipsis-2">{{item.title}}</text>
+        <text class="nw-ranking__source">{{item.source}}</text>
       </view>
-      <text class="row-arrow">›</text>
+      <view class="nw-i-flame ranking__flame"></view>
     </view>
   </view>
-  <view class="safe-bottom"></view>
+
+  <view class="nw-safe-bottom"></view>
+  <view class="nw-tabbar-space"></view>
 </view>

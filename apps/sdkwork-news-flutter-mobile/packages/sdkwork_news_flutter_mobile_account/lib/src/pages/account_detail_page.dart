@@ -195,7 +195,7 @@ class _ProfileDetailState extends State<_ProfileDetail> {
           children: [
             CircleAvatar(
               radius: 30,
-              backgroundColor: NewsPalette.primary,
+              backgroundColor: NewsPalette.accent,
               child: Text(
                 widget.profile.initial,
                 style: const TextStyle(
@@ -276,7 +276,7 @@ class _SubscriptionDetail extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: NewsPalette.primaryDark,
+            color: NewsPalette.accentDeep,
             borderRadius: BorderRadius.circular(7),
           ),
           child: Column(
@@ -346,7 +346,7 @@ class _HistoryDetail extends StatelessWidget {
               onPressed: controller.clearHistory,
               style: OutlinedButton.styleFrom(
                 foregroundColor: NewsPalette.danger,
-                side: const BorderSide(color: NewsPalette.danger),
+                side: BorderSide(color: NewsPalette.danger),
               ),
               icon: const Icon(Icons.delete_outline_rounded),
               label: Text(strings.text('account.history.clear')),
@@ -396,7 +396,7 @@ class _UsageDetail extends StatelessWidget {
           Text(
             '24.6 h',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: NewsPalette.primary,
+                  color: NewsPalette.accent,
                   fontWeight: FontWeight.w800,
                 ),
           ),
@@ -544,8 +544,8 @@ class _DevicesDetail extends StatelessWidget {
                 trailing: device.current
                     ? Text(
                         strings.text('account.devices.current'),
-                        style: const TextStyle(
-                          color: NewsPalette.primary,
+                        style: TextStyle(
+                          color: NewsPalette.accent,
                           fontSize: 11,
                         ),
                       )
@@ -581,7 +581,7 @@ class _HelpDetail extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     strings.text('account.help.a${index + 1}'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: NewsPalette.muted,
                       height: 1.6,
                     ),
@@ -608,7 +608,7 @@ class _AboutDetail extends StatelessWidget {
               height: 58,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: NewsPalette.primary,
+                color: NewsPalette.accent,
                 borderRadius: BorderRadius.circular(7),
               ),
               child: const Text(
@@ -631,7 +631,7 @@ class _AboutDetail extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               strings.text('account.about.version'),
-              style: const TextStyle(color: NewsPalette.muted),
+              style: TextStyle(color: NewsPalette.muted),
             ),
             const SizedBox(height: 18),
             _MetricRow(
@@ -677,7 +677,7 @@ class _ContentListDetail extends StatelessWidget {
             .map(
               (item) => ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(icon, color: NewsPalette.primary),
+                leading: Icon(icon, color: NewsPalette.accent),
                 title: Text(item.title),
                 subtitle: Text('${item.source} · ${item.meta}'),
                 trailing: onRemove == null
@@ -748,7 +748,7 @@ class _UnavailableState extends StatelessWidget {
             Text(
               text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: NewsPalette.muted),
+              style: TextStyle(color: NewsPalette.muted),
             ),
           ],
         ),
@@ -766,11 +766,11 @@ class _StatusBanner extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         color: error
             ? NewsPalette.danger.withValues(alpha: 0.08)
-            : NewsPalette.primarySoft,
+            : NewsPalette.accentSoft,
         child: Text(
           message,
           style: TextStyle(
-            color: error ? NewsPalette.danger : NewsPalette.primaryDark,
+            color: error ? NewsPalette.danger : NewsPalette.accentDeep,
           ),
         ),
       );

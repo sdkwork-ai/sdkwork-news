@@ -59,6 +59,10 @@ export class DemoNewsMiniProgramService implements NewsMiniProgramService {
   async setFavorite(): Promise<void> {
     return Promise.resolve();
   }
+
+  async submitFeedback(): Promise<void> {
+    return Promise.resolve();
+  }
 }
 
 export function createDemoNewsMiniProgramService(): NewsMiniProgramService {

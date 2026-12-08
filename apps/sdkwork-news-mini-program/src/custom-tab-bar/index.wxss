@@ -1,0 +1,64 @@
+/* Custom tab bar — baseline §3.1 (glass base, 58px + safe area, 10px labels). */
+
+.tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: calc(58px + constant(safe-area-inset-bottom));
+  height: calc(58px + env(safe-area-inset-bottom));
+  padding: 3px 8px constant(safe-area-inset-bottom);
+  padding: 3px 8px env(safe-area-inset-bottom);
+  border-top: 1px solid var(--nw-line, #e1e8f2);
+  background: var(--nw-surface-glass, rgba(255, 255, 255, 0.96));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.tabbar__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--nw-faint, #8b99ac);
+  font-size: 10px;
+  transition: color 0.15s ease;
+}
+
+.tabbar__item.is-active {
+  color: var(--nw-accent, #1d4ed8);
+}
+
+.tabbar__icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+}
+
+.tabbar__image {
+  width: 20px;
+  height: 20px;
+}
+
+.tabbar__item.is-active .tabbar__icon::after {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--nw-accent-bright, #2563eb);
+  box-shadow: 0 0 8px var(--nw-accent-glow, rgba(37, 99, 235, 0.3));
+  content: "";
+}
+
+.tabbar__label {
+  line-height: 15px;
+}

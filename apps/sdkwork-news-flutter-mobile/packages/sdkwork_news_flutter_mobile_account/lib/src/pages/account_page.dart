@@ -89,158 +89,140 @@ class _AccountPageState extends State<AccountPage> {
         }
         return SafeArea(
           bottom: false,
-          child: Column(
-            children: [
-              Container(
-                height: 58,
-                padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
-                color: Theme.of(context).colorScheme.surface,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        strings.text('account.title'),
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    IconButton(
-                      key: const ValueKey('account.settings.open'),
-                      tooltip: strings.text('account.settings'),
-                      onPressed: () => _openDetail(
-                        AccountDetailKind.settings,
-                      ),
-                      icon: const Icon(Icons.tune_rounded),
-                    ),
-                  ],
+          child: ColoredBox(
+            color: NewsPalette.bg,
+            child: Column(
+              children: [
+                _AccountHeader(
+                  onOpenSettings: () =>
+                      _openDetail(AccountDetailKind.settings),
+                  strings: strings,
                 ),
-              ),
-              Expanded(
-                child: profile == null
-                    ? widget.controller.errorMessage == null
-                        ? const Center(child: CircularProgressIndicator())
-                        : _AccountLoadFailure(
-                            message: strings.text('account.loadFailed'),
-                            retryLabel: strings.text('common.retry'),
-                            onRetry: widget.controller.retry,
-                          )
-                    : ListView(
-                        key: const PageStorageKey('account'),
-                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 30),
-                        children: [
-                          _ProfileCard(
-                            profile: profile,
-                            strings: strings,
-                            onTap: () => _openDetail(AccountDetailKind.profile),
+                Expanded(
+                  child: profile == null
+                      ? widget.controller.errorMessage == null
+                          ? const Center(child: CircularProgressIndicator())
+                          : _AccountLoadFailure(
+                              message: strings.text('account.loadFailed'),
+                              retryLabel: strings.text('common.retry'),
+                              onRetry: widget.controller.retry,
+                            )
+                      : ListView(
+                          key: const PageStorageKey('account'),
+                          padding: EdgeInsets.fromLTRB(
+                            14,
+                            12,
+                            14,
+                            28 + MediaQuery.paddingOf(context).bottom,
                           ),
-                          const SizedBox(height: 10),
-                          if (profile.planProgress != null) ...[
-                            _PlanCard(
+                          children: [
+                            _ProfileRow(
                               profile: profile,
+                              demoMode: widget.demoMode,
+                              onTap: () =>
+                                  _openDetail(AccountDetailKind.profile),
                               strings: strings,
-                              onManage: () =>
-                                  _openDetail(AccountDetailKind.subscription),
                             ),
-                            const SizedBox(height: 10),
-                            _SavedTimeCard(strings: strings),
-                            const SizedBox(height: 10),
+                            _AvailabilityCards(
+                              onOpenSubscription: () =>
+                                  _openDetail(AccountDetailKind.subscription),
+                              onOpenUsage: () =>
+                                  _openDetail(AccountDetailKind.usage),
+                              strings: strings,
+                            ),
+                            _AccountGroup(
+                              title: strings.text('account.contentData'),
+                              rows: [
+                                _AccountRowData(
+                                  icon: Icons.bookmark_border_rounded,
+                                  label: strings.text('account.favorites'),
+                                  value: _countLabel(
+                                    profile.favoriteCount,
+                                    strings,
+                                  ),
+                                  onTap: () =>
+                                      _openDetail(AccountDetailKind.saved),
+                                ),
+                                _AccountRowData(
+                                  icon: Icons.history_rounded,
+                                  label: strings.text('account.history'),
+                                  value: _countLabel(
+                                    profile.historyCount,
+                                    strings,
+                                  ),
+                                  onTap: () =>
+                                      _openDetail(AccountDetailKind.history),
+                                ),
+                                _AccountRowData(
+                                  icon: Icons.download_outlined,
+                                  label: strings.text('account.offline'),
+                                  value: _countLabel(
+                                    profile.offlineCount,
+                                    strings,
+                                  ),
+                                  onTap: () =>
+                                      _openDetail(AccountDetailKind.offline),
+                                ),
+                                _AccountRowData(
+                                  icon: Icons.bar_chart_rounded,
+                                  label: strings.text('account.usage'),
+                                  value: strings.text('account.thisMonth'),
+                                  onTap: () =>
+                                      _openDetail(AccountDetailKind.usage),
+                                ),
+                              ],
+                            ),
+                            _AccountGroup(
+                              title: strings.text('account.preferences'),
+                              rows: [
+                                _AccountRowData(
+                                  icon: Icons.tune_rounded,
+                                  label: strings.text('account.settings'),
+                                  value:
+                                      strings.text('account.settingsValue'),
+                                  onTap: () =>
+                                      _openDetail(AccountDetailKind.settings),
+                                ),
+                              ],
+                            ),
+                            _AccountGroup(
+                              title: strings.text('account.security'),
+                              rows: [
+                                _AccountRowData(
+                                  icon: Icons.key_rounded,
+                                  label: strings.text('account.accountSecurity'),
+                                  value: strings.text('account.changePassword'),
+                                  onTap: () =>
+                                      _openDetail(AccountDetailKind.security),
+                                ),
+                                _AccountRowData(
+                                  icon: Icons.devices_outlined,
+                                  label: strings.text('account.devices'),
+                                  value: strings.text('account.devicesValue'),
+                                  onTap: () =>
+                                      _openDetail(AccountDetailKind.devices),
+                                ),
+                                _AccountRowData(
+                                  icon: Icons.help_outline_rounded,
+                                  label: strings.text('account.help'),
+                                  value: strings.text('account.helpValue'),
+                                  onTap: () =>
+                                      _openDetail(AccountDetailKind.help),
+                                ),
+                                _AccountRowData(
+                                  icon: Icons.info_outline_rounded,
+                                  label: strings.text('account.about'),
+                                  value: strings.text('account.aboutValue'),
+                                  onTap: () =>
+                                      _openDetail(AccountDetailKind.about),
+                                ),
+                              ],
+                            ),
                           ],
-                          _SettingsGroup(
-                            title: strings.text('account.content'),
-                            rows: [
-                              _SettingsRowData(
-                                icon: Icons.bookmark_border_rounded,
-                                label: strings.text('account.favorites'),
-                                value: _countLabel(
-                                  profile.favoriteCount,
-                                  strings,
-                                ),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.saved),
-                              ),
-                              _SettingsRowData(
-                                icon: Icons.history_rounded,
-                                label: strings.text('account.history'),
-                                value: _countLabel(
-                                  profile.historyCount,
-                                  strings,
-                                ),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.history),
-                              ),
-                              _SettingsRowData(
-                                icon: Icons.download_outlined,
-                                label: strings.text('account.offline'),
-                                value: _countLabel(
-                                  profile.offlineCount,
-                                  strings,
-                                ),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.offline),
-                              ),
-                              _SettingsRowData(
-                                icon: Icons.bar_chart_rounded,
-                                label: strings.text('account.usage'),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.usage),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          _SettingsGroup(
-                            title: strings.text('account.settings'),
-                            rows: [
-                              _SettingsRowData(
-                                icon: Icons.tune_rounded,
-                                label: strings.text('account.settings'),
-                                value: strings.text('account.appearanceValue'),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.settings),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          _SettingsGroup(
-                            title: strings.text('account.security'),
-                            rows: [
-                              _SettingsRowData(
-                                icon: Icons.key_rounded,
-                                label: strings.text('account.accountSecurity'),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.security),
-                              ),
-                              _SettingsRowData(
-                                icon: Icons.devices_outlined,
-                                label: strings.text('account.devices'),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.devices),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          _SettingsGroup(
-                            title: strings.text('account.support'),
-                            rows: [
-                              _SettingsRowData(
-                                icon: Icons.help_outline_rounded,
-                                label: strings.text('account.help'),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.help),
-                              ),
-                              _SettingsRowData(
-                                icon: Icons.info_outline_rounded,
-                                label: strings.text('account.about'),
-                                onTap: () =>
-                                    _openDetail(AccountDetailKind.about),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-              ),
-            ],
+                        ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -248,163 +230,380 @@ class _AccountPageState extends State<AccountPage> {
   }
 }
 
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({
-    required this.profile,
-    required this.strings,
-    required this.onTap,
-  });
+class _AccountHeader extends StatelessWidget {
+  const _AccountHeader({required this.onOpenSettings, required this.strings});
 
-  final AccountProfile profile;
+  final VoidCallback onOpenSettings;
   final NewsStrings strings;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(7),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(7),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 54,
-              height: 54,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: NewsPalette.primary,
-                borderRadius: BorderRadius.circular(7),
-              ),
-              child: Text(
-                profile.initial,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
+    return Container(
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: NewsPalette.surface,
+        border: Border(bottom: BorderSide(color: NewsPalette.line)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              strings.text('account.title'),
+              style: NewsTypography.pageTitle(22),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: strings.text('account.settings'),
+            child: SizedBox(
+              width: 36,
+              height: 36,
+              child: IconButton(
+                key: const ValueKey('account.settings.open'),
+                padding: EdgeInsets.zero,
+                tooltip: strings.text('account.settings'),
+                onPressed: onOpenSettings,
+                icon: Icon(
+                  Icons.tune_rounded,
+                  size: 20,
+                  color: NewsPalette.ink,
                 ),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(profile.displayName,
-                      style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w800)),
-                  if (profile.email?.isNotEmpty == true)
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileRow extends StatelessWidget {
+  const _ProfileRow({
+    required this.profile,
+    required this.demoMode,
+    required this.onTap,
+    required this.strings,
+  });
+
+  final AccountProfile profile;
+  final bool demoMode;
+  final VoidCallback onTap;
+  final NewsStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final contact = profile.email?.isNotEmpty == true
+        ? profile.email!
+        : strings.text('account.noContact');
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 104),
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 15),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: NewsPalette.line)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: NewsPalette.accentSolid,
+                  borderRadius: BorderRadius.circular(NewsRadii.panel),
+                ),
+                child: Text(
+                  profile.initial,
+                  style: TextStyle(
+                    color: NewsPalette.onAccent,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      profile.email!,
-                      style: const TextStyle(
-                        color: NewsPalette.muted,
+                      profile.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: NewsPalette.ink,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      contact,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: NewsPalette.ink2,
                         fontSize: 10,
                       ),
                     ),
-                  if (profile.planProgress != null) ...[
-                    const SizedBox(height: 5),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 2),
-                      color: NewsPalette.primarySoft,
-                      child: Text(
-                        strings.text('account.enterprise'),
-                        style: const TextStyle(
-                          color: NewsPalette.primary,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    const SizedBox(height: 2),
+                    Text(
+                      demoMode
+                          ? strings.text('account.identityDemo')
+                          : strings.text('account.identityIam'),
+                      style: TextStyle(
+                        color: NewsPalette.muted,
+                        fontSize: 8,
                       ),
                     ),
                   ],
-                ],
+                ),
               ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: NewsPalette.muted),
-          ],
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: NewsPalette.muted,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({
-    required this.profile,
+class _AvailabilityCards extends StatelessWidget {
+  const _AvailabilityCards({
+    required this.onOpenSubscription,
+    required this.onOpenUsage,
     required this.strings,
-    required this.onManage,
   });
 
-  final AccountProfile profile;
+  final VoidCallback onOpenSubscription;
+  final VoidCallback onOpenUsage;
   final NewsStrings strings;
-  final VoidCallback onManage;
 
   @override
   Widget build(BuildContext context) {
-    final progress = profile.planProgress!;
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: NewsPalette.primaryDark,
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      margin: const EdgeInsets.only(top: 14, bottom: 20),
+      child: Row(
         children: [
-          Row(
-            children: [
-              const Icon(Icons.credit_card_rounded,
-                  color: Colors.white, size: 18),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  strings.text('account.plan'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              Text(
-                '${(progress * 100).round()}%',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
+          Expanded(
+            child: _AvailabilityCard(
+              label: strings.text('account.subscriptionLabel'),
+              value: strings.text('account.enterprise'),
+              hint: strings.text('account.manage'),
+              icon: Icons.workspace_premium_outlined,
+              onTap: onOpenSubscription,
+            ),
           ),
-          const SizedBox(height: 5),
-          Text(strings.text('account.agentUsage'),
-              style: const TextStyle(color: Colors.white70, fontSize: 10)),
-          const SizedBox(height: 12),
-          LinearProgressIndicator(
-            value: progress,
-            minHeight: 5,
-            borderRadius: BorderRadius.circular(3),
-            color: const Color(0xFF74C5AD),
-            backgroundColor: Colors.white12,
-          ),
-          const SizedBox(height: 9),
-          Align(
-            alignment: Alignment.centerRight,
-            child: OutlinedButton(
-              onPressed: onManage,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white30),
-                minimumSize: const Size(48, 34),
-              ),
-              child: Text(strings.text('account.manage'),
-                  style: const TextStyle(fontSize: 10)),
+          const SizedBox(width: 9),
+          Expanded(
+            child: _AvailabilityCard(
+              label: strings.text('account.savedLabel'),
+              value: strings.text('account.savedValue'),
+              hint: strings.text('account.viewUsage'),
+              icon: Icons.schedule_rounded,
+              onTap: onOpenUsage,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AvailabilityCard extends StatelessWidget {
+  const _AvailabilityCard({
+    required this.label,
+    required this.value,
+    required this.hint,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final String hint;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '$label $value',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(NewsRadii.input),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 58),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: NewsPalette.surface,
+            borderRadius: BorderRadius.circular(NewsRadii.input),
+            border: Border.all(color: NewsPalette.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, size: 13, color: NewsPalette.accent),
+                  const SizedBox(width: 5),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: NewsPalette.muted,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                value,
+                style: TextStyle(
+                  color: NewsPalette.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                hint,
+                style: TextStyle(color: NewsPalette.muted, fontSize: 8),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountRowData {
+  const _AccountRowData({
+    required this.icon,
+    required this.label,
+    this.value,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? value;
+  final VoidCallback? onTap;
+}
+
+class _AccountGroup extends StatelessWidget {
+  const _AccountGroup({required this.title, required this.rows});
+
+  final String title;
+  final List<_AccountRowData> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 17),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 7),
+            child: Text(
+              title,
+              style: TextStyle(color: NewsPalette.ink2, fontSize: 10),
+            ),
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(NewsRadii.input),
+            child: ColoredBox(
+              color: NewsPalette.surface,
+              child: Column(
+                children: [
+                  for (var index = 0; index < rows.length; index += 1)
+                    _AccountRow(
+                      row: rows[index],
+                      showDivider: index < rows.length - 1,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountRow extends StatelessWidget {
+  const _AccountRow({required this.row, required this.showDivider});
+
+  final _AccountRowData row;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: row.label,
+      child: InkWell(
+        onTap: row.onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 49),
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          decoration: BoxDecoration(
+            border: showDivider
+                ? Border(bottom: BorderSide(color: NewsPalette.line))
+                : null,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: NewsPalette.surfaceSunken,
+                  borderRadius: BorderRadius.circular(NewsRadii.xs),
+                ),
+                child: Icon(row.icon, size: 16, color: NewsPalette.ink2),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  row.label,
+                  style: TextStyle(color: NewsPalette.ink, fontSize: 10),
+                ),
+              ),
+              if (row.value != null)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: Text(
+                    row.value!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      color: NewsPalette.muted,
+                      fontSize: 8,
+                    ),
+                  ),
+                ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 15,
+                color: NewsPalette.faint,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -426,153 +625,49 @@ class _AccountLoadFailure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cloud_off_outlined, color: NewsPalette.muted),
-            const SizedBox(height: 10),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            IconButton.filledTonal(
-              tooltip: retryLabel,
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SavedTimeCard extends StatelessWidget {
-  const _SavedTimeCard({required this.strings});
-
-  final NewsStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.schedule_rounded, color: NewsPalette.primary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(strings.text('account.saved'),
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(strings.text('account.savedHint'),
-                    style: const TextStyle(
-                        color: NewsPalette.muted, fontSize: 10)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingsRowData {
-  const _SettingsRowData({
-    required this.icon,
-    required this.label,
-    this.value,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final String? value;
-  final VoidCallback? onTap;
-}
-
-class _SettingsGroup extends StatelessWidget {
-  const _SettingsGroup({required this.title, required this.rows});
-
-  final String title;
-  final List<_SettingsRowData> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 5),
-            child: Text(
-              title,
-              style: const TextStyle(color: NewsPalette.muted, fontSize: 10),
-            ),
-          ),
-          for (var index = 0; index < rows.length; index += 1) ...[
-            _SettingsRow(row: rows[index]),
-            if (index < rows.length - 1)
-              const Padding(
-                padding: EdgeInsets.only(left: 52),
-                child: Divider(),
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 410),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.wifi_off_rounded,
+                size: 23,
+                color: NewsPalette.muted,
               ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingsRow extends StatelessWidget {
-  const _SettingsRow({required this.row});
-
-  final _SettingsRowData row;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: row.onTap,
-      child: SizedBox(
-        height: 52,
-        child: Row(
-          children: [
-            const SizedBox(width: 14),
-            Container(
-              width: 28,
-              height: 28,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: NewsPalette.primarySoft,
-                borderRadius: BorderRadius.circular(5),
+              const SizedBox(height: 12),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: NewsPalette.ink,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              child: Icon(row.icon, color: NewsPalette.primary, size: 17),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(row.label,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600)),
-            ),
-            if (row.value != null)
-              Text(row.value!,
-                  style:
-                      const TextStyle(color: NewsPalette.muted, fontSize: 10)),
-            const SizedBox(width: 4),
-            const Icon(Icons.chevron_right_rounded,
-                color: NewsPalette.muted, size: 19),
-            const SizedBox(width: 10),
-          ],
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: onRetry,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  side: BorderSide(color: NewsPalette.line),
+                  foregroundColor: NewsPalette.ink2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(NewsRadii.search),
+                  ),
+                  textStyle: TextStyle(fontSize: 11),
+                ),
+                icon: const Icon(Icons.refresh_rounded, size: 14),
+                label: Text(retryLabel),
+              ),
+            ],
+          ),
         ),
       ),
     );

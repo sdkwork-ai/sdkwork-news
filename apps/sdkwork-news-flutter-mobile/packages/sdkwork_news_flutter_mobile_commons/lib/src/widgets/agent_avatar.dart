@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
 
+import '../theme/news_theme.dart';
+
+/// Square initial avatar used by assistant rows and message bubbles.
+///
+/// H5 uses radius 8 for 44px rows and radius 6 for the 30–34px conversation
+/// header and bubble avatars, so the radius is a parameter.
 class AgentAvatar extends StatelessWidget {
   const AgentAvatar({
     super.key,
     required this.initial,
     required this.color,
     this.size = 44,
+    this.radius = NewsRadii.mark,
   });
 
   final String initial;
   final Color color;
   final double size;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +31,7 @@ class AgentAvatar extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(7),
+          borderRadius: BorderRadius.circular(radius),
         ),
         child: Text(
           initial,

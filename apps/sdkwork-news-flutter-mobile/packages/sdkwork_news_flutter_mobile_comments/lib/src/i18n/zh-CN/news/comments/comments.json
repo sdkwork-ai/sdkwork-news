@@ -1,5 +1,11 @@
 {
   "comments.title": "评论",
+  "comments.disclaimer": "理性讨论，尊重事实",
+  "comments.delete": "删除",
+  "comments.loading": "加载中…",
+  "comments.compose": "写下你的看法",
+  "comments.me": "我",
+  "comments.counter": "{count}/300",
   "comments.placeholder": "写下你的判断，或补充一条来源…",
   "comments.replyPlaceholder": "回复 @{name}…",
   "comments.send": "发布",

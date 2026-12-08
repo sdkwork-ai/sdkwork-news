@@ -70,16 +70,20 @@ class _NewsAppState extends State<NewsApp> {
 
   @override
   Widget build(BuildContext context) {
+    final accent = newsAccentFromId(_accountController?.preferences.accent);
     return AnimatedBuilder(
       animation: _accountController ?? const _NoopListenable(),
       builder: (context, _) => MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'SDKWork News',
-        theme: NewsTheme.light(),
-        darkTheme: NewsTheme.dark(),
+        theme: NewsTheme.light(accent),
+        darkTheme: NewsTheme.dark(accent),
         themeMode: _themeMode(_accountController?.preferences.appearance),
         builder: (context, child) {
-          NewsPalette.applyBrightness(Theme.of(context).brightness);
+          NewsPalette.apply(
+            brightness: Theme.of(context).brightness,
+            accent: accent,
+          );
           return child ?? const SizedBox.shrink();
         },
         locale: _locale,
@@ -157,8 +161,8 @@ class NewsAuthRequiredPage extends StatelessWidget {
                   height: 58,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: NewsPalette.primary,
-                    borderRadius: BorderRadius.circular(8),
+                    color: NewsPalette.accentSolid,
+                    borderRadius: BorderRadius.circular(NewsRadii.mark),
                   ),
                   child: const Icon(Icons.newspaper_rounded,
                       color: Colors.white, size: 30),
@@ -175,7 +179,7 @@ class NewsAuthRequiredPage extends StatelessWidget {
                 Text(
                   NewsStrings.of(context).text('auth.required'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: NewsPalette.muted),
+                  style: NewsTypography.note(),
                 ),
                 const SizedBox(height: 18),
                 FilledButton.icon(
@@ -219,26 +223,22 @@ class NewsBootstrapFailureApp extends StatelessWidget {
                     height: 58,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: NewsPalette.primary,
-                      borderRadius: BorderRadius.circular(8),
+                      color: NewsPalette.accentSolid,
+                      borderRadius: BorderRadius.circular(NewsRadii.mark),
                     ),
                     child: const Icon(Icons.newspaper_rounded,
                         color: Colors.white, size: 30),
                   ),
                   const SizedBox(height: 18),
-                  const Text(
+                  Text(
                     'SDKWork 头条',
-                    style: TextStyle(
-                      color: NewsPalette.ink,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: NewsTypography.pageTitle(22),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     '服务配置未就绪，请稍后重试或联系管理员。',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: NewsPalette.muted, height: 1.6),
+                    style: NewsTypography.note(),
                   ),
                 ],
               ),

@@ -81,7 +81,7 @@ class _AssistantPageState extends State<AssistantPage> {
   }
 }
 
-class _AssistantInbox extends StatelessWidget {
+class _AssistantInbox extends StatefulWidget {
   const _AssistantInbox({
     required this.controller,
     required this.onAgentSelected,
@@ -91,116 +91,334 @@ class _AssistantInbox extends StatelessWidget {
   final ValueChanged<NewsAgent> onAgentSelected;
 
   @override
+  State<_AssistantInbox> createState() => _AssistantInboxState();
+}
+
+class _AssistantInboxState extends State<_AssistantInbox> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  AssistantController get controller => widget.controller;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  List<NewsAgent> get _visibleAgents {
+    final query = _query.trim().toLowerCase();
+    if (query.isEmpty) return controller.agents;
+    return controller.agents
+        .where(
+          (agent) =>
+              agent.name.toLowerCase().contains(query) ||
+              agent.description.toLowerCase().contains(query),
+        )
+        .toList(growable: false);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final strings = NewsStrings.of(context);
+    final agents = _visibleAgents;
     return SafeArea(
       bottom: false,
-      child: CustomScrollView(
-        key: const PageStorageKey('assistant-inbox'),
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            sliver: SliverList.list(
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.text('assistant.title'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            strings.text('assistant.updates'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(color: NewsPalette.muted),
-                          ),
-                        ],
+      child: ColoredBox(
+        color: NewsPalette.bg,
+        child: CustomScrollView(
+          key: const PageStorageKey('assistant-inbox'),
+          slivers: [
+            SliverToBoxAdapter(
+              child: _InboxHeader(
+                canCreate: !controller.isLoading,
+                onCreate: () => _showCreateSheet(context, controller),
+                strings: strings,
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+              sliver: SliverList.list(
+                children: [
+                  SizedBox(
+                    height: 38,
+                    child: TextField(
+                      controller: _search,
+                      onChanged: (value) => setState(() => _query = value),
+                      style: TextStyle(color: NewsPalette.ink, fontSize: 13),
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: NewsPalette.surface,
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 10),
+                        hintText: strings.text('assistant.search'),
+                        hintStyle: TextStyle(
+                          color: NewsPalette.faint,
+                          fontSize: 13,
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search_rounded,
+                          size: 17,
+                          color: NewsPalette.muted,
+                        ),
+                        prefixIconConstraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(NewsRadii.panel),
+                          borderSide: BorderSide(color: NewsPalette.line),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(NewsRadii.panel),
+                          borderSide: BorderSide(color: NewsPalette.line),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(NewsRadii.panel),
+                          borderSide: BorderSide(color: NewsPalette.accent),
+                        ),
                       ),
                     ),
-                    IconButton.filled(
-                      tooltip: strings.text('assistant.create'),
-                      onPressed: () => _showCreateSheet(context, controller),
-                      icon: const Icon(Icons.add_rounded),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  decoration: InputDecoration(
-                    hintText: strings.text('assistant.search'),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                    isDense: true,
                   ),
-                ),
-                const SizedBox(height: 12),
-                _ReadingSummary(strings: strings),
-                const SizedBox(height: 18),
-                NewsSectionHeader(
-                  title: strings.text('assistant.sessions'),
-                  trailing: TextButton(
-                    onPressed: controller.markAllRead,
-                    child: Text(strings.text('assistant.markAllRead')),
+                  const SizedBox(height: 12),
+                  _ReadingSummary(strings: strings),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          strings.text('assistant.sessions'),
+                          style: TextStyle(
+                            color: NewsPalette.ink,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: controller.markAllRead,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, 28),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          foregroundColor: NewsPalette.accent,
+                          textStyle: TextStyle(
+                            fontSize: 10,
+                            color: NewsPalette.accent,
+                          ),
+                        ),
+                        child: Text(strings.text('assistant.markAllRead')),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
+            if (controller.isLoading && controller.agents.isEmpty)
+              SliverToBoxAdapter(
+                child: _AssistantState(
+                  minHeight: 118,
+                  title: strings.text('assistant.syncAgents'),
+                  loading: true,
+                ),
+              )
+            else if (controller.errorMessage != null &&
+                controller.agents.isEmpty)
+              SliverToBoxAdapter(
+                child: _AssistantState(
+                  minHeight: 118,
+                  title: strings.text('assistant.agentsUnavailable'),
+                  icon: Icons.cloud_off_rounded,
+                  actionLabel: strings.text('assistant.retry'),
+                  onAction: controller.initialize,
+                  liveRegion: true,
+                ),
+              )
+            else if (controller.agents.isEmpty)
+              SliverToBoxAdapter(
+                child: _AssistantState(
+                  minHeight: 118,
+                  title: strings.text('assistant.noAgents'),
+                  icon: Icons.smart_toy_outlined,
+                ),
+              )
+            else if (agents.isEmpty)
+              SliverToBoxAdapter(
+                child: _AssistantState(
+                  minHeight: 118,
+                  title: strings.text('assistant.noMatch'),
+                  icon: Icons.search_off_rounded,
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.builder(
+                  itemCount: agents.length,
+                  itemBuilder: (context, index) {
+                    final agent = agents[index];
+                    return _AgentRow(
+                      agent: agent,
+                      onTap: () => widget.onAgentSelected(agent),
+                    );
+                  },
+                ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 17, 16, 24),
+              sliver: SliverToBoxAdapter(
+                child: _CreateAgentCard(
+                  onPressed: () => _showCreateSheet(context, controller),
+                  strings: strings,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InboxHeader extends StatelessWidget {
+  const _InboxHeader({
+    required this.canCreate,
+    required this.onCreate,
+    required this.strings,
+  });
+
+  final bool canCreate;
+  final VoidCallback onCreate;
+  final NewsStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 76),
+      padding: const EdgeInsets.fromLTRB(17, 10, 17, 8),
+      alignment: Alignment.bottomCenter,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  strings.text('assistant.title'),
+                  style: NewsTypography.pageTitle(23),
+                ),
+                Text(
+                  strings.text('assistant.updates'),
+                  style: TextStyle(color: NewsPalette.muted, fontSize: 11),
                 ),
               ],
             ),
           ),
-          if (controller.isLoading && controller.agents.isEmpty)
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: SliverList.separated(
-                itemCount: controller.agents.length,
-                separatorBuilder: (_, __) => const Divider(),
-                itemBuilder: (context, index) {
-                  final agent = controller.agents[index];
-                  return _AgentRow(
-                    agent: agent,
-                    onTap: () => onAgentSelected(agent),
-                  );
-                },
-              ),
-            ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-            sliver: SliverToBoxAdapter(
-              child: OutlinedButton.icon(
-                onPressed: () => _showCreateSheet(context, controller),
-                icon: const Icon(Icons.smart_toy_outlined),
-                label: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        strings.text('assistant.newCapability'),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        strings.text('assistant.createHint'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
+          Semantics(
+            button: true,
+            label: strings.text('assistant.create'),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: IconButton.filled(
+                padding: EdgeInsets.zero,
+                onPressed: canCreate ? onCreate : null,
+                style: IconButton.styleFrom(
+                  backgroundColor: NewsPalette.accentSolid,
+                  foregroundColor: NewsPalette.onAccent,
+                  disabledBackgroundColor: NewsPalette.surfaceActive,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(NewsRadii.mark),
                   ),
                 ),
+                icon: const Icon(Icons.add_rounded, size: 20),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AssistantState extends StatelessWidget {
+  const _AssistantState({
+    required this.minHeight,
+    required this.title,
+    this.icon,
+    this.loading = false,
+    this.actionLabel,
+    this.onAction,
+    this.liveRegion = false,
+  });
+
+  final double minHeight;
+  final String title;
+  final IconData? icon;
+  final bool loading;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final bool liveRegion;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: liveRegion,
+      container: true,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minHeight),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 26),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (loading)
+                SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: NewsPalette.muted,
+                  ),
+                )
+              else if (icon != null)
+                Icon(icon, size: 23, color: NewsPalette.muted),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: NewsPalette.ink,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (onAction != null && actionLabel != null) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: onAction,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    side: BorderSide(color: NewsPalette.line),
+                    foregroundColor: NewsPalette.ink2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(NewsRadii.search),
+                    ),
+                    textStyle: TextStyle(fontSize: 11),
+                  ),
+                  icon: const Icon(Icons.refresh_rounded, size: 14),
+                  label: Text(actionLabel!),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -216,8 +434,8 @@ class _ReadingSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: NewsPalette.primaryDark,
-        borderRadius: BorderRadius.circular(7),
+        color: NewsPalette.accentDeep,
+        borderRadius: BorderRadius.circular(NewsRadii.mark),
       ),
       child: Column(
         children: [
@@ -231,7 +449,11 @@ class _ReadingSummary extends StatelessWidget {
                   unit: strings.text('assistant.items'),
                 ),
               ),
-              Container(width: 1, height: 48, color: Colors.white12),
+              Container(
+                width: 1,
+                height: 48,
+                color: NewsPalette.whiteOverlayLine,
+              ),
               Expanded(
                 child: _Metric(
                   icon: Icons.schedule_rounded,
@@ -244,24 +466,34 @@ class _ReadingSummary extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Container(
-            height: 40,
+            height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 11),
             decoration: BoxDecoration(
-              color: Colors.white10,
-              borderRadius: BorderRadius.circular(5),
+              color: NewsPalette.whiteOverlayFill,
+              borderRadius: BorderRadius.circular(NewsRadii.sm),
             ),
             child: Row(
               children: [
-                const Icon(Icons.calendar_month_outlined,
-                    color: Colors.white70, size: 18),
+                Icon(
+                  Icons.calendar_month_outlined,
+                  color: NewsPalette.onDeep,
+                  size: 16,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     strings.text('assistant.nextRun'),
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: TextStyle(
+                      color: NewsPalette.onDeep,
+                      fontSize: 10,
+                    ),
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: NewsPalette.onDeep,
+                  size: 16,
+                ),
               ],
             ),
           ),
@@ -293,30 +525,43 @@ class _Metric extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 15, color: const Color(0xFF9ED9C6)),
+              Icon(icon, size: 15, color: NewsPalette.accentOnDeep),
               const SizedBox(width: 5),
-              Text(label,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11)),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: NewsPalette.onDeep2,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
                 value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 23,
+                style: TextStyle(
+                  color: NewsPalette.onDeep,
+                  fontSize: 22,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 5),
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),
-                child: Text(unit,
-                    style:
-                        const TextStyle(color: Colors.white70, fontSize: 10)),
+                child: Text(
+                  unit,
+                  style: TextStyle(
+                    color: NewsPalette.onDeep2,
+                    fontSize: 9,
+                  ),
+                ),
               ),
             ],
           ),
@@ -337,83 +582,162 @@ class _AgentRow extends StatelessWidget {
     return Semantics(
       button: true,
       label: agent.name,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AgentAvatar(
-                initial: agent.initial,
-                color: Color(agent.colorValue),
+      child: Stack(
+        children: [
+          InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 78),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 12),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: NewsPalette.line)),
               ),
-              const SizedBox(width: 11),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AgentAvatar(
+                    initial: agent.initial,
+                    color: Color(agent.colorValue),
+                    size: 44,
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                agent.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: NewsPalette.ink,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              agent.lastActivityLabel,
+                              style: TextStyle(
+                                color: NewsPalette.faint,
+                                fontSize: 9,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 20),
+                          child: Text(
+                            agent.summary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: NewsPalette.ink2,
+                              fontSize: 11,
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          agent.description,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: NewsPalette.faint,
+                            fontSize: 9,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (agent.unreadCount > 0)
+            Positioned(
+              right: 7,
+              top: 39,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                decoration: BoxDecoration(
+                  color: NewsPalette.accentSolid,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Text(
+                  '${agent.unreadCount}',
+                  style: TextStyle(
+                    color: NewsPalette.onAccent,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CreateAgentCard extends StatelessWidget {
+  const _CreateAgentCard({required this.onPressed, required this.strings});
+
+  final VoidCallback onPressed;
+  final NewsStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(NewsRadii.panel),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(NewsRadii.panel),
+            border: Border.all(
+              color: NewsPalette.lineStrong,
+              style: BorderStyle.solid,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.smart_toy_outlined,
+                  size: 21, color: NewsPalette.accent),
+              const SizedBox(width: 9),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            agent.name,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          agent.lastActivityLabel,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
-                              ?.copyWith(color: NewsPalette.muted),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
                     Text(
-                      agent.summary,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12),
+                      strings.text('assistant.newCapability'),
+                      style: TextStyle(
+                        color: NewsPalette.accent,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
-                      agent.description,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelSmall
-                          ?.copyWith(color: NewsPalette.muted),
+                      strings.text('assistant.createHint'),
+                      style: TextStyle(
+                        color: NewsPalette.muted,
+                        fontSize: 9,
+                      ),
                     ),
                   ],
                 ),
               ),
-              if (agent.unreadCount > 0) ...[
-                const SizedBox(width: 8),
-                Container(
-                  constraints:
-                      const BoxConstraints(minWidth: 18, minHeight: 18),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  decoration: const BoxDecoration(
-                    color: NewsPalette.danger,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    '${agent.unreadCount}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
+              Icon(Icons.chevron_right_rounded,
+                  size: 18, color: NewsPalette.accent),
             ],
           ),
         ),
@@ -449,12 +773,16 @@ class _AssistantConversationState extends State<_AssistantConversation> {
     super.dispose();
   }
 
+  bool get _canSend =>
+      _composer.text.trim().isNotEmpty && !widget.controller.isSending;
+
   Future<void> _send() async {
     final value = _composer.text.trim();
     if (value.isEmpty) {
       return;
     }
     _composer.clear();
+    setState(() {});
     await widget.controller.send(value);
   }
 
@@ -462,11 +790,13 @@ class _AssistantConversationState extends State<_AssistantConversation> {
     _composer.text = value;
     _composer.selection = TextSelection.collapsed(offset: value.length);
     _composerFocus.requestFocus();
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = NewsStrings.of(context);
+    final controller = widget.controller;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -474,180 +804,314 @@ class _AssistantConversationState extends State<_AssistantConversation> {
       },
       child: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            Container(
-              height: 58,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              color: Theme.of(context).colorScheme.surface,
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip:
-                        MaterialLocalizations.of(context).backButtonTooltip,
-                    onPressed: widget.onClose,
-                    icon: const Icon(Icons.arrow_back_rounded),
-                  ),
-                  AgentAvatar(
-                    initial: widget.agent.initial,
-                    color: Color(widget.agent.colorValue),
-                    size: 36,
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(widget.agent.name,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w700)),
-                        Row(
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: NewsPalette.primary,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              strings.text('assistant.working'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(color: NewsPalette.muted),
-                            ),
-                          ],
+        child: ColoredBox(
+          color: NewsPalette.surfaceSunken,
+          child: Column(
+            children: [
+              Container(
+                constraints: const BoxConstraints(minHeight: 58),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: NewsPalette.surfaceSoft,
+                  border: Border(bottom: BorderSide(color: NewsPalette.line)),
+                ),
+                child: Row(
+                  children: [
+                    Semantics(
+                      button: true,
+                      label: strings.text('assistant.back'),
+                      child: SizedBox(
+                        width: 34,
+                        height: 34,
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          tooltip: MaterialLocalizations.of(context)
+                              .backButtonTooltip,
+                          onPressed: widget.onClose,
+                          icon: Icon(
+                            Icons.arrow_back_rounded,
+                            size: 21,
+                            color: NewsPalette.ink,
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: strings.text('assistant.settings'),
-                    onPressed: () => _showProfileSheet(
-                      context,
-                      widget.controller,
-                      widget.agent,
-                    ),
-                    icon: const Icon(Icons.tune_rounded),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(),
-            Expanded(
-              child: widget.controller.isLoading
-                  ? Center(child: Text(strings.text('assistant.loading')))
-                  : ListView(
-                      key: PageStorageKey(
-                        'assistant-conversation-${widget.agent.id}',
                       ),
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
-                      children: [
-                        Center(
-                          child: Text(
-                            strings.text('assistant.today'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(color: NewsPalette.muted),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        for (final message in widget.controller.messages)
-                          _MessageBubble(
-                            message: message,
-                            agent: widget.agent,
-                          ),
-                        if (widget.controller.messages.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          _DigestCard(
-                            strings: strings,
-                            expanded: _showFullAnalysis,
-                            onFollowUp: () => _preparePrompt(
-                              strings.text('assistant.followUpPrompt'),
-                            ),
-                            onToggleAnalysis: () => setState(
-                              () => _showFullAnalysis = !_showFullAnalysis,
+                    ),
+                    const SizedBox(width: 8),
+                    AgentAvatar(
+                      initial: widget.agent.initial,
+                      color: Color(widget.agent.colorValue),
+                      size: 34,
+                      radius: NewsRadii.input,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.agent.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: NewsPalette.ink,
+                              fontSize: 14,
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          _ActionCard(
-                            strings: strings,
-                            onTap: () => _preparePrompt(
-                              strings.text('assistant.trackActionPrompt'),
-                            ),
+                          Row(
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: NewsPalette.success,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                strings.text('assistant.working'),
+                                style: TextStyle(
+                                  color: NewsPalette.faint,
+                                  fontSize: 9,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
-                        if (widget.controller.errorMessage != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 10),
-                            child: Text(
-                              widget.controller.errorMessage!,
-                              style: const TextStyle(
-                                color: NewsPalette.danger,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                border: Border(
-                  top: BorderSide(color: Theme.of(context).colorScheme.outline),
-                ),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    IconButton(
-                      tooltip: MaterialLocalizations.of(context)
-                          .openAppDrawerTooltip,
-                      onPressed: () => _showAttachmentSheet(context, strings),
-                      icon: const Icon(Icons.add_circle_outline_rounded),
-                    ),
-                    Expanded(
-                      child: TextField(
-                        controller: _composer,
-                        focusNode: _composerFocus,
-                        minLines: 1,
-                        maxLines: 4,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => _send(),
-                        decoration: InputDecoration(
-                          hintText: strings.text('assistant.ask'),
-                          isDense: true,
-                        ),
                       ),
                     ),
-                    const SizedBox(width: 5),
-                    IconButton.filled(
-                      tooltip: strings.text('assistant.send'),
-                      onPressed: widget.controller.isSending ? null : _send,
-                      icon: widget.controller.isSending
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.arrow_upward_rounded),
+                    Semantics(
+                      button: true,
+                      label: strings.text('assistant.settings'),
+                      child: SizedBox(
+                        width: 34,
+                        height: 34,
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          tooltip: strings.text('assistant.settings'),
+                          onPressed: () => _showProfileSheet(
+                            context,
+                            controller,
+                            widget.agent,
+                          ),
+                          icon: Icon(
+                            Icons.tune_rounded,
+                            size: 20,
+                            color: NewsPalette.ink,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: controller.isLoading
+                    ? _AssistantState(
+                        minHeight: 180,
+                        title: strings.text('assistant.syncMessages'),
+                        loading: true,
+                      )
+                    : controller.errorMessage != null &&
+                            controller.messages.isEmpty
+                        ? _AssistantState(
+                            minHeight: 180,
+                            title: strings.text('assistant.messagesUnavailable'),
+                            icon: Icons.cloud_off_rounded,
+                            actionLabel: strings.text('assistant.retry'),
+                            onAction: () =>
+                                controller.selectAgent(widget.agent),
+                            liveRegion: true,
+                          )
+                        : controller.messages.isEmpty
+                            ? _AssistantState(
+                                minHeight: 180,
+                                title: strings.text('assistant.empty'),
+                                icon: Icons.chat_bubble_outline_rounded,
+                              )
+                            : ListView(
+                                key: PageStorageKey(
+                                  'assistant-conversation-${widget.agent.id}',
+                                ),
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  15,
+                                  12,
+                                  18,
+                                ),
+                                children: [
+                                  Center(
+                                    child: Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 14),
+                                      child: Text(
+                                        strings.text('assistant.today'),
+                                        style: TextStyle(
+                                          color: NewsPalette.faint,
+                                          fontSize: 9,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  for (final message in controller.messages)
+                                    _MessageBubble(
+                                      message: message,
+                                      agent: widget.agent,
+                                    ),
+                                  _DigestCard(
+                                    strings: strings,
+                                    expanded: _showFullAnalysis,
+                                    onFollowUp: () => _preparePrompt(
+                                      strings.text('assistant.followUpPrompt'),
+                                    ),
+                                    onToggleAnalysis: () => setState(
+                                      () => _showFullAnalysis =
+                                          !_showFullAnalysis,
+                                    ),
+                                  ),
+                                  _ActionCard(
+                                    strings: strings,
+                                    onTap: () => _preparePrompt(
+                                      strings.text(
+                                        'assistant.trackActionPrompt',
+                                      ),
+                                    ),
+                                  ),
+                                  if (controller.errorMessage != null)
+                                    Container(
+                                      margin: const EdgeInsets.fromLTRB(
+                                        4,
+                                        12,
+                                        4,
+                                        0,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 9,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: NewsPalette.dangerSoft,
+                                        borderRadius: BorderRadius.circular(
+                                          NewsRadii.sm,
+                                        ),
+                                      ),
+                                      child: Semantics(
+                                        liveRegion: true,
+                                        child: Text(
+                                          strings.text(
+                                            'assistant.sendFailed',
+                                          ),
+                                          style: TextStyle(
+                                            color: NewsPalette.dangerStrong,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+              ),
+              Container(
+                padding: const EdgeInsets.fromLTRB(8, 7, 8, 7),
+                decoration: BoxDecoration(
+                  color: NewsPalette.surfaceSoft,
+                  border: Border(top: BorderSide(color: NewsPalette.line)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      tooltip: strings.text('assistant.attachNews'),
+                      onPressed: () =>
+                          _showAttachmentSheet(context, strings),
+                      icon: Icon(
+                        Icons.add_circle_outline_rounded,
+                        size: 20,
+                        color: NewsPalette.muted,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 37),
+                        decoration: BoxDecoration(
+                          color: NewsPalette.surface,
+                          borderRadius:
+                              BorderRadius.circular(NewsRadii.input),
+                          border: Border.all(color: NewsPalette.line),
+                        ),
+                        child: TextField(
+                          controller: _composer,
+                          focusNode: _composerFocus,
+                          minLines: 1,
+                          maxLines: 4,
+                          onChanged: (_) => setState(() {}),
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _send(),
+                          style: TextStyle(
+                            color: NewsPalette.ink,
+                            fontSize: 12,
+                            height: 1.42,
+                          ),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            filled: false,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 9,
+                            ),
+                            hintText: strings.text('assistant.ask'),
+                            hintStyle: TextStyle(
+                              color: NewsPalette.faint,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Semantics(
+                      button: true,
+                      label: strings.text('assistant.send'),
+                      child: SizedBox(
+                        width: 35,
+                        height: 35,
+                        child: IconButton.filled(
+                          tooltip: strings.text('assistant.send'),
+                          padding: EdgeInsets.zero,
+                          onPressed: _canSend ? _send : null,
+                          style: IconButton.styleFrom(
+                            backgroundColor: NewsPalette.accentSolid,
+                            foregroundColor: NewsPalette.onAccent,
+                            disabledBackgroundColor:
+                                NewsPalette.surfaceActive,
+                            disabledForegroundColor: NewsPalette.faint,
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(NewsRadii.input),
+                            ),
+                          ),
+                          icon: controller.isSending
+                              ? SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: NewsPalette.onAccent,
+                                  ),
+                                )
+                              : const Icon(Icons.send_rounded, size: 18),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -695,19 +1159,37 @@ class _MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final maxWidth = MediaQuery.sizeOf(context).width;
+    if (message.role == NewsMessageRole.system) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: NewsPalette.surfaceHover,
+          borderRadius: BorderRadius.circular(NewsRadii.panel),
+        ),
+        child: Text(
+          message.text,
+          style: TextStyle(color: NewsPalette.ink2, fontSize: 11),
+        ),
+      );
+    }
     final isUser = message.role == NewsMessageRole.user;
-    final bubble = Container(
-      constraints: const BoxConstraints(maxWidth: 310),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    final body = Container(
+      constraints: BoxConstraints(maxWidth: maxWidth * (isUser ? 0.8 : 0.92)),
+      margin: EdgeInsets.only(bottom: isUser ? 13 : 13),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
       decoration: BoxDecoration(
-        color: isUser
-            ? const Color(0xFFDDF2E9)
-            : Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(6),
-        border: isUser
-            ? null
-            : Border.all(color: Theme.of(context).colorScheme.outline),
+        color: isUser ? NewsPalette.accentSoft : NewsPalette.surface,
+        borderRadius: isUser
+            ? BorderRadius.circular(NewsRadii.panel)
+            : const BorderRadius.only(
+                topLeft: Radius.circular(NewsRadii.micro),
+                topRight: Radius.circular(NewsRadii.panel),
+                bottomRight: Radius.circular(NewsRadii.panel),
+                bottomLeft: Radius.circular(NewsRadii.panel),
+              ),
+        border: isUser ? null : Border.all(color: NewsPalette.line),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -717,39 +1199,72 @@ class _MessageBubble extends StatelessWidget {
             child: Text(
               message.text,
               style: TextStyle(
-                height: 1.55,
-                color: isUser
-                    ? NewsPalette.primaryDark
-                    : Theme.of(context).colorScheme.onSurface,
+                color: NewsPalette.ink,
+                fontSize: 12,
+                height: 1.6,
               ),
             ),
           ),
-          if (message.streaming) ...[
-            const SizedBox(width: 7),
-            const SizedBox.square(
-              dimension: 8,
-              child: CircularProgressIndicator(strokeWidth: 1.3),
-            ),
-          ],
+          if (message.streaming) const _StreamCaret(),
         ],
       ),
     );
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: isUser
-          ? bubble
+          ? body
           : Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AgentAvatar(
-                  initial: agent.initial,
-                  color: Color(agent.colorValue),
-                  size: 30,
+                Padding(
+                  padding: const EdgeInsets.only(top: 0),
+                  child: AgentAvatar(
+                    initial: agent.initial,
+                    color: Color(agent.colorValue),
+                    size: 30,
+                    radius: NewsRadii.input,
+                  ),
                 ),
-                const SizedBox(width: 7),
-                Flexible(child: bubble),
+                const SizedBox(width: 8),
+                Flexible(child: body),
               ],
             ),
+    );
+  }
+}
+
+class _StreamCaret extends StatefulWidget {
+  const _StreamCaret();
+
+  @override
+  State<_StreamCaret> createState() => _StreamCaretState();
+}
+
+class _StreamCaretState extends State<_StreamCaret>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => Container(
+        width: 2,
+        height: 12,
+        margin: const EdgeInsets.only(left: 3, bottom: 2),
+        color: _controller.value < 0.5
+            ? NewsPalette.accentSolid
+            : Colors.transparent,
+      ),
     );
   }
 }
@@ -769,99 +1284,176 @@ class _DigestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Container(
+      margin: const EdgeInsets.only(left: 38, bottom: 13),
+      decoration: BoxDecoration(
+        color: NewsPalette.surface,
+        borderRadius: BorderRadius.circular(NewsRadii.panel),
+        border: Border.all(color: NewsPalette.line),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          Container(
+            height: 39,
+            padding: const EdgeInsets.symmetric(horizontal: 11),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: NewsPalette.line)),
+            ),
             child: Row(
               children: [
-                const Icon(Icons.auto_awesome_rounded,
-                    color: NewsPalette.primary, size: 17),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    strings.text('assistant.digest'),
-                    style: const TextStyle(
-                      color: NewsPalette.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
+                Text(
+                  strings.text('assistant.digest'),
+                  style: TextStyle(
+                    color: NewsPalette.accent,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const Text('08:31',
-                    style: TextStyle(color: NewsPalette.muted, fontSize: 10)),
+                const SizedBox(width: 5),
+                Icon(Icons.auto_awesome_rounded,
+                    size: 15, color: NewsPalette.accent),
+                const Spacer(),
+                Text(
+                  '08:31',
+                  style: TextStyle(color: NewsPalette.muted, fontSize: 9),
+                ),
               ],
             ),
           ),
-          const Divider(),
           Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: NewsPalette.dangerSoft,
+                    borderRadius:
+                        BorderRadius.circular(NewsRadii.micro),
+                  ),
+                  child: Text(
+                    strings.text('assistant.highImpact'),
+                    style: TextStyle(
+                      color: NewsPalette.dangerStrong,
+                      fontSize: 8,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Text(
-                  strings.text('assistant.highImpact'),
-                  style: const TextStyle(
-                    color: NewsPalette.danger,
-                    fontSize: 10,
+                  '公开市场操作节奏出现边际变化',
+                  style: TextStyle(
+                    color: NewsPalette.ink,
+                    fontSize: 14,
+                    height: 1.4,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  '公开市场操作节奏出现边际变化',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 6),
-                const Text(
+                Text(
                   '连续三日净投放规模上升，短端资金价格回落。变化尚未构成政策转向。',
-                  style: TextStyle(height: 1.5, fontSize: 12),
-                ),
-                if (expanded) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    strings.text('assistant.analysisBody'),
-                    style: const TextStyle(height: 1.6, fontSize: 12),
+                  style: TextStyle(
+                    color: NewsPalette.ink2,
+                    fontSize: 10,
+                    height: 1.65,
                   ),
-                ],
+                ),
+                if (expanded)
+                  Container(
+                    margin: const EdgeInsets.only(top: 10),
+                    padding: const EdgeInsets.only(top: 10),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: NewsPalette.line),
+                      ),
+                    ),
+                    child: Text(
+                      strings.text('assistant.analysisBody'),
+                      style: TextStyle(
+                        color: NewsPalette.ink2,
+                        fontSize: 10,
+                        height: 1.65,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 10),
                 Wrap(
-                  spacing: 12,
+                  spacing: 10,
                   runSpacing: 6,
                   children: [
                     _Evidence(
-                        icon: Icons.description_outlined,
-                        label: strings.text('assistant.sources')),
+                      icon: Icons.description_outlined,
+                      label: strings.text('assistant.sources'),
+                    ),
                     _Evidence(
-                        icon: Icons.verified_user_outlined,
-                        label: strings.text('assistant.confidence')),
+                      icon: Icons.verified_user_outlined,
+                      label: strings.text('assistant.confidence'),
+                    ),
                     _Evidence(
-                        icon: Icons.schedule_rounded,
-                        label: strings.text('assistant.readingTime')),
+                      icon: Icons.schedule_rounded,
+                      label: strings.text('assistant.readingTime'),
+                    ),
                   ],
                 ),
               ],
             ),
           ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.all(8),
+          Container(
+            height: 41,
+            padding: const EdgeInsets.symmetric(horizontal: 11),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: NewsPalette.line)),
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                TextButton(
-                  onPressed: onFollowUp,
-                  child: Text(strings.text('assistant.followUp')),
+                SizedBox(
+                  height: 27,
+                  child: TextButton(
+                    onPressed: onFollowUp,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 27),
+                      padding: const EdgeInsets.symmetric(horizontal: 9),
+                      foregroundColor: NewsPalette.ink2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(NewsRadii.xs),
+                      ),
+                      textStyle: TextStyle(fontSize: 9),
+                    ),
+                    child: Text(strings.text('assistant.followUp')),
+                  ),
                 ),
-                const SizedBox(width: 4),
-                FilledButton(
-                  onPressed: onToggleAnalysis,
-                  child: Text(strings.text(
-                    expanded
-                        ? 'assistant.collapseAnalysis'
-                        : 'assistant.fullAnalysis',
-                  )),
+                const SizedBox(width: 7),
+                SizedBox(
+                  height: 27,
+                  child: TextButton(
+                    onPressed: onToggleAnalysis,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 27),
+                      padding: const EdgeInsets.symmetric(horizontal: 9),
+                      backgroundColor: NewsPalette.accentSolid,
+                      foregroundColor: NewsPalette.onAccent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(NewsRadii.xs),
+                      ),
+                      textStyle: TextStyle(
+                        fontSize: 9,
+                        color: NewsPalette.onAccent,
+                      ),
+                    ),
+                    child: Text(
+                      strings.text(
+                        expanded
+                            ? 'assistant.collapseAnalysis'
+                            : 'assistant.fullAnalysis',
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -885,8 +1477,10 @@ class _Evidence extends StatelessWidget {
       children: [
         Icon(icon, size: 14, color: NewsPalette.muted),
         const SizedBox(width: 3),
-        Text(label,
-            style: const TextStyle(color: NewsPalette.muted, fontSize: 10)),
+        Text(
+          label,
+          style: TextStyle(color: NewsPalette.muted, fontSize: 9),
+        ),
       ],
     );
   }
@@ -900,16 +1494,51 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
+    return Container(
+      margin: const EdgeInsets.only(left: 38, bottom: 13),
+      decoration: BoxDecoration(
+        color: NewsPalette.surface,
+        borderRadius: BorderRadius.circular(NewsRadii.input),
+        border: Border.all(color: NewsPalette.line),
+      ),
+      child: InkWell(
         onTap: onTap,
-        dense: true,
-        leading: const Icon(Icons.notifications_active_outlined,
-            color: NewsPalette.warning),
-        title: Text(strings.text('assistant.action'),
-            style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: const Text('收盘后复核成交量与资金变化'),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        borderRadius: BorderRadius.circular(NewsRadii.input),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              Icon(Icons.notifications_active_outlined,
+                  size: 16, color: NewsPalette.warning),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.text('assistant.action'),
+                      style: TextStyle(
+                        color: NewsPalette.ink,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '收盘后复核成交量与资金变化',
+                      style: TextStyle(
+                        color: NewsPalette.ink2,
+                        fontSize: 9,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded,
+                  size: 16, color: NewsPalette.muted),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1192,40 +1821,60 @@ class _ProfileSheetState extends State<_ProfileSheet> {
           const Divider(height: 22),
           _buildMonthlyEditor(context, strings),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(11),
-            decoration: BoxDecoration(
-              color: const Color(0xFF18251F),
-              borderRadius: BorderRadius.circular(6),
-            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Cron',
+                Text(
+                  strings.text('assistant.cronPreview'),
                   style: TextStyle(
-                    color: Color(0xFF9ED9C6),
+                    color: NewsPalette.ink,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 6),
-                for (final expression in schedule.toCronExpressions())
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(
-                      expression,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontFamily: 'monospace',
-                        fontSize: 12,
-                      ),
+                for (final row in _cronRows(schedule, strings))
+                  Container(
+                    constraints: const BoxConstraints(minHeight: 30),
+                    margin: const EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: NewsPalette.accentSolid,
+                      borderRadius: BorderRadius.circular(NewsRadii.xs),
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          row.$1,
+                          style: TextStyle(
+                            color: NewsPalette.onAccent,
+                            fontSize: 10,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          row.$2,
+                          style: TextStyle(
+                            color: NewsPalette.whiteOverlaySoft,
+                            fontSize: 9,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                if (schedule.toCronExpressions().isEmpty)
-                  const Text(
-                    '已暂停',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                if (_cronRows(schedule, strings).isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      strings.text('assistant.paused'),
+                      style: TextStyle(
+                        color: NewsPalette.muted,
+                        fontSize: 11,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -1454,6 +2103,40 @@ List<String> _parseProfileList(String value) {
       .where((item) => item.isNotEmpty)
       .toSet()
       .toList(growable: false);
+}
+
+/// Cron rows rendered by the schedule preview (baseline §3.18/§4.5).
+List<(String, String)> _cronRows(
+  ReadingSchedule schedule,
+  NewsStrings strings,
+) {
+  if (!schedule.enabled) return const [];
+  final rows = <(String, String)>[
+    for (final slot in schedule.daily)
+      if (slot.enabled)
+        (
+          strings.text('assistant.daily'),
+          '${slot.minute} ${slot.hour} * * *',
+        ),
+  ];
+  if (schedule.weekly.enabled && schedule.weekly.weekdays.isNotEmpty) {
+    final days = [...schedule.weekly.weekdays]..sort();
+    final cronDays = days
+        .map((day) => day == DateTime.sunday ? 0 : day)
+        .join(',');
+    rows.add((
+      strings.text('assistant.weekly'),
+      '${schedule.weekly.minute} ${schedule.weekly.hour} * * $cronDays',
+    ));
+  }
+  if (schedule.monthly.enabled) {
+    rows.add((
+      strings.text('assistant.monthly'),
+      '${schedule.monthly.minute} ${schedule.monthly.hour} '
+          '${schedule.monthly.day} * *',
+    ));
+  }
+  return rows;
 }
 
 class _TimeRow extends StatelessWidget {

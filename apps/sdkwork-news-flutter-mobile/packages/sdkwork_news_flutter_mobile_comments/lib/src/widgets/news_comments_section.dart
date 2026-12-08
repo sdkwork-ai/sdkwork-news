@@ -64,125 +64,253 @@ class _NewsCommentsSectionState extends State<NewsCommentsSection> {
       animation: widget.controller,
       builder: (context, _) {
         final controller = widget.controller;
-        final count = controller.summary?.publishedCount ?? controller.comments.length;
+        final count = controller.summary?.publishedCount ??
+            controller.comments.length;
         return Container(
           margin: const EdgeInsets.only(top: 26),
-          padding: const EdgeInsets.only(top: 20),
+          padding: const EdgeInsets.only(top: 18),
           decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: Theme.of(context).colorScheme.outline),
-            ),
+            border: Border(top: BorderSide(color: NewsPalette.line)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
+                  Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    size: 17,
+                    color: NewsPalette.ink,
+                  ),
+                  const SizedBox(width: 6),
                   Text(
                     strings.text('comments.title'),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                    style: NewsTypography.commentsTitle(),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    constraints: const BoxConstraints(minWidth: 20),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 1,
+                    ),
                     decoration: BoxDecoration(
-                      color: NewsPalette.primarySoft,
-                      borderRadius: BorderRadius.circular(10),
+                      color: NewsPalette.accentSoft,
+                      borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(
                       '$count',
-                      style: const TextStyle(
-                        color: NewsPalette.primary,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: NewsPalette.accent,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   const Spacer(),
-                  const Text(
-                    '理性讨论 · 尊重事实',
-                    style: TextStyle(color: NewsPalette.muted, fontSize: 9),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              if (_replyToName != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          strings
-                              .text('comments.replyingTo')
-                              .replaceAll('{name}', _replyToName ?? ''),
-                          style: const TextStyle(
-                            color: NewsPalette.primary,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => setState(() {
-                          _replyToId = null;
-                          _replyToName = null;
-                        }),
-                        child: Text(strings.text('comments.cancelReply')),
-                      ),
-                    ],
-                  ),
-                ),
-              TextField(
-                controller: _input,
-                maxLength: 300,
-                maxLines: 3,
-                minLines: 2,
-                decoration: InputDecoration(
-                  hintText: _replyToName == null
-                      ? strings.text('comments.placeholder')
-                      : strings
-                          .text('comments.replyPlaceholder')
-                          .replaceAll('{name}', _replyToName ?? ''),
-                  counterText: '',
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
                   Text(
-                    '${_input.text.length}/300',
-                    style: const TextStyle(color: NewsPalette.muted, fontSize: 9),
-                  ),
-                  const Spacer(),
-                  FilledButton.icon(
-                    onPressed: controller.isSubmitting ? null : _submit,
-                    icon: controller.isSubmitting
-                        ? const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.send_rounded, size: 15),
-                    label: Text(
-                      controller.isSubmitting
-                          ? strings.text('comments.sending')
-                          : strings.text('comments.send'),
+                    strings.text('comments.disclaimer'),
+                    style: TextStyle(
+                      color: NewsPalette.faint,
+                      fontSize: 9,
                     ),
                   ),
                 ],
               ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  color: NewsPalette.bg,
+                  borderRadius: BorderRadius.circular(NewsRadii.composer),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            gradient: NewsPalette.accentGradient,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            strings.text('comments.me'),
+                            style: TextStyle(
+                              color: NewsPalette.onAccent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _replyToName == null
+                                ? strings.text('comments.compose')
+                                : strings
+                                    .text('comments.replyingTo')
+                                    .replaceAll('{name}', _replyToName ?? ''),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: NewsPalette.ink,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                        if (_replyToName != null)
+                          TextButton(
+                            onPressed: () => setState(() {
+                              _replyToId = null;
+                              _replyToName = null;
+                            }),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(0, 26),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
+                              foregroundColor: NewsPalette.accent,
+                              textStyle: TextStyle(
+                                fontSize: 9,
+                                color: NewsPalette.accent,
+                              ),
+                            ),
+                            child: Text(
+                              strings.text('comments.cancelReply'),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _input,
+                      maxLength: 300,
+                      maxLines: 5,
+                      minLines: 3,
+                      onChanged: (_) => setState(() {}),
+                      style: TextStyle(
+                        color: NewsPalette.ink,
+                        fontSize: 12,
+                        height: 1.6,
+                      ),
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: NewsPalette.surface,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 10,
+                        ),
+                        hintText: _replyToName == null
+                            ? strings.text('comments.placeholder')
+                            : strings
+                                .text('comments.replyPlaceholder')
+                                .replaceAll('{name}', _replyToName ?? ''),
+                        hintStyle: TextStyle(
+                          color: NewsPalette.faint,
+                          fontSize: 12,
+                        ),
+                        counterText: '',
+                        border: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(NewsRadii.panel),
+                          borderSide: BorderSide(color: NewsPalette.line),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(NewsRadii.panel),
+                          borderSide: BorderSide(color: NewsPalette.line),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(NewsRadii.panel),
+                          borderSide: BorderSide(color: NewsPalette.accent),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Text(
+                          strings.format(
+                            'comments.counter',
+                            {'count': _input.text.length},
+                          ),
+                          style: TextStyle(
+                            color: NewsPalette.faint,
+                            fontSize: 9,
+                          ),
+                        ),
+                        const Spacer(),
+                        SizedBox(
+                          height: 30,
+                          child: TextButton.icon(
+                            onPressed: controller.isSubmitting ||
+                                    _input.text.trim().isEmpty
+                                ? null
+                                : _submit,
+                            style: TextButton.styleFrom(
+                              backgroundColor: NewsPalette.accentSolid,
+                              foregroundColor: NewsPalette.onAccent,
+                              disabledBackgroundColor:
+                                  NewsPalette.accentSolid.withValues(alpha: 0.45),
+                              disabledForegroundColor: NewsPalette.onAccent,
+                              minimumSize: const Size(0, 30),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 13),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              textStyle: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: NewsPalette.onAccent,
+                              ),
+                            ),
+                            icon: controller.isSubmitting
+                                ? SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: NewsPalette.onAccent,
+                                    ),
+                                  )
+                                : const Icon(Icons.send_rounded, size: 14),
+                            label: Text(
+                              controller.isSubmitting
+                                  ? strings.text('comments.sending')
+                                  : strings.text('comments.send'),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               if (controller.isLoading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: CircularProgressIndicator()),
+                SizedBox(
+                  height: 150,
+                  child: Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: NewsPalette.muted,
+                      ),
+                    ),
+                  ),
                 )
               else if (controller.errorMessage != null)
                 _StateMessage(
                   title: strings.text('comments.loadFailed'),
-                  body: controller.errorMessage!,
-                  actionLabel: strings.text('comments.loadMore'),
+                  body: strings.text('comments.unavailable'),
+                  actionLabel: strings.text('common.retry'),
                   onAction: controller.refresh,
                 )
               else if (controller.comments.isEmpty)
@@ -206,22 +334,44 @@ class _NewsCommentsSectionState extends State<NewsCommentsSection> {
                             : null,
                       ),
                     if (controller.hasMore)
-                      TextButton(
-                        onPressed: controller.isLoadingMore
-                            ? null
-                            : controller.loadMore,
-                        child: Text(strings.text('comments.loadMore')),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 36,
+                        child: OutlinedButton(
+                          onPressed: controller.isLoadingMore
+                              ? null
+                              : controller.loadMore,
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 36),
+                            side: BorderSide(color: NewsPalette.line),
+                            foregroundColor: NewsPalette.ink2,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                NewsRadii.search,
+                              ),
+                            ),
+                            textStyle: TextStyle(fontSize: 11),
+                          ),
+                          child: Text(
+                            controller.isLoadingMore
+                                ? strings.text('comments.loading')
+                                : strings.text('comments.loadMore'),
+                          ),
+                        ),
                       ),
                   ],
                 ),
               if (controller.actionErrorMessage != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    controller.actionErrorMessage!,
-                    style: const TextStyle(
-                      color: NewsPalette.danger,
-                      fontSize: 10,
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      strings.text('comments.failed'),
+                      style: TextStyle(
+                        color: NewsPalette.dangerStrong,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                 ),
@@ -248,22 +398,31 @@ class _CommentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+    final strings = NewsStrings.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: NewsPalette.line)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 16,
-            backgroundColor: NewsPalette.primarySoft,
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: NewsPalette.accentGradient,
+              shape: BoxShape.circle,
+            ),
             child: Text(
               comment.authorName.isEmpty
                   ? '?'
                   : comment.authorName.substring(0, 1),
-              style: const TextStyle(
-                color: NewsPalette.primary,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+              style: TextStyle(
+                color: NewsPalette.onAccent,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -274,19 +433,25 @@ class _CommentTile extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
-                      comment.authorName,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        comment.authorName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: NewsPalette.ink,
+                          fontSize: 11,
+                        ),
                       ),
                     ),
                     if (comment.quoteAuthorName != null) ...[
                       const SizedBox(width: 6),
                       Text(
-                        '回复 @${comment.quoteAuthorName}',
-                        style: const TextStyle(
-                          color: NewsPalette.primary,
+                        strings
+                            .text('comments.replyingTo')
+                            .replaceAll('{name}', comment.quoteAuthorName!),
+                        style: TextStyle(
+                          color: NewsPalette.accent,
                           fontSize: 9,
                         ),
                       ),
@@ -294,71 +459,40 @@ class _CommentTile extends StatelessWidget {
                     const Spacer(),
                     Text(
                       _relativeTime(comment.createdAt),
-                      style: const TextStyle(
-                        color: NewsPalette.muted,
+                      style: TextStyle(
+                        color: NewsPalette.subtle,
                         fontSize: 9,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 5),
-                Text(
-                  comment.body,
-                  style: const TextStyle(fontSize: 13, height: 1.65),
-                ),
+                const SizedBox(height: 6),
+                Text(comment.body, style: NewsTypography.commentBody()),
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    InkWell(
+                    _CommentAction(
+                      icon: comment.viewerLiked
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      label: comment.likeCount > 0
+                          ? '${comment.likeCount}'
+                          : strings.text('comments.like'),
+                      active: comment.viewerLiked,
                       onTap: onLike,
-                      child: Row(
-                        children: [
-                          Icon(
-                            comment.viewerLiked
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 14,
-                            color: comment.viewerLiked
-                                ? NewsPalette.primary
-                                : NewsPalette.muted,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            comment.likeCount > 0
-                                ? '${comment.likeCount}'
-                                : '赞',
-                            style: TextStyle(
-                              color: comment.viewerLiked
-                                  ? NewsPalette.primary
-                                  : NewsPalette.muted,
-                              fontSize: 9,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
-                    const SizedBox(width: 18),
-                    InkWell(
+                    const SizedBox(width: 14),
+                    _CommentAction(
+                      icon: Icons.reply_rounded,
+                      label: strings.text('comments.reply'),
                       onTap: onReply,
-                      child: const Text(
-                        '回复',
-                        style: TextStyle(
-                          color: NewsPalette.muted,
-                          fontSize: 9,
-                        ),
-                      ),
                     ),
                     if (onRemove != null) ...[
-                      const SizedBox(width: 18),
-                      InkWell(
-                        onTap: onRemove,
-                        child: const Text(
-                          '删除',
-                          style: TextStyle(
-                            color: NewsPalette.muted,
-                            fontSize: 9,
-                          ),
-                        ),
+                      const SizedBox(width: 14),
+                      _CommentAction(
+                        icon: Icons.delete_outline_rounded,
+                        label: strings.text('comments.delete'),
+                        onTap: onRemove!,
                       ),
                     ],
                   ],
@@ -367,6 +501,45 @@ class _CommentTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CommentAction extends StatelessWidget {
+  const _CommentAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.active = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? NewsPalette.accent : NewsPalette.faint;
+    return Semantics(
+      button: true,
+      toggled: active,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 30),
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: color),
+              const SizedBox(width: 3),
+              Text(label, style: TextStyle(color: color, fontSize: 9)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -387,26 +560,42 @@ class _StateMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 26),
-      child: Center(
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 150),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 26),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              style: TextStyle(
+                color: NewsPalette.ink,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 5),
             Text(
               body,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: NewsPalette.muted, fontSize: 10),
+              style: TextStyle(color: NewsPalette.muted, fontSize: 10),
             ),
-            if (onAction != null) ...[
+            if (onAction != null && actionLabel != null) ...[
               const SizedBox(height: 8),
-              TextButton(
+              OutlinedButton(
                 onPressed: onAction,
-                child: Text(actionLabel ?? ''),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  side: BorderSide(color: NewsPalette.line),
+                  foregroundColor: NewsPalette.ink2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(NewsRadii.search),
+                  ),
+                  textStyle: TextStyle(fontSize: 11),
+                ),
+                child: Text(actionLabel!),
               ),
             ],
           ],

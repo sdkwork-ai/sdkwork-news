@@ -1,0 +1,22 @@
+<view class="tabbar {{themeClass}} {{accentClass}}">
+  <view
+    wx:for="{{tabs}}"
+    wx:key="id"
+    class="tabbar__item {{index === selected ? 'is-active' : ''}}"
+    data-index="{{index}}"
+    data-path="{{item.pagePath}}"
+    bindtap="onTabTap"
+    aria-role="button"
+    aria-label="{{item.label}}"
+    aria-current="{{index === selected ? 'page' : ''}}"
+  >
+    <view class="tabbar__icon">
+      <image
+        class="tabbar__image"
+        src="{{index === selected ? item.selectedIconPath : item.iconPath}}"
+        mode="aspectFit"
+      />
+    </view>
+    <text class="tabbar__label">{{item.label}}</text>
+  </view>
+</view>

@@ -1,48 +1,83 @@
-import type {
-  NewsComment,
-  NewsCommentsSummary,
-  NewsEngagementSummary,
-} from "@sdkwork/news-comments-service";
-import { toArticleView, type NewsArticleView } from "@sdkwork/news-mp-news";
+import type { NewsComment } from "@sdkwork/news-comments-service";
+import { formatReadingTime, resolveNewsFailureStatus } from "@sdkwork/news-mp-commons";
+import {
+  readNewsFavoriteIds,
+  setNewsFavorite,
+  toArticleView,
+  toFeedCardView,
+  type NewsArticleView,
+} from "@sdkwork/news-mp-news";
 
+import {
+  applyNewsMiniProgramTheme,
+  readCapsuleRightInset,
+  releaseNewsMiniProgramTheme,
+} from "../../../../bootstrap/chrome.js";
 import { getNewsMiniProgramRuntime } from "../../../../bootstrap/runtime.js";
 
-const SAVED_KEY = "sdkwork.news.saved.v1";
 const COMMENT_PAGE_SIZE = 8;
 
+type CommentsStatus = "error" | "loading" | "ready" | "unavailable";
+
+interface ArticleView extends NewsArticleView {
+  readonly avatarText: string;
+  readonly bylineMeta: string;
+  readonly showSummaryOnly: boolean;
+}
+
 interface CommentView {
-  authorName: string;
-  avatarText: string;
-  body: string;
-  id: string;
-  likeCount: number;
-  parentId?: string;
-  quoteAuthorName?: string;
-  timeLabel: string;
-  viewerLiked: boolean;
+  readonly authorName: string;
+  readonly avatarText: string;
+  readonly body: string;
+  readonly canDelete: boolean;
+  readonly id: string;
+  readonly likeCount: number;
+  readonly quoteAuthorName?: string;
+  readonly timeLabel: string;
+  readonly viewerLiked: boolean;
+}
+
+interface RelatedView {
+  readonly categoryLabel: string;
+  readonly id: string;
+  readonly image?: string;
+  readonly summary: string;
+  readonly title: string;
 }
 
 interface ArticlePageData {
-  article?: NewsArticleView;
+  accentClass: string;
+  actionError: string;
+  articleId: string;
+  appbarRight: number;
+  article?: ArticleView;
   commentHasMore: boolean;
   commentInput: string;
+  commentLoadingMore: boolean;
   commentPage: number;
   commentReplyTo?: { id: string; name: string };
-  comments: readonly CommentView[];
-  commentsError: string;
-  commentsLoading: boolean;
   commentSubmitting: boolean;
-  commentsSummary?: NewsCommentsSummary;
-  commentThreadId?: string;
-  engagementSummary?: NewsEngagementSummary;
+  comments: CommentView[];
+  commentsCount: number;
+  commentsError: string;
+  commentsStatus: CommentsStatus;
+  commentsThreadId: string;
   errorMessage: string;
   favoritePending: boolean;
+  feedbackMessage: string;
+  feedbackPending: boolean;
+  feedbackTone: "error" | "info";
   isLargeText: boolean;
-  liked: boolean;
+  likeCount: number;
   likePending: boolean;
-  loading: boolean;
+  liked: boolean;
+  related: readonly RelatedView[];
+  relatedError: string;
   saved: boolean;
+  sharePending: boolean;
+  status: "error" | "loading" | "ready";
   statusBarHeight: number;
+  themeClass: string;
 }
 
 interface ArticlePageContext {
@@ -50,74 +85,92 @@ interface ArticlePageContext {
   setData(data: Partial<ArticlePageData>): void;
 }
 
-interface ArticlePageConfig {
-  data: ArticlePageData;
-  onLoad(this: ArticlePageContext, options: Record<string, string | undefined>): void;
-  cancelCommentReply(this: ArticlePageContext): void;
-  feedback(this: ArticlePageContext): void;
-  goBack(this: ArticlePageContext): void;
-  loadMoreComments(this: ArticlePageContext): void;
-  onCommentInput(this: ArticlePageContext, event: WeixinInputEvent): void;
-  onShareAppMessage(): { path: string; title: string };
-  replyToComment(this: ArticlePageContext, event: WeixinEvent): void;
-  share(this: ArticlePageContext): void;
-  submitComment(this: ArticlePageContext): void;
-  toggleCommentLike(this: ArticlePageContext, event: WeixinEvent): void;
-  toggleArticleLike(this: ArticlePageContext): void;
-  toggleFont(this: ArticlePageContext): void;
-  toggleSave(this: ArticlePageContext): void;
+interface WeixinEvent {
+  currentTarget: { dataset: Record<string, string | undefined> };
 }
 
 interface WeixinInputEvent {
   detail: { value: string };
 }
 
-interface WeixinEvent {
-  currentTarget: { dataset: Record<string, string | undefined> };
+interface ArticlePageConfig {
+  data: ArticlePageData;
+  onLoad(this: ArticlePageContext, options: Record<string, string | undefined>): void;
+  onShow(this: ArticlePageContext): void;
+  onUnload(this: ArticlePageContext): void;
+  onShareAppMessage(this: ArticlePageContext): { path: string; title: string };
+  cancelCommentReply(this: ArticlePageContext): void;
+  deleteComment(this: ArticlePageContext, event: WeixinEvent): void;
+  feedback(this: ArticlePageContext, event: WeixinEvent): void;
+  goBack(this: ArticlePageContext): void;
+  loadMoreComments(this: ArticlePageContext): void;
+  onCommentInput(this: ArticlePageContext, event: WeixinInputEvent): void;
+  openRelated(this: ArticlePageContext, event: WeixinEvent): void;
+  replyToComment(this: ArticlePageContext, event: WeixinEvent): void;
+  retry(this: ArticlePageContext): void;
+  share(this: ArticlePageContext): void;
+  submitComment(this: ArticlePageContext): void;
+  toggleArticleLike(this: ArticlePageContext): void;
+  toggleCommentLike(this: ArticlePageContext, event: WeixinEvent): void;
+  toggleFont(this: ArticlePageContext): void;
+  toggleSave(this: ArticlePageContext): void;
 }
 
 Page<ArticlePageConfig>({
   data: {
+    accentClass: "nw-accent-blue",
+    actionError: "",
+    articleId: "",
+    appbarRight: 14,
     commentHasMore: false,
     commentInput: "",
+    commentLoadingMore: false,
     commentPage: 1,
-    comments: [],
-    commentsError: "",
-    commentsLoading: true,
     commentSubmitting: false,
+    comments: [],
+    commentsCount: 0,
+    commentsError: "",
+    commentsStatus: "loading",
+    commentsThreadId: "",
     errorMessage: "",
     favoritePending: false,
+    feedbackMessage: "",
+    feedbackPending: false,
+    feedbackTone: "info",
     isLargeText: false,
-    liked: false,
+    likeCount: 0,
     likePending: false,
-    loading: true,
+    liked: false,
+    related: [],
+    relatedError: "",
     saved: false,
+    sharePending: false,
+    status: "loading",
     statusBarHeight: 24,
+    themeClass: "nw-theme-light",
   },
 
-  onLoad(this: ArticlePageContext, options: Record<string, string | undefined>) {
+  onLoad(options) {
     const runtime = getNewsMiniProgramRuntime();
-    this.setData({ statusBarHeight: runtime.host.statusBarHeight() });
+    this.setData({
+      appbarRight: Math.max(14, readCapsuleRightInset()),
+      statusBarHeight: runtime.host.statusBarHeight(),
+    });
     const id = options.id;
     if (!id) {
-      this.setData({ errorMessage: "缺少资讯编号", loading: false });
+      this.setData({ errorMessage: "缺少资讯编号", status: "error" });
       return;
     }
+    this.setData({ articleId: id });
     void loadArticle(this, id);
-    void loadComments(this, id);
-    void loadEngagement(this, id);
   },
 
-  cancelCommentReply() {
-    this.setData({ commentReplyTo: undefined });
+  onShow() {
+    applyNewsMiniProgramTheme(this);
   },
 
-  feedback() {
-    void getNewsMiniProgramRuntime().host.showToast("已记录，将优化后续推荐");
-  },
-
-  goBack() {
-    void getNewsMiniProgramRuntime().host.navigateBack();
+  onUnload() {
+    releaseNewsMiniProgramTheme(this);
   },
 
   onShareAppMessage() {
@@ -130,27 +183,52 @@ Page<ArticlePageConfig>({
     };
   },
 
-  share() {
-    const article = this.data.article;
-    if (!article) {
+  cancelCommentReply() {
+    this.setData({ commentReplyTo: undefined });
+  },
+
+  deleteComment(event) {
+    const id = event.currentTarget.dataset.id;
+    if (!id) {
       return;
     }
-    const runtime = getNewsMiniProgramRuntime();
-    void runtime.host
-      .copyText(`${article.title}\n${article.summary}\n—— SDKWork 头条`)
-      .then(() => runtime.host.showToast("分享文案已复制"));
+    void deleteComment(this, id);
+  },
+
+  feedback(event) {
+    const article = this.data.article;
+    if (!article || this.data.feedbackPending) {
+      return;
+    }
+    const type = event.currentTarget.dataset.type === "less_like_this"
+      ? "less_like_this"
+      : "more_like_this";
+    void submitFeedback(this, article.id, type);
+  },
+
+  goBack() {
+    void getNewsMiniProgramRuntime().host.navigateBack();
   },
 
   loadMoreComments() {
-    const threadId = this.data.commentThreadId;
-    if (!threadId || !this.data.commentHasMore || this.data.commentsLoading) {
+    if (!this.data.commentsThreadId || !this.data.commentHasMore) {
       return;
     }
-    void loadMoreComments(this, threadId);
+    void loadMoreComments(this, this.data.commentsThreadId);
   },
 
   onCommentInput(event) {
     this.setData({ commentInput: event.detail.value.slice(0, 300) });
+  },
+
+  openRelated(event) {
+    const id = event.currentTarget.dataset.id;
+    if (!id) {
+      return;
+    }
+    void getNewsMiniProgramRuntime().host.navigateTo(
+      `/subpackages/news/pages/article/index?id=${encodeURIComponent(id)}`,
+    );
   },
 
   replyToComment(event) {
@@ -162,13 +240,34 @@ Page<ArticlePageConfig>({
     this.setData({ commentReplyTo: { id, name } });
   },
 
-  submitComment() {
-    const threadId = this.data.commentThreadId;
-    const body = this.data.commentInput.trim();
-    if (!threadId || !body || this.data.commentSubmitting) {
+  retry() {
+    const id = this.data.articleId;
+    if (id) {
+      void loadArticle(this, id);
+    }
+  },
+
+  share() {
+    const article = this.data.article;
+    if (!article || this.data.sharePending) {
       return;
     }
-    void submitComment(this, threadId, body);
+    void shareArticle(this, article);
+  },
+
+  submitComment() {
+    const body = this.data.commentInput.trim();
+    if (!this.data.commentsThreadId || !body || this.data.commentSubmitting) {
+      return;
+    }
+    void submitComment(this, this.data.commentsThreadId, body);
+  },
+
+  toggleArticleLike() {
+    if (!this.data.article || this.data.likePending) {
+      return;
+    }
+    void toggleArticleLike(this, this.data.article.id);
   },
 
   toggleCommentLike(event) {
@@ -179,81 +278,45 @@ Page<ArticlePageConfig>({
     void toggleCommentLike(this, id);
   },
 
-  toggleArticleLike() {
-    const article = this.data.article;
-    if (!article || this.data.likePending) {
-      return;
-    }
-    void toggleArticleLike(this, article.id);
-  },
-
   toggleFont() {
     this.setData({ isLargeText: !this.data.isLargeText });
   },
 
   toggleSave() {
-    const article = this.data.article;
-    if (!article) {
+    if (!this.data.article || this.data.favoritePending) {
       return;
     }
-    void toggleSaved(this, article);
+    void toggleSaved(this, this.data.article.id);
   },
 });
 
 async function loadArticle(page: ArticlePageContext, id: string): Promise<void> {
-  page.setData({ errorMessage: "", loading: true });
+  page.setData({ errorMessage: "", status: "loading" });
+  const runtime = getNewsMiniProgramRuntime();
   try {
-    const runtime = getNewsMiniProgramRuntime();
     const [article, savedIds] = await Promise.all([
       runtime.service.getArticle(id),
-      runtime.host.getStorage<string[]>(SAVED_KEY),
+      readNewsFavoriteIds(runtime.host),
     ]);
+    const view = toArticleView(article);
     page.setData({
-      article: toArticleView(article),
-      loading: false,
-      saved: (savedIds ?? []).includes(id),
+      article: {
+        ...view,
+        avatarText: (view.source || "资").slice(0, 1),
+        bylineMeta: formatReadingTime(view.readMinutes),
+        showSummaryOnly: view.body.length === 0,
+      },
+      saved: savedIds.includes(id),
+      status: "ready",
     });
+    void loadComments(page, id, view.title);
+    void loadEngagement(page, id);
+    void loadRelated(page, id);
   } catch (error) {
     page.setData({
       errorMessage: error instanceof Error ? error.message : "资讯加载失败",
-      loading: false,
+      status: "error",
     });
-  }
-}
-
-async function toggleSaved(
-  page: ArticlePageContext,
-  article: NewsArticleView,
-): Promise<void> {
-  if (page.data.favoritePending) {
-    return;
-  }
-  const runtime = getNewsMiniProgramRuntime();
-  const next = !page.data.saved;
-  page.setData({ favoritePending: true, saved: next });
-  try {
-    await runtime.comments.setFavorite({ id: article.id }, next);
-    const savedIds = await runtime.host.getStorage<string[]>(SAVED_KEY) ?? [];
-    const nextIds = next
-      ? [...new Set([...savedIds, article.id])]
-      : savedIds.filter((id) => id !== article.id);
-    await runtime.host.setStorage(SAVED_KEY, nextIds);
-    page.setData({
-      engagementSummary: page.data.engagementSummary
-        ? {
-            ...page.data.engagementSummary,
-            favoriteCount: Math.max(
-              0,
-              page.data.engagementSummary.favoriteCount + (next ? 1 : -1),
-            ),
-          }
-        : page.data.engagementSummary,
-      favoritePending: false,
-    });
-    await runtime.host.showToast(next ? "已收藏" : "已取消收藏");
-  } catch {
-    page.setData({ favoritePending: false, saved: !next });
-    await runtime.host.showToast("收藏失败，请重试");
   }
 }
 
@@ -261,22 +324,109 @@ async function loadEngagement(
   page: ArticlePageContext,
   articleId: string,
 ): Promise<void> {
+  const runtime = getNewsMiniProgramRuntime();
   try {
-    const runtime = getNewsMiniProgramRuntime();
     await runtime.comments.recordVisit({ id: articleId });
     const state = await runtime.comments.getEngagement({ id: articleId });
-    const savedIds = await runtime.host.getStorage<string[]>(SAVED_KEY) ?? [];
-    const nextIds = state.favorited
-      ? [...new Set([...savedIds, articleId])]
-      : savedIds.filter((id) => id !== articleId);
-    await runtime.host.setStorage(SAVED_KEY, nextIds);
     page.setData({
-      engagementSummary: state.summary,
+      likeCount: state.summary.likeCount,
       liked: state.liked,
-      saved: state.favorited,
+      saved: state.favorited || page.data.saved,
     });
   } catch {
-    // Comments engagement is optional; keep the locally cached save state.
+    // Engagement is optional: keep the locally cached save/like state.
+  }
+}
+
+async function loadRelated(
+  page: ArticlePageContext,
+  articleId: string,
+): Promise<void> {
+  page.setData({ relatedError: "" });
+  try {
+    const result = await getNewsMiniProgramRuntime().service.listFeed({ pageSize: 6 });
+    const related = result.items
+      .map(toFeedCardView)
+      .filter((item) => item.id !== articleId)
+      .slice(0, 3)
+      .map((item) => ({
+        categoryLabel: item.categoryLabel,
+        id: item.id,
+        ...(item.image ? { image: item.image } : {}),
+        summary: item.summary,
+        title: item.title,
+      }));
+    page.setData({ related });
+  } catch {
+    page.setData({ relatedError: "相关新闻暂不可用" });
+  }
+}
+
+async function shareArticle(
+  page: ArticlePageContext,
+  article: ArticleView,
+): Promise<void> {
+  const runtime = getNewsMiniProgramRuntime();
+  page.setData({ sharePending: true });
+  try {
+    await runtime.host.copyText(
+      `${article.title}\n${article.summary}\n—— SDKWork 头条`,
+    );
+    page.setData({ sharePending: false });
+    await runtime.host.showToast("分享文案已复制");
+  } catch {
+    page.setData({
+      feedbackMessage: "分享失败，请重试",
+      feedbackPending: false,
+      feedbackTone: "error",
+      sharePending: false,
+    });
+  }
+}
+
+async function submitFeedback(
+  page: ArticlePageContext,
+  articleId: string,
+  type: "less_like_this" | "more_like_this",
+): Promise<void> {
+  const runtime = getNewsMiniProgramRuntime();
+  page.setData({ feedbackMessage: "", feedbackPending: true, feedbackTone: "info" });
+  try {
+    await runtime.service.submitFeedback?.({ id: articleId, type });
+    page.setData({
+      feedbackMessage: "反馈已提交，将用于优化后续推荐",
+      feedbackPending: false,
+    });
+  } catch {
+    page.setData({
+      feedbackMessage: "反馈提交失败，请重试",
+      feedbackPending: false,
+      feedbackTone: "error",
+    });
+  }
+}
+
+async function toggleSaved(
+  page: ArticlePageContext,
+  articleId: string,
+): Promise<void> {
+  const runtime = getNewsMiniProgramRuntime();
+  const current = page.data.saved;
+  const next = !current;
+  page.setData({ favoritePending: true, saved: next });
+  try {
+    await setNewsFavorite(
+      { host: runtime.host, remote: runtime.comments },
+      articleId,
+      next,
+    );
+    page.setData({ favoritePending: false });
+    await runtime.host.showToast(next ? "已收藏" : "已取消收藏");
+  } catch {
+    page.setData({ favoritePending: false, saved: current });
+    await runtime.host.showToast(
+      next ? "收藏失败，请重试" : "取消收藏失败，请重试",
+    );
   }
 }
 
@@ -284,34 +434,20 @@ async function toggleArticleLike(
   page: ArticlePageContext,
   articleId: string,
 ): Promise<void> {
-  if (page.data.likePending) {
-    return;
-  }
   const runtime = getNewsMiniProgramRuntime();
-  const next = !page.data.liked;
-  const previousSummary = page.data.engagementSummary;
+  const current = page.data.liked;
+  const next = !current;
+  const count = page.data.likeCount;
   page.setData({
+    likeCount: Math.max(0, count + (next ? 1 : -1)),
     liked: next,
     likePending: true,
-    engagementSummary: previousSummary
-      ? {
-          ...previousSummary,
-          likeCount: Math.max(
-            0,
-            previousSummary.likeCount + (next ? 1 : -1),
-          ),
-        }
-      : previousSummary,
   });
   try {
     await runtime.comments.setTargetLike({ id: articleId }, next);
     page.setData({ likePending: false });
   } catch {
-    page.setData({
-      engagementSummary: previousSummary,
-      liked: !next,
-      likePending: false,
-    });
+    page.setData({ likeCount: count, liked: current, likePending: false });
     await runtime.host.showToast("点赞失败，请重试");
   }
 }
@@ -319,13 +455,14 @@ async function toggleArticleLike(
 async function loadComments(
   page: ArticlePageContext,
   articleId: string,
+  title: string,
 ): Promise<void> {
-  page.setData({ commentsError: "", commentsLoading: true });
+  page.setData({ commentsError: "", commentsStatus: "loading" });
+  const runtime = getNewsMiniProgramRuntime();
   try {
-    const runtime = getNewsMiniProgramRuntime();
     const thread = await runtime.comments.ensureThread({
       id: articleId,
-      ...(page.data.article?.title ? { title: page.data.article.title } : {}),
+      ...(title ? { title } : {}),
     });
     const [commentPage, summary] = await Promise.all([
       runtime.comments.listComments(thread.id, { page: 1, pageSize: COMMENT_PAGE_SIZE }),
@@ -335,15 +472,12 @@ async function loadComments(
       commentHasMore: commentPage.hasMore,
       commentPage: 1,
       comments: commentPage.items.map(toCommentView),
-      commentsLoading: false,
-      commentThreadId: thread.id,
-      commentsSummary: summary,
+      commentsCount: summary.publishedCount,
+      commentsStatus: "ready",
+      commentsThreadId: thread.id,
     });
   } catch (error) {
-    page.setData({
-      commentsError: error instanceof Error ? error.message : "评论加载失败",
-      commentsLoading: false,
-    });
+    page.setData(commentFailure(error));
   }
 }
 
@@ -351,26 +485,23 @@ async function loadMoreComments(
   page: ArticlePageContext,
   threadId: string,
 ): Promise<void> {
-  page.setData({ commentsLoading: true });
+  page.setData({ commentLoadingMore: true });
   try {
     const nextPage = page.data.commentPage + 1;
-    const result = await getNewsMiniProgramRuntime().comments.listComments(
-      threadId,
-      { page: nextPage, pageSize: COMMENT_PAGE_SIZE },
-    );
+    const result = await getNewsMiniProgramRuntime().comments.listComments(threadId, {
+      page: nextPage,
+      pageSize: COMMENT_PAGE_SIZE,
+    });
     page.setData({
       commentHasMore: result.hasMore,
+      commentLoadingMore: false,
       commentPage: nextPage,
-      comments: [
-        ...page.data.comments,
-        ...result.items.map(toCommentView),
-      ],
-      commentsLoading: false,
+      comments: [...page.data.comments, ...result.items.map(toCommentView)],
     });
-  } catch (error) {
+  } catch {
     page.setData({
-      commentsError: error instanceof Error ? error.message : "评论加载失败",
-      commentsLoading: false,
+      actionError: "评论加载失败，请重试",
+      commentLoadingMore: false,
     });
   }
 }
@@ -381,28 +512,43 @@ async function submitComment(
   body: string,
 ): Promise<void> {
   page.setData({ commentSubmitting: true });
+  const runtime = getNewsMiniProgramRuntime();
   try {
-    const runtime = getNewsMiniProgramRuntime();
     const comment = await runtime.comments.createComment(threadId, {
       body,
-      ...(page.data.commentReplyTo
-        ? { parentId: page.data.commentReplyTo.id }
-        : {}),
+      ...(page.data.commentReplyTo ? { parentId: page.data.commentReplyTo.id } : {}),
     });
     const summary = await runtime.comments.getSummary(threadId);
     page.setData({
+      actionError: "",
       commentInput: "",
       commentReplyTo: undefined,
-      comments: [toCommentView(comment), ...page.data.comments],
       commentSubmitting: false,
-      commentsSummary: summary,
+      comments: [toCommentView(comment), ...page.data.comments],
+      commentsCount: summary.publishedCount,
     });
-    await runtime.host.showToast("评论已发布");
-  } catch (error) {
-    page.setData({ commentSubmitting: false });
-    await getNewsMiniProgramRuntime().host.showToast(
-      error instanceof Error ? error.message : "评论发布失败",
-    );
+  } catch {
+    page.setData({
+      actionError: "评论发布失败，请重试",
+      commentSubmitting: false,
+    });
+  }
+}
+
+async function deleteComment(
+  page: ArticlePageContext,
+  commentId: string,
+): Promise<void> {
+  const runtime = getNewsMiniProgramRuntime();
+  try {
+    await runtime.comments.deleteComment(commentId);
+    page.setData({
+      actionError: "",
+      comments: page.data.comments.filter((comment) => comment.id !== commentId),
+      commentsCount: Math.max(0, page.data.commentsCount - 1),
+    });
+  } catch {
+    page.setData({ actionError: "删除失败，请重试" });
   }
 }
 
@@ -415,21 +561,13 @@ async function toggleCommentLike(
     return;
   }
   const nextLiked = !current.viewerLiked;
-  page.setData({
-    comments: page.data.comments.map((comment) =>
-      comment.id === commentId
-        ? {
-            ...comment,
-            likeCount: Math.max(0, comment.likeCount + (nextLiked ? 1 : -1)),
-            viewerLiked: nextLiked,
-          }
-        : comment
-    ),
-  });
+  const nextComments = withCommentLike(page.data.comments, commentId, nextLiked);
+  page.setData({ actionError: "", comments: nextComments });
   try {
     await getNewsMiniProgramRuntime().comments.setCommentLike(commentId, nextLiked);
   } catch {
     page.setData({
+      actionError: "点赞失败，请重试",
       comments: page.data.comments.map((comment) =>
         comment.id === commentId ? current : comment
       ),
@@ -437,14 +575,38 @@ async function toggleCommentLike(
   }
 }
 
+function withCommentLike(
+  comments: readonly CommentView[],
+  commentId: string,
+  liked: boolean,
+): CommentView[] {
+  return comments.map((comment) =>
+    comment.id === commentId
+      ? {
+          ...comment,
+          likeCount: Math.max(0, comment.likeCount + (liked ? 1 : -1)),
+          viewerLiked: liked,
+        }
+      : comment
+  );
+}
+
+function commentFailure(error: unknown): Partial<ArticlePageData> {
+  const status = resolveNewsFailureStatus(error);
+  return {
+    commentsError: error instanceof Error ? error.message : "评论加载失败",
+    commentsStatus: status === "unavailable" ? "unavailable" : "error",
+  };
+}
+
 function toCommentView(comment: NewsComment): CommentView {
   return {
     authorName: comment.authorName,
     avatarText: comment.authorName.slice(0, 1),
     body: comment.body,
+    canDelete: comment.authorId === "viewer",
     id: comment.id,
     likeCount: comment.likeCount,
-    ...(comment.parentId ? { parentId: comment.parentId } : {}),
     ...(comment.quoteAuthorName ? { quoteAuthorName: comment.quoteAuthorName } : {}),
     timeLabel: formatCommentTime(comment.createdAt),
     viewerLiked: comment.viewerLiked,

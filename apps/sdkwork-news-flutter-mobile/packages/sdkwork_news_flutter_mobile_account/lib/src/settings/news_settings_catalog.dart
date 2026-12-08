@@ -8,9 +8,9 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
   const groups = <SdkworkSettingsGroup>[
     SdkworkSettingsGroup(id: 'account', title: '账户', order: 10),
     SdkworkSettingsGroup(id: 'general', title: '通用', order: 20),
+    SdkworkSettingsGroup(id: 'privacy', title: '隐私', order: 30),
     SdkworkSettingsGroup(id: 'reading', title: '阅读与智能', order: 35),
     SdkworkSettingsGroup(id: 'notifications', title: '通知', order: 40),
-    SdkworkSettingsGroup(id: 'privacy', title: '隐私', order: 45),
     SdkworkSettingsGroup(id: 'storage', title: '存储', order: 50),
     SdkworkSettingsGroup(id: 'about', title: '关于', order: 70),
   ];
@@ -111,6 +111,24 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
         SdkworkSettingOption(value: 'system', label: '跟随系统'),
         SdkworkSettingOption(value: 'light', label: '浅色'),
         SdkworkSettingOption(value: 'dark', label: '深色'),
+      ],
+    ),
+    SdkworkSettingDefinition(
+      id: 'appearance.accent',
+      sectionId: 'appearance',
+      kind: SdkworkSettingKind.select,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: 'blue',
+      title: '主题色',
+      description: '选择品牌强调色。',
+      order: 20,
+      saveMode: SdkworkSettingsSaveMode.auto,
+      options: <SdkworkSettingOption>[
+        SdkworkSettingOption(value: 'blue', label: '科技蓝'),
+        SdkworkSettingOption(value: 'cyan', label: '青空蓝'),
+        SdkworkSettingOption(value: 'violet', label: '星云紫'),
+        SdkworkSettingOption(value: 'emerald', label: '极光绿'),
+        SdkworkSettingOption(value: 'amber', label: '晨曦橙'),
       ],
     ),
     SdkworkSettingDefinition(

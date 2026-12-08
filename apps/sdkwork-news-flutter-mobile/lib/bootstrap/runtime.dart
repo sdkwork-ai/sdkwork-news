@@ -62,7 +62,7 @@ class NewsRuntime {
         accountController: AccountController(
           DemoAccountRepository(),
           preferencesRepository: MemoryAccountPreferencesRepository(
-            const AccountPreferences.demo(),
+            AccountPreferences.demo(),
           ),
         ),
         commentsRepository: DemoNewsCommentsRepository(),
@@ -130,7 +130,7 @@ Future<NewsRuntime> bootstrapNewsRuntime({
       agentRepository: AgentsNewsAgentRepository(agentsClient),
       conversationGateway: SdkworkImNewsConversationGateway(imBundle),
     ),
-    newsController: NewsFeedController(const UnavailableNewsFeedRepository()),
+    newsController: NewsFeedController(UnavailableNewsFeedRepository()),
     storeController: AiStoreController(
       McpAiStoreRepository(SdkworkMcpCatalogGateway(mcpClient)),
     ),

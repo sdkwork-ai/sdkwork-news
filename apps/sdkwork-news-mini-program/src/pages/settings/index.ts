@@ -9,8 +9,18 @@ import {
   type SdkworkMiniProgramSettingsRow,
 } from "@sdkwork/settings-mini-program";
 
+import {
+  applyNewsMiniProgramTheme,
+  applyNewsThemeInput,
+  createNewsMiniProgramSettingsStorage,
+  releaseNewsMiniProgramTheme,
+} from "../../bootstrap/chrome.js";
+import { getNewsMiniProgramRuntime } from "../../bootstrap/runtime.js";
+
 interface SettingsPageData extends SdkworkMiniProgramSettingsModel {
+  accentClass: string;
   statusBarHeight: number;
+  themeClass: string;
 }
 
 interface SettingsPageContext {
@@ -26,11 +36,13 @@ interface SettingsEvent {
 interface SettingsPageConfig {
   data: SettingsPageData;
   onLoad(this: SettingsPageContext): void;
+  onShow(this: SettingsPageContext): void;
   onUnload(this: SettingsPageContext): void;
   onAction(this: SettingsPageContext, event: SettingsEvent): void;
   onBack(this: SettingsPageContext): void;
   onChoice(this: SettingsPageContext, event: SettingsEvent): void;
   onDiscard(this: SettingsPageContext): void;
+  onRetry(this: SettingsPageContext): void;
   onSave(this: SettingsPageContext): void;
   onSearch(this: SettingsPageContext, event: SettingsEvent): void;
   onSelectSection(this: SettingsPageContext, event: SettingsEvent): void;
@@ -49,29 +61,43 @@ const EMPTY_MODEL: SdkworkMiniProgramSettingsModel = {
   view: "list",
 };
 
+/**
+ * Sections that need a workflow the mini-program does not ship (IAM account
+ * pages, subscription, device sessions, speech) are hidden instead of showing a
+ * row that only toasts. H5 renders real pages for these (`§3.25`); the mini
+ * program has no such routes, so the honest projection omits them.
+ */
+const HIDDEN_GROUP_IDS: ReadonlySet<string> = new Set(["account"]);
+const HIDDEN_SECTION_IDS: ReadonlySet<string> = new Set([
+  "account-security",
+  "news-membership",
+  "voice",
+]);
+
 let bundle: NewsSettingsRuntimeBundle | undefined;
 let binding: SdkworkMiniProgramSettingsBinding | undefined;
 
-function settingsBundle(): NewsSettingsRuntimeBundle {
-  if (!bundle) {
-    bundle = createNewsSettingsRuntime({
-      locale: "zh-CN",
-      platform: "mini-program",
-      storage: {
-        getItem: (key) => {
-          const value = wx.getStorageSync(key);
-          return typeof value === "string" ? value : null;
-        },
-        removeItem: (key) => {
-          wx.removeStorageSync(key);
-        },
-        setItem: (key, value) => {
-          wx.setStorageSync(key, value);
-        },
-      },
-    });
-  }
-  return bundle;
+function projectVisibleModel(
+  model: SdkworkMiniProgramSettingsModel,
+): SdkworkMiniProgramSettingsModel {
+  const navigation = model.navigation
+    .filter((group) => !HIDDEN_GROUP_IDS.has(group.id))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !HIDDEN_SECTION_IDS.has(item.id)),
+    }))
+    .filter((group) => group.items.length > 0);
+  const activeSection = model.activeSection
+    && !HIDDEN_SECTION_IDS.has(model.activeSection.id)
+    ? model.activeSection
+    : null;
+  return {
+    ...model,
+    activeSection,
+    activeSectionId: activeSection?.id ?? "",
+    navigation,
+    view: activeSection ? model.view : "list",
+  };
 }
 
 function findRow(
@@ -84,32 +110,57 @@ function findRow(
 Page<SettingsPageConfig>({
   data: {
     ...EMPTY_MODEL,
+    accentClass: "nw-accent-blue",
     statusBarHeight: 24,
+    themeClass: "nw-theme-light",
   },
 
   onLoad() {
-    const settings = settingsBundle();
+    this.setData({
+      statusBarHeight: getNewsMiniProgramRuntime().host.statusBarHeight(),
+    });
+    applyNewsMiniProgramTheme(this);
+    const settings = createNewsSettingsRuntime({
+      locale: "zh-CN",
+      onThemeChange: (theme) => {
+        applyNewsThemeInput(this, theme);
+      },
+      platform: "mini-program",
+      storage: createNewsMiniProgramSettingsStorage(),
+    });
+    bundle = settings;
     binding = createSdkworkMiniProgramSettingsBinding(settings.runtime, {
       catalog: settings.catalog,
       locale: "zh-CN",
       messages: settings.messages,
     });
     binding.attach((model) => {
-      this.setData(model);
+      this.setData(projectVisibleModel(model));
     });
-    void settings.runtime.load();
+  },
+
+  onShow() {
+    applyNewsMiniProgramTheme(this);
   },
 
   onUnload() {
     binding?.detach();
+    bundle?.dispose();
+    binding = undefined;
+    bundle = undefined;
+    releaseNewsMiniProgramTheme(this);
   },
 
   onAction(_event) {
-    wx.showToast({ icon: "none", title: "该设置将在正式版本开放" });
+    void getNewsMiniProgramRuntime().host.showToast("该设置将在正式版本开放");
   },
 
   onBack() {
-    binding?.onBack();
+    if (this.data.view === "detail") {
+      binding?.onBack();
+      return;
+    }
+    void getNewsMiniProgramRuntime().host.navigateBack();
   },
 
   onChoice(event) {
@@ -127,6 +178,10 @@ Page<SettingsPageConfig>({
 
   onDiscard() {
     binding?.onDiscard();
+  },
+
+  onRetry() {
+    void bundle?.runtime.load().catch(() => undefined);
   },
 
   onSave() {
@@ -149,8 +204,12 @@ Page<SettingsPageConfig>({
 
   onToggle(event) {
     const settingId = event.currentTarget?.dataset?.settingId;
-    if (settingId) {
-      binding?.onToggle(settingId, event.detail?.value === true);
+    if (!settingId || !binding) {
+      return;
+    }
+    const row = findRow(binding.getData(), settingId);
+    if (row) {
+      binding.onToggle(settingId, row.value !== true);
     }
   },
 });

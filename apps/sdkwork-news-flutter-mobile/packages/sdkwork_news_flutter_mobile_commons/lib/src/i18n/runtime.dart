@@ -18,10 +18,19 @@ class NewsStrings {
 
   String text(String key) => _values[key] ?? key;
 
+  /// Substitutes `{name}` placeholders in a catalog value.
+  String format(String key, [Map<String, Object> values = const {}]) {
+    var value = text(key);
+    for (final entry in values.entries) {
+      value = value.replaceAll('{${entry.key}}', '${entry.value}');
+    }
+    return value;
+  }
+
   String cronCount(int count) {
     final key =
         count == 1 ? 'assistant.cronCount.one' : 'assistant.cronCount.many';
-    return text(key).replaceAll('{count}', '$count');
+    return format(key, {'count': count});
   }
 
   static const supportedLocales = <Locale>[
