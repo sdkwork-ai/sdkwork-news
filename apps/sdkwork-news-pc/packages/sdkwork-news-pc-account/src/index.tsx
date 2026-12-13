@@ -17,6 +17,7 @@ import type {
   NewsAccountProfile,
   NewsAccountService,
 } from "@sdkwork/news-account-service";
+import type { NewsLanguageChangeContext } from "@sdkwork/news-settings";
 import {
   NewsPcAccountDetail,
   type NewsPcAccountPage,
@@ -44,6 +45,9 @@ const SETTINGS_ACTION_PAGES: Readonly<Record<string, NewsPcAccountPage>> = {
 
 export interface NewsPcAccountProps {
   demoMode?: boolean;
+  /** Active locale tag resolved by the application bootstrap. */
+  locale?: string;
+  onLanguageChange?(locale: string, context: NewsLanguageChangeContext): void;
   onThemeChange?(theme: NewsAccountTheme): void;
   service?: NewsAccountService;
   storage?: NewsAccountStorage;
@@ -51,6 +55,8 @@ export interface NewsPcAccountProps {
 
 export function NewsPcAccount({
   demoMode = false,
+  locale = "zh-CN",
+  onLanguageChange,
   onThemeChange,
   service,
   storage,
@@ -70,7 +76,7 @@ export function NewsPcAccount({
     return <div className="news-pc-account-detail">
       <main>
         <NewsPcSettings
-          locale="zh-CN"
+          locale={locale}
           onBack={() => setPage(undefined)}
           onAction={(action) => {
             if (action === "sign-out") {
@@ -89,11 +95,7 @@ export function NewsPcAccount({
             setReturnToSettings(true);
             setPage(target);
           }}
-          onLanguageChange={(locale) => {
-            if (typeof document !== "undefined") {
-              document.documentElement.lang = locale;
-            }
-          }}
+          onLanguageChange={onLanguageChange}
           onThemeChange={onThemeChange}
           storage={storage}
           version="0.1.0"

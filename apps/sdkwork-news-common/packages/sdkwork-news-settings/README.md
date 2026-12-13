@@ -15,11 +15,49 @@ identical across every renderer:
 - the theme bridge that turns `appearance.theme` / `appearance.accent` into a
   `NewsSettingsTheme`;
 - one runtime factory consumed by PC, H5, Flutter, and mini-program adapters.
+- the adaptive browser locale runtime: locale vocabulary, OS/browser
+  detection, explicit-pick persistence, and the `<html lang>`/`dir` sync.
 
 It does not own markup, SDK clients, HTTP, or React. Platform packages render
 the shared catalog through `@sdkwork/settings-pc-react`,
 `@sdkwork/settings-mobile-react`, `@sdkwork/settings-mini-program`, or
 `sdkwork_settings_flutter`.
+
+## Locale selection
+
+Feature packages never read `navigator` themselves (I18N_SPEC section 7). The
+browser roots call this package's runtime and inject the resolved locale:
+
+```ts
+import {
+  createNewsLocaleRuntime,
+  resolveNewsInitialLocale,
+} from "@sdkwork/news-settings";
+
+// Applies the locale to <html lang>, dir, and data-news-locale.
+const initial = resolveNewsInitialLocale({
+  search: window.location.search,
+  storage: window.localStorage,
+});
+
+// Registry used by the shell; follows OS/browser language changes until the
+// visitor explicitly picks one.
+const localeRuntime = createNewsLocaleRuntime({
+  initialLocale: initial.locale,
+  search: window.location.search,
+  storage: window.localStorage,
+});
+```
+
+Resolution order: explicit pick → `?locale=`/`?lang=` preview override →
+browser `navigator.languages` → OS `Intl` locale hint → OS time-zone region
+hint → `zh-CN` default. Chinese variants collapse to `zh-CN`, English variants
+to `en-US`; unsupported languages fall through instead of being guessed.
+
+An explicit pick lives in `sdkwork.news.locale.preference.v1`. The
+`language.locale` settings value is runtime-derived: the settings store never
+persists it, so an auto-detected language cannot freeze after the first
+settings save.
 
 ## Composition
 

@@ -10,87 +10,8 @@
   font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
-.news-pc-titlebar {
-  height: 42px;
-  display: flex;
-  align-items: center;
-  background: linear-gradient(90deg, var(--nw-deep) 0%, var(--nw-deep-2) 58%, var(--nw-deep-3) 100%);
-  color: var(--nw-on-deep-2);
-  user-select: none;
-}
-
-.news-pc-titlebar__brand {
-  width: 216px;
-  padding-left: 16px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.news-pc-titlebar__brand > span {
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  background: linear-gradient(135deg, var(--nw-accent-bright), var(--nw-accent-solid));
-  color: #fff;
-  box-shadow: 0 4px 12px var(--nw-accent-glow);
-  font: 900 12px/1 Inter, sans-serif;
-}
-
-.news-pc-titlebar__brand strong {
-  font-size: 12px;
-  letter-spacing: 0.2px;
-}
-
-.news-pc-titlebar__status {
-  margin: auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--nw-on-deep-3);
-  font-size: 10px;
-}
-
-.news-pc-titlebar__status i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--nw-success);
-  box-shadow: 0 0 0 3px var(--nw-success-soft);
-}
-
-.news-pc-titlebar__controls {
-  height: 42px;
-  display: flex;
-  margin-left: auto;
-}
-
-.news-pc-titlebar__controls button {
-  width: 46px;
-  border: 0;
-  background: transparent;
-  color: var(--nw-on-deep-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.news-pc-titlebar__controls button:hover {
-  background: #ffffff0d;
-  color: var(--nw-on-deep);
-}
-
-.news-pc-titlebar__controls button:last-child:hover {
-  background: var(--nw-danger);
-  color: #fff;
-}
-
 .news-pc-workspace__body {
-  height: calc(100vh - 42px);
+  height: 100%;
   display: flex;
 }
 
@@ -187,10 +108,4 @@
   height: 100%;
   overflow: hidden;
   background: var(--nw-bg);
-}
-
-@media (max-width: 900px) {
-  .news-pc-titlebar__status {
-    display: none;
-  }
 }

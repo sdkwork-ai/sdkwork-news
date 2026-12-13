@@ -1,4 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   NewsPcAccount,
   writeNewsPcTheme,
@@ -13,13 +18,19 @@ import {
 } from "@sdkwork/news-pc-news";
 import {
   NewsPcWorkspaceShell,
+  resolveNewsPcShellMessages,
   type NewsPcWorkspaceTab,
 } from "@sdkwork/news-pc-workspace-shell";
+import {
+  createNewsLocaleRuntime,
+  type NewsLanguageChangeContext,
+} from "@sdkwork/news-settings";
 import type { NewsAgentService } from "@sdkwork/news-agent-service";
 import type { NewsAccountService } from "@sdkwork/news-account-service";
 import type { AiStoreService } from "@sdkwork/news-ai-store-service";
 import type { NewsCommentsService } from "@sdkwork/news-comments-service";
 import type { NewsFeedService } from "@sdkwork/news-feed-service";
+import { readPcLocaleStorage } from "./bootstrap/locale";
 import { applyPcTheme, readInitialPcTheme } from "./theme";
 
 const TAB_HASHES: Record<NewsPcWorkspaceTab, string> = {
@@ -44,6 +55,8 @@ export interface NewsPcAppProps {
   aiStoreService?: AiStoreService;
   assistantDemoMode: boolean;
   commentsService?: NewsCommentsService;
+  /** Locale resolved by the bootstrap; detection applies when omitted. */
+  initialLocale?: string;
   newsDemoMode: boolean;
   newsService?: NewsFeedService;
 }
@@ -57,15 +70,29 @@ export default function App({
   aiStoreService,
   assistantDemoMode,
   commentsService,
+  initialLocale,
   newsDemoMode,
   newsService,
 }: NewsPcAppProps) {
+  const [localeRuntime] = useState(() => createNewsLocaleRuntime({
+    initialLocale,
+    search: window.location.search,
+    storage: accountStorage ?? readPcLocaleStorage(),
+  }));
+  const locale = useSyncExternalStore(
+    localeRuntime.subscribe,
+    localeRuntime.getSnapshot,
+  ).locale;
   const [activeTab, setActiveTab] = useState<NewsPcWorkspaceTab>(resolveInitialTab);
   const [theme, setTheme] = useState<NewsPcTheme>(() => readInitialPcTheme(accountStorage));
 
   useEffect(() => {
     window.location.hash = `/${TAB_HASHES[activeTab]}`;
   }, [activeTab]);
+
+  useEffect(() => {
+    document.title = resolveNewsPcShellMessages(locale).boot.title;
+  }, [locale]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -83,8 +110,15 @@ export default function App({
     writeNewsPcTheme(accountStorage ?? window.localStorage, next);
   }, [accountStorage]);
 
+  const handleLanguageChange = useCallback((
+    next: string,
+    context: NewsLanguageChangeContext,
+  ) => {
+    localeRuntime.setLocale(next, { explicit: context.explicit });
+  }, [localeRuntime]);
+
   return (
-    <NewsPcWorkspaceShell activeTab={activeTab} onTabChange={setActiveTab}>
+    <NewsPcWorkspaceShell activeTab={activeTab} locale={locale} onTabChange={setActiveTab}>
       {activeTab === "assistant" && (
         <NewsPcAssistant demoMode={assistantDemoMode} service={agentService} />
       )}
@@ -102,6 +136,8 @@ export default function App({
       {activeTab === "account" && (
         <NewsPcAccount
           demoMode={accountDemoMode}
+          locale={locale}
+          onLanguageChange={handleLanguageChange}
           onThemeChange={handleThemeChange}
           service={accountService}
           storage={accountStorage}

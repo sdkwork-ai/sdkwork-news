@@ -9,6 +9,7 @@ function renderApp() {
       accountDemoMode
       aiStoreDemoMode
       assistantDemoMode
+      initialLocale="zh-CN"
       newsDemoMode
     />,
   );

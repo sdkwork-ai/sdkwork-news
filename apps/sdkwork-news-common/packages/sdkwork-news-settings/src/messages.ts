@@ -4,6 +4,7 @@ import {
 } from "@sdkwork/settings-core";
 
 const ZH_CN: Readonly<Record<string, string>> = {
+  "news.settings.page.title": "设置",
   "news.settings.group.reading.title": "阅读与智能",
   "news.settings.group.reading.description": "阅读、摘要与智能体协作方式。",
   "news.settings.section.reading.title": "阅读与摘要",
@@ -40,6 +41,7 @@ const ZH_CN: Readonly<Record<string, string>> = {
 };
 
 const EN_US: Readonly<Record<string, string>> = {
+  "news.settings.page.title": "Settings",
   "news.settings.group.reading.title": "Reading & AI",
   "news.settings.group.reading.description": "Reading, summaries, and agent collaboration.",
   "news.settings.section.reading.title": "Reading & summaries",

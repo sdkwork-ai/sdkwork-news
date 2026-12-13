@@ -47,6 +47,7 @@
                          "@sdkwork/news-comments-service":  "workspace:*"
                      },
     "devDependencies":  {
+                            "@sdkwork/iam-credential-entry":  "workspace:*",
                             "@types/react":  "catalog:",
                             "@types/react-dom":  "catalog:",
                             "@vitejs/plugin-react":  "catalog:",

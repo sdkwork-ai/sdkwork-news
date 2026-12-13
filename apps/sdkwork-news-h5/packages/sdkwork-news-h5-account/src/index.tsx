@@ -15,6 +15,7 @@ import type {
   NewsAccountProfile,
   NewsAccountService,
 } from "@sdkwork/news-account-service";
+import type { NewsLanguageChangeContext } from "@sdkwork/news-settings";
 import {
   NewsH5AccountDetail,
   type NewsH5AccountPage,
@@ -29,6 +30,9 @@ import "./styles.css";
 
 export interface NewsH5AccountProps {
   demoMode?: boolean;
+  /** Active locale tag resolved by the application bootstrap. */
+  locale?: string;
+  onLanguageChange?(locale: string, context: NewsLanguageChangeContext): void;
   onSecondaryPageChange?(value: boolean): void;
   onThemeChange?(theme: NewsAccountTheme): void;
   service?: NewsAccountService;
@@ -55,6 +59,8 @@ const SETTINGS_ACTION_PAGES: Readonly<Record<string, NewsH5AccountPage>> = {
 
 export function NewsH5Account({
   demoMode = false,
+  locale = "zh-CN",
+  onLanguageChange,
   onSecondaryPageChange,
   onThemeChange,
   service,
@@ -88,7 +94,7 @@ export function NewsH5Account({
 
   if (activePage === "settings") {
     return <NewsH5Settings
-      locale="zh-CN"
+      locale={locale}
       onAction={(action) => {
         if (action === "sign-out") {
           setReturnToSettings(false);
@@ -109,11 +115,7 @@ export function NewsH5Account({
         onSecondaryPageChange?.(true);
       }}
       onBack={closePage}
-      onLanguageChange={(locale) => {
-        if (typeof document !== "undefined") {
-          document.documentElement.lang = locale;
-        }
-      }}
+      onLanguageChange={onLanguageChange}
       onThemeChange={onThemeChange}
       storage={storage}
       version="0.1.0"

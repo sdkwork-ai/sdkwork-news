@@ -28,6 +28,18 @@ export const NEWS_SETTINGS_SCOPE: SdkworkSettingsScope = "user";
 
 export const NEWS_SETTINGS_NAMESPACE = "preferences";
 
+/**
+ * Setting ids whose value is derived at runtime instead of persisted.
+ *
+ * `language.locale` is resolved by `locale-runtime.ts`: an explicit pick lives
+ * in its own preference key, and an auto-detected locale must never become a
+ * saved choice just because the language setting was rendered. Persisting it
+ * here would freeze the adaptive default at the first snapshot save.
+ */
+const DERIVED_SETTING_IDS: readonly string[] = [
+  NEWS_SETTINGS_IDS.languageLocale,
+];
+
 /** Legacy account state keys that still carry user preferences. */
 const LEGACY_STATE_KEYS: readonly string[] = [
   "sdkwork.news.account.local-state.demo.v1",
@@ -79,9 +91,9 @@ export function seedValuesFromPreferences(
   if (preferences.accent) {
     values[NEWS_SETTINGS_IDS.appearanceAccent] = preferences.accent;
   }
-  if (preferences.language) {
-    values[NEWS_SETTINGS_IDS.languageLocale] = preferences.language;
-  }
+  // `preferences.language` is intentionally not seeded. Legacy account state
+  // always wrote the old "zh-CN" default and never exposed a picker, so it is
+  // not an explicit choice; `locale-runtime.ts` owns the explicit pick.
   if (typeof preferences.autoSummary === "boolean") {
     values[NEWS_SETTINGS_IDS.readingAutoSummary] = preferences.autoSummary;
   }
@@ -201,7 +213,7 @@ export class NewsSettingsLocalStore implements SdkworkSettingsStorePort {
       for (const settingId of request.settingIds) {
         delete values[settingId];
       }
-      this.#write(request.query, values);
+      this.#persist(request.query, values);
     } catch (cause) {
       throw storageError(cause);
     }
@@ -211,24 +223,45 @@ export class NewsSettingsLocalStore implements SdkworkSettingsStorePort {
     request: SdkworkSettingsWriteRequest,
   ): Promise<SdkworkSettingsStoreSnapshot> {
     try {
-      const updatedAt = this.#write(request.query, request.values);
+      const previous = readEnvelope(this.#storage, request.query)?.values;
+      const persisted: Record<string, SdkworkSettingsValue> = previous
+        ? { ...previous }
+        // The first save migrates legacy account preferences into the
+        // envelope; later saves only touch the settings that changed so a
+        // reset setting is not resurrected from the legacy seed.
+        : {
+          ...seedValuesFromPreferences(
+            this.#seed ?? readLegacyPreferences(this.#legacyStorage),
+          ),
+        };
+      for (const settingId of request.changedSettingIds) {
+        const value = request.values[settingId];
+        if (value !== undefined) {
+          persisted[settingId] = value;
+        }
+      }
+      const updatedAt = this.#persist(request.query, persisted);
       return { updatedAt, values: freezeValues(request.values) };
     } catch (cause) {
       throw storageError(cause);
     }
   }
 
-  #write(
+  #persist(
     query: SdkworkSettingsQuery,
     values: Readonly<Record<string, SdkworkSettingsValue>>,
   ): string {
     const updatedAt = new Date().toISOString();
+    const persisted: Record<string, SdkworkSettingsValue> = { ...values };
+    for (const settingId of DERIVED_SETTING_IDS) {
+      delete persisted[settingId];
+    }
     this.#storage.setItem(
       createSdkworkSettingsStorageKey(query),
       JSON.stringify({
         schemaVersion: 1,
         updatedAt,
-        values,
+        values: persisted,
       } satisfies StoredSettingsEnvelope),
     );
     return updatedAt;
@@ -274,7 +307,6 @@ function toSeed(value: Record<string, unknown>): NewsSettingsSeed {
   return {
     accent: readAccent(value.accent),
     appearance: readAppearance(value.appearance),
-    language: value.language === "en-US" ? "en-US" : "zh-CN",
     notifications: {
       agentDigests: asBoolean(notifications?.agentDigests),
       breakingNews: asBoolean(notifications?.breakingNews),
@@ -316,7 +348,11 @@ function readEnvelope(
   if (!isEnvelope(parsed)) {
     return undefined;
   }
-  return parsed;
+  return {
+    schemaVersion: parsed.schemaVersion,
+    updatedAt: parsed.updatedAt,
+    values: stripDerivedValues(parsed.values),
+  };
 }
 
 function isEnvelope(value: unknown): value is StoredSettingsEnvelope {
@@ -328,6 +364,27 @@ function isEnvelope(value: unknown): value is StoredSettingsEnvelope {
     return false;
   }
   return Object.values(candidate.values).every(isSdkworkSettingsValue);
+}
+
+/** Removes runtime-derived settings from a persisted or loaded value map. */
+function stripDerivedValues(
+  values: Readonly<Record<string, SdkworkSettingsValue>>,
+): Readonly<Record<string, SdkworkSettingsValue>> {
+  let derived = false;
+  for (const settingId of DERIVED_SETTING_IDS) {
+    if (settingId in values) {
+      derived = true;
+      break;
+    }
+  }
+  if (!derived) {
+    return values;
+  }
+  const stripped: Record<string, SdkworkSettingsValue> = { ...values };
+  for (const settingId of DERIVED_SETTING_IDS) {
+    delete stripped[settingId];
+  }
+  return Object.freeze(stripped);
 }
 
 function freezeValues(

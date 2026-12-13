@@ -478,7 +478,7 @@ News 目录（决定分组与顺序）：**账户(10)** 个人资料(10)/账户�
 | 返回 | 详情 → 列表；列表 → 关闭设置回我的总览并恢复 tab 栏 |
 | 切主题 | 跟随系统/浅色/深色即时生效并写 `sdkwork.news.ui.theme`；系统态注册监听 |
 | 切主题色 | 5 色即时生效，重设 `data-news-accent` |
-| 切语言 | 调 `onLanguageChange` 写 `document.documentElement.lang`（**不做文案翻译**） |
+| 切语言 | 写入显式偏好 `sdkwork.news.locale.preference.v1`，立即切换外壳/启动页/设置中心文案并同步 `<html lang>`、`data-news-locale`；未显式选择时自动跟随系统语言 |
 | 改 auto 项 | 立即写入，无保存条 |
 | 改 manual 项 | 累积脏值：出现保存条 + 行底色 + 入口圆点 |
 | 保存/放弃 | 保存中按钮「正在保存…」并禁用，成功清脏；放弃回滚并清脏 |
@@ -487,7 +487,7 @@ News 目录（决定分组与顺序）：**账户(10)** 个人资料(10)/账户�
 
 ### 4.9 全局
 
-系统深色切换仅在 `appearance=system` 时跟随并同步 `meta[theme-color]`；≥700px 进入 430px 画框；卡片/Hero 支持 `Enter`/`Space`，全局 `:focus-visible` 2px 环，设置选择弹层支持 `Esc`；启动先显「SDKWork 头条 / 正在为你准备今日资讯」+ 旋转环，bootstrap 失败显「服务暂不可用」；触屏按压 = 卡片底 `--nw-surface-soft`、图标按钮底 `--nw-surface-sunken`、chip 变色、Hero 图 `scale(1.02)`、设置行底 `--nw-surface-hover`。
+系统深色切换仅在 `appearance=system` 时跟随并同步 `meta[theme-color]`；≥700px 进入 430px 画框；卡片/Hero 支持 `Enter`/`Space`，全局 `:focus-visible` 2px 环，设置选择弹层支持 `Esc`；启动先显当前语言的「SDKWork 头条 / 正在为你准备今日资讯」+ 旋转环，bootstrap 失败显「服务暂不可用」（文案随检测/显式语言切换）；触屏按压 = 卡片底 `--nw-surface-soft`、图标按钮底 `--nw-surface-sunken`、chip 变色、Hero 图 `scale(1.02)`、设置行底 `--nw-surface-hover`。
 
 ## 5. 屏幕清单与路由
 

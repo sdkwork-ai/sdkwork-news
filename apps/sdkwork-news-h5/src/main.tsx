@@ -1,18 +1,27 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { createNewsBrowserRuntime } from "@sdkwork/news-runtime";
+import {
+  resolveNewsH5ShellMessages,
+  type NewsH5BootstrapMessages,
+} from "@sdkwork/news-h5-shell";
 import App from "./App";
 import "./styles.css";
 import "./theme.css";
+import { resolveH5InitialLocale } from "./bootstrap/locale";
 import { applyH5Theme, readInitialH5Theme } from "./theme";
 
+const initialLocale = resolveH5InitialLocale();
+const startupMessages = resolveNewsH5ShellMessages(initialLocale).boot;
+
 applyH5Theme(readInitialH5Theme(window.localStorage));
+document.title = startupMessages.title;
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 
 root.render(
   <React.StrictMode>
-    <StartupScreen />
+    <StartupScreen messages={startupMessages} />
   </React.StrictMode>,
 );
 
@@ -34,6 +43,7 @@ async function bootstrap(): Promise<void> {
           aiStoreService={runtime.aiStore.service}
           assistantDemoMode={runtime.agent.mode === "demo"}
           commentsService={runtime.comments.service}
+          initialLocale={initialLocale}
           newsDemoMode={runtime.news.mode === "demo"}
           newsService={runtime.news.service}
         />
@@ -43,19 +53,19 @@ async function bootstrap(): Promise<void> {
     console.error("SDKWork News H5 bootstrap failed.", error);
     root.render(
       <main className="runtime-failure" role="alert">
-        <h1>服务暂不可用</h1>
-        <p>连接配置未就绪，请稍后重试或联系管理员。</p>
+        <h1>{startupMessages.failureTitle}</h1>
+        <p>{startupMessages.failureBody}</p>
       </main>,
     );
   }
 }
 
-function StartupScreen() {
+function StartupScreen({ messages }: { messages: NewsH5BootstrapMessages }) {
   return (
     <main className="news-startup" aria-live="polite">
-      <div className="news-startup__mark">头</div>
-      <strong>SDKWork 头条</strong>
-      <span>正在为你准备今日资讯</span>
+      <div className="news-startup__mark">{messages.startupMark}</div>
+      <strong>{messages.startupTitle}</strong>
+      <span>{messages.startupSubtitle}</span>
       <i aria-hidden="true" />
     </main>
   );

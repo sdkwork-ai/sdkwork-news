@@ -1,4 +1,5 @@
 import { createClient, type SdkworkAppClient } from "@sdkwork/iam-app-sdk";
+import { initializeCredentialEntryTokenManager } from "@sdkwork/iam-credential-entry";
 import {
   createIamNewsAccountPort,
   type NewsIamSessionTokens,
@@ -50,6 +51,14 @@ export function createNewsAccountRuntime(
     commitSession,
   }));
 
+  // Credential-entry requests (sign-in, registration, QR) are `accessTokenOnly`:
+  // they dispatch with the committed public application access token as the
+  // `Access-Token` header before any interactive session exists. The renderer
+  // receives that value from the IAM credential-entry Vite plugin
+  // (`IAM_CREDENTIAL_ENTRY_SPEC.md` section 4); without it the first sign-in
+  // request fails closed as `missing-bootstrap-access-token`.
+  initializeCredentialEntryTokenManager(input.tokenManager);
+
   return {
     hydrate: async () => {
       const tokens = await readStoredTokens(input.storage, storageKey);
@@ -58,6 +67,10 @@ export function createNewsAccountRuntime(
       } else {
         input.tokenManager.clearTokens();
       }
+      // Restoring or clearing a session also clears the bootstrap token, so the
+      // public application token is re-applied afterwards (a no-op when the
+      // restored session already carries an Access-Token).
+      initializeCredentialEntryTokenManager(input.tokenManager);
     },
     iamClient,
     service,

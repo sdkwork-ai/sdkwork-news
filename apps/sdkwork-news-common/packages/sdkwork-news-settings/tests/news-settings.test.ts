@@ -63,6 +63,8 @@ describe("news settings catalog", () => {
   it("ships zh-CN and en-US copy for News-owned settings", () => {
     expect(createNewsSettingsMessages("zh-CN").messages["news.settings.appearance.accent.title"]).toBe("主题色");
     expect(createNewsSettingsMessages("en-US").messages["news.settings.appearance.accent.title"]).toBe("Accent color");
+    expect(createNewsSettingsMessages("zh-CN").messages["news.settings.page.title"]).toBe("设置");
+    expect(createNewsSettingsMessages("en-US").messages["news.settings.page.title"]).toBe("Settings");
   });
 });
 
@@ -79,7 +81,9 @@ describe("news settings store", () => {
     });
     expect(snapshot?.values[NEWS_SETTINGS_IDS.appearanceTheme]).toBe("dark");
     expect(snapshot?.values[NEWS_SETTINGS_IDS.appearanceAccent]).toBe("violet");
-    expect(snapshot?.values[NEWS_SETTINGS_IDS.languageLocale]).toBe("en-US");
+    // Legacy account state always stored the old "zh-CN" default and never
+    // exposed a picker, so its language field is not an explicit preference.
+    expect(snapshot?.values[NEWS_SETTINGS_IDS.languageLocale]).toBeUndefined();
     expect(snapshot?.values[NEWS_SETTINGS_IDS.notificationsEnabled]).toBe(false);
     expect(snapshot?.values[NEWS_SETTINGS_IDS.storageWifiOnly]).toBe(false);
     expect(snapshot?.values[NEWS_SETTINGS_IDS.privacyAnalytics]).toBe(true);
@@ -102,6 +106,54 @@ describe("news settings store", () => {
     expect(await store.load(query)).toBeNull();
   });
 
+  it("never persists the runtime-derived language locale", async () => {
+    const storage = createStorage();
+    const store = createNewsSettingsStore({ storage });
+    const query = { appId: "sdkwork-news", namespace: "preferences", scope: "user" as const };
+
+    await store.save({
+      changedSettingIds: [NEWS_SETTINGS_IDS.appearanceTheme],
+      query,
+      values: {
+        [NEWS_SETTINGS_IDS.appearanceTheme]: "light",
+        [NEWS_SETTINGS_IDS.languageLocale]: "en-US",
+      },
+    });
+
+    const loaded = await store.load(query);
+    expect(loaded?.values[NEWS_SETTINGS_IDS.appearanceTheme]).toBe("light");
+    expect(loaded?.values[NEWS_SETTINGS_IDS.languageLocale]).toBeUndefined();
+  });
+
+  it("does not resurrect a reset seed value on the next save", async () => {
+    const storage = createStorage();
+    const store = createNewsSettingsStore({
+      seed: { accent: "violet" },
+      storage,
+    });
+    const query = { appId: "sdkwork-news", namespace: "preferences", scope: "user" as const };
+
+    await store.save({
+      changedSettingIds: [NEWS_SETTINGS_IDS.appearanceTheme],
+      query,
+      values: { [NEWS_SETTINGS_IDS.appearanceTheme]: "light" },
+    });
+    expect((await store.load(query))?.values[NEWS_SETTINGS_IDS.appearanceAccent]).toBe("violet");
+
+    await store.reset({
+      query,
+      settingIds: [NEWS_SETTINGS_IDS.appearanceAccent],
+    });
+    expect((await store.load(query))?.values[NEWS_SETTINGS_IDS.appearanceAccent]).toBeUndefined();
+
+    await store.save({
+      changedSettingIds: [NEWS_SETTINGS_IDS.appearanceTheme],
+      query,
+      values: { [NEWS_SETTINGS_IDS.appearanceTheme]: "dark" },
+    });
+    expect((await store.load(query))?.values[NEWS_SETTINGS_IDS.appearanceAccent]).toBeUndefined();
+  });
+
   it("maps legacy preferences to the settings vocabulary", () => {
     const seed = readLegacyPreferences(createStorage({
       "sdkwork.news.account.local-state.production.v1": legacyFixture(),
@@ -115,7 +167,7 @@ describe("news settings store", () => {
       "sdkwork.news.account.local-state.demo.v1": legacyFixture(),
     });
     expect(readNewsSettingsTheme(storage)).toEqual({ accent: "violet", appearance: "dark" });
-    expect(readNewsSettingsValues(storage)[NEWS_SETTINGS_IDS.languageLocale]).toBe("en-US");
+    expect(readNewsSettingsValues(storage)[NEWS_SETTINGS_IDS.languageLocale]).toBeUndefined();
     expect(resolveNewsThemeFromValues({})).toEqual({ accent: "blue", appearance: "system" });
   });
 });

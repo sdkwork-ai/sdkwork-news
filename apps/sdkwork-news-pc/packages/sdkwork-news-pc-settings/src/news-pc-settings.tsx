@@ -8,7 +8,9 @@ import {
 import type { NewsAccountStorage } from "@sdkwork/news-account-react";
 import {
   createNewsSettingsRuntime,
+  createNewsSettingsMessages,
   NEWS_SETTINGS_IDS,
+  type NewsLanguageChangeContext,
   type NewsSettingsTheme,
 } from "@sdkwork/news-settings";
 import type {
@@ -29,7 +31,10 @@ export interface NewsPcSettingsProps {
   /** Navigation intents emitted by action rows. */
   readonly onAction?: (action: string) => void;
   readonly onBack?: () => void;
-  readonly onLanguageChange?: (locale: string) => void;
+  readonly onLanguageChange?: (
+    locale: string,
+    context: NewsLanguageChangeContext,
+  ) => void;
   readonly onThemeChange?: (theme: NewsSettingsTheme) => void;
   /** Extra slot contributions layered on top of the appbase defaults. */
   readonly slotContributions?: readonly SdkworkSettingsSlotDefinition<ReactNode>[];
@@ -59,19 +64,25 @@ export function NewsPcSettings({
   );
   const callbacks = useRef({ onLanguageChange, onThemeChange });
   callbacks.current = { onLanguageChange, onThemeChange };
+  // The runtime is created once per storage: language changes must not rebuild
+  // it, otherwise the settings navigation would reset on every language pick.
+  const initialLocaleRef = useRef(locale);
+  const messages = useMemo(() => createNewsSettingsMessages(locale), [locale]);
 
   const bundle = useMemo(
     () => createNewsSettingsRuntime({
-      initialValues: version
-        ? { [NEWS_SETTINGS_IDS.aboutVersion]: version }
-        : undefined,
-      locale,
-      onLanguageChange: (next) => callbacks.current.onLanguageChange?.(next),
+      initialValues: {
+        [NEWS_SETTINGS_IDS.languageLocale]: initialLocaleRef.current,
+        ...(version ? { [NEWS_SETTINGS_IDS.aboutVersion]: version } : {}),
+      },
+      locale: initialLocaleRef.current,
+      onLanguageChange: (next, context) =>
+        callbacks.current.onLanguageChange?.(next, context),
       onThemeChange: (next) => callbacks.current.onThemeChange?.(next),
       platform: "pc-react",
       storage: storageRef,
     }),
-    [locale, storageRef, version],
+    [storageRef, version],
   );
 
   useEffect(() => {
@@ -90,12 +101,13 @@ export function NewsPcSettings({
       : settingId;
     onAction?.(action);
   };
+  const pageTitle = messages.messages["news.settings.page.title"] ?? "设置";
 
   return (
     <SdkworkSettingsProvider
       catalog={bundle.catalog}
       locale={locale}
-      messages={bundle.messages}
+      messages={messages}
       onAction={handleAction}
       platform="pc-react"
       runtime={bundle.runtime}
@@ -105,7 +117,7 @@ export function NewsPcSettings({
         actions={actions}
         onBack={onBack}
         showSearch
-        title="设置"
+        title={pageTitle}
       />
     </SdkworkSettingsProvider>
   );

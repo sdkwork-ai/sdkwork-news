@@ -48,4 +48,21 @@ describe("NewsPcSettings", () => {
     fireEvent.click(within(devices).getByText("登录设备"));
     expect(onAction).toHaveBeenCalledWith("open-devices");
   });
+
+  it("reports a language change as an explicit pick", async () => {
+    const onLanguageChange = vi.fn();
+    render(
+      <NewsPcSettings
+        onLanguageChange={onLanguageChange}
+        storage={createStorage()}
+      />,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: /语言与地区/ }));
+    fireEvent.change(await screen.findByLabelText("界面语言"), {
+      target: { value: "en-US" },
+    });
+
+    expect(onLanguageChange).toHaveBeenCalledWith("en-US", { explicit: true });
+  });
 });

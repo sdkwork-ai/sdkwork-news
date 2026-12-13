@@ -7,6 +7,53 @@ export {
 export type { CreateNewsSettingsCatalogOptions } from "./catalog.ts";
 export { createNewsSettingsMessages } from "./messages.ts";
 export {
+  findNewsLocale,
+  normalizeNewsLocale,
+  NEWS_DEFAULT_LOCALE,
+  NEWS_FALLBACK_LOCALE,
+  NEWS_I18N_RUNTIME_CONFIG,
+  NEWS_SUPPORTED_LOCALES,
+} from "./locale.ts";
+export type {
+  NewsI18nRuntimeConfig,
+  NewsLocaleResolution,
+  NewsLocaleSource,
+  NewsLocaleTag,
+} from "./locale.ts";
+export {
+  defaultNewsLocaleDetectScope,
+  detectNewsBrowserLocales,
+  detectNewsLocaleFromEvidence,
+  detectNewsOperatingSystemLocales,
+  detectNewsTimeZone,
+  resolveNewsTimeZoneLocaleHint,
+} from "./locale-detection.ts";
+export type {
+  NewsIntlSourceLike,
+  NewsLocaleDetectScope,
+  NewsNavigatorLike,
+} from "./locale-detection.ts";
+export {
+  applyNewsLocaleToDocument,
+  clearNewsLocalePreference,
+  createNewsLocaleRuntime,
+  isNewsLocaleExplicit,
+  NEWS_LOCALE_PREFERENCE_STORAGE_KEY,
+  readNewsLocalePreference,
+  resolveNewsInitialLocale,
+  resolveNewsLocaleDirection,
+  resolveNewsLocaleOverride,
+  writeNewsLocalePreference,
+} from "./locale-runtime.ts";
+export type {
+  NewsLocaleDocumentTarget,
+  NewsLocaleResolveOptions,
+  NewsLocaleRuntime,
+  NewsLocaleRuntimeOptions,
+  NewsLocaleSnapshot,
+  NewsLocaleWindowTarget,
+} from "./locale-runtime.ts";
+export {
   createNewsSettingsQuery,
   createNewsSettingsStore,
   NewsSettingsLocalStore,
@@ -28,6 +75,7 @@ export {
 } from "./runtime.ts";
 export type {
   NewsSettingsRuntimeBundle,
+  NewsLanguageChangeContext,
   NewsSettingsRuntimeOptions,
 } from "./runtime.ts";
 export type {

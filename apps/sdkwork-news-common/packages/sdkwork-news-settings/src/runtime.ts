@@ -31,13 +31,27 @@ export interface NewsSettingsRuntimeOptions {
   readonly catalogOptions?: CreateNewsSettingsCatalogOptions;
   readonly initialValues?: Readonly<Record<string, SdkworkSettingsValue>>;
   readonly locale?: string;
-  readonly onLanguageChange?: (locale: string) => void;
+  /**
+   * Called when the visitor changes the language setting.
+   *
+   * `explicit` is always `true`: a language value only reaches this callback
+   * when the setting itself changed, which is the visitor's explicit pick.
+   * Auto-detected locales never become an explicit pick.
+   */
+  readonly onLanguageChange?: (
+    locale: string,
+    context: NewsLanguageChangeContext,
+  ) => void;
   readonly onThemeChange?: (theme: NewsSettingsTheme) => void;
   readonly platform: SdkworkSettingsPlatform;
   readonly query?: NewsSettingsQueryOptions;
   readonly seed?: NewsSettingsSeed;
   readonly storage: SdkworkStorageLike;
   readonly legacyStorage?: SdkworkStorageLike;
+}
+
+export interface NewsLanguageChangeContext {
+  readonly explicit: boolean;
 }
 
 export interface NewsSettingsRuntimeBundle {
@@ -99,9 +113,15 @@ export function createNewsSettingsRuntime(
       lastTheme = theme;
       options.onThemeChange?.(theme);
     }
-    const locale = values[NEWS_SETTINGS_IDS.languageLocale];
-    if (typeof locale === "string" && locale !== options.locale) {
-      options.onLanguageChange?.(locale);
+    if (
+      event.type !== "changed"
+      || !event.change.changedSettingIds.includes(NEWS_SETTINGS_IDS.languageLocale)
+    ) {
+      return;
+    }
+    const locale = event.change.values[NEWS_SETTINGS_IDS.languageLocale];
+    if (typeof locale === "string") {
+      options.onLanguageChange?.(locale, { explicit: true });
     }
   }
 

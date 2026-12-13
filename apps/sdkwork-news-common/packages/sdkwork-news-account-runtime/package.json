@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "dependencies": {
+    "@sdkwork/iam-credential-entry": "workspace:*",
     "@sdkwork/iam-app-sdk": "workspace:*",
     "@sdkwork/news-account-iam-adapter": "workspace:*",
     "@sdkwork/news-account-service": "workspace:*",
