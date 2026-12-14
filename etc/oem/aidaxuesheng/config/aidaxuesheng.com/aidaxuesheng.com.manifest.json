@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.oem.surface-config-set",
+  "oem": {
+    "key": "aidaxuesheng",
+    "domain": "aidaxuesheng.com",
+    "bindingSha256": "57606079998ef348d1775bbe2863c6b801a6ec0de343f17f52a7dcf8f382a624",
+    "bindingPath": "etc/oem/aidaxuesheng/oem.json"
+  },
+  "files": [
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-flutter-mobile.cloud.demo.json",
+      "format": "flutter",
+      "profileId": "cloud.demo",
+      "runtimeTarget": "flutter-android",
+      "sha256": "0546d5d93c8c8cdb02903f56add206a2c2bf4acda6e165909b6a050c0082e1dc",
+      "surfaceId": "sdkwork-news-flutter-mobile"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-flutter-mobile.cloud.development.json",
+      "format": "flutter",
+      "profileId": "cloud.development",
+      "runtimeTarget": "flutter-android",
+      "sha256": "d1d3015361202393fa3b78d1d915814a44dd8b66aa4ab215de50673cc5da0357",
+      "surfaceId": "sdkwork-news-flutter-mobile"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-flutter-mobile.cloud.production.json",
+      "format": "flutter",
+      "profileId": "cloud.production",
+      "runtimeTarget": "flutter-android",
+      "sha256": "64d3debbeaed3aae1a70214d13bb513a2b57ef4ed49b9f2cd1fc1d80cbe39c3f",
+      "surfaceId": "sdkwork-news-flutter-mobile"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-flutter-mobile.cloud.staging.json",
+      "format": "flutter",
+      "profileId": "cloud.staging",
+      "runtimeTarget": "flutter-android",
+      "sha256": "5ea1a4549d096fce683576af29ef37c63a806174458429f67cc5c51aeb7e3d63",
+      "surfaceId": "sdkwork-news-flutter-mobile"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-flutter-mobile.cloud.test.json",
+      "format": "flutter",
+      "profileId": "cloud.test",
+      "runtimeTarget": "flutter-android",
+      "sha256": "f9d83f395bbbc1a2f4df7c9f613b701960cab9ab9387648b4b1a391bca1d2246",
+      "surfaceId": "sdkwork-news-flutter-mobile"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-flutter-mobile.standalone.demo.json",
+      "format": "flutter",
+      "profileId": "standalone.demo",
+      "runtimeTarget": "flutter-android",
+      "sha256": "382745b9641d7986eaec85a4702bddb1f24ab09ca579c49d8f033390315c183e",
+      "surfaceId": "sdkwork-news-flutter-mobile"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-flutter-mobile.standalone.development.json",
+      "format": "flutter",
+      "profileId": "standalone.development",
+      "runtimeTarget": "flutter-android",
+      "sha256": "27aaaefad007912ada5e2c67b22eddfc0cd7d0f5553d549dad72907fce2ca256",
+      "surfaceId": "sdkwork-news-flutter-mobile"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-flutter-mobile.standalone.production.json",
+      "format": "flutter",
+      "profileId": "standalone.production",
+      "runtimeTarget": "flutter-android",
+      "sha256": "e4473a21e236d157475ca3c5aad6aa709a5cdf3e29be051ba3d106a1951a3c4f",
+      "surfaceId": "sdkwork-news-flutter-mobile"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-flutter-mobile.standalone.staging.json",
+      "format": "flutter",
+      "profileId": "standalone.staging",
+      "runtimeTarget": "flutter-android",
+      "sha256": "634e9a9d5c0f4396b84c217274e0b2a0b3ad28858153a7b7f73ea82fcffc2b6e",
+      "surfaceId": "sdkwork-news-flutter-mobile"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-flutter-mobile.standalone.test.json",
+      "format": "flutter",
+      "profileId": "standalone.test",
+      "runtimeTarget": "flutter-android",
+      "sha256": "c7e5114ac582f58778e0c6412dd20fa7d66a47236f1251ed5e1f23110e9997dd",
+      "surfaceId": "sdkwork-news-flutter-mobile"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-h5.cloud.demo.env",
+      "format": "vite",
+      "profileId": "cloud.demo",
+      "runtimeTarget": "browser",
+      "sha256": "2ff5d07802ffceeaccb2f9a7bc98551ce9faaf1b13350eb542215576327832f5",
+      "surfaceId": "sdkwork-news-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-h5.cloud.development.env",
+      "format": "vite",
+      "profileId": "cloud.development",
+      "runtimeTarget": "browser",
+      "sha256": "c5933eebcb5987d93faacea43d4010e86367f75efba680e191d8cc53589b5e0a",
+      "surfaceId": "sdkwork-news-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-h5.cloud.production.env",
+      "format": "vite",
+      "profileId": "cloud.production",
+      "runtimeTarget": "browser",
+      "sha256": "4b230412147d3e297e1ca86a6bd2af0aaca7f92e5c3d8d963210843717f60c58",
+      "surfaceId": "sdkwork-news-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-h5.cloud.staging.env",
+      "format": "vite",
+      "profileId": "cloud.staging",
+      "runtimeTarget": "browser",
+      "sha256": "0dbe2a147ac7ea403d09652c516746a6447bd4f876769000885d2e6746f461d5",
+      "surfaceId": "sdkwork-news-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-h5.cloud.test.env",
+      "format": "vite",
+      "profileId": "cloud.test",
+      "runtimeTarget": "browser",
+      "sha256": "777a96fbb370fa56a72dbfeb532048a015e4ee7becfaa8d540066c9e444380c3",
+      "surfaceId": "sdkwork-news-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-h5.standalone.demo.env",
+      "format": "vite",
+      "profileId": "standalone.demo",
+      "runtimeTarget": "browser",
+      "sha256": "b70da71cfe080abc8a2a3464f5b43d8c173d831a782a2d1e17808e3b2515a89b",
+      "surfaceId": "sdkwork-news-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-h5.standalone.development.env",
+      "format": "vite",
+      "profileId": "standalone.development",
+      "runtimeTarget": "browser",
+      "sha256": "0db38da6ff904ff00fb4ea473c0ba64395ae6827517ac89416cb0b2911d08327",
+      "surfaceId": "sdkwork-news-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-h5.standalone.production.env",
+      "format": "vite",
+      "profileId": "standalone.production",
+      "runtimeTarget": "browser",
+      "sha256": "cfba1a5384e7424240b3c7b55c7ffaba0425a665e5d9158dcf92ca5537f6b358",
+      "surfaceId": "sdkwork-news-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-h5.standalone.staging.env",
+      "format": "vite",
+      "profileId": "standalone.staging",
+      "runtimeTarget": "browser",
+      "sha256": "e63a16f45ba2577c25c25f37ea0a4d0ce88d34f06123fdf967ec8c9cb3109f6a",
+      "surfaceId": "sdkwork-news-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-h5.standalone.test.env",
+      "format": "vite",
+      "profileId": "standalone.test",
+      "runtimeTarget": "browser",
+      "sha256": "68c35ebad42131bd760ff6d236750cd386a48d804fe476326d679b2db5fcc351",
+      "surfaceId": "sdkwork-news-h5"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-mini-program.cloud.demo.json",
+      "format": "mini-program",
+      "profileId": "cloud.demo",
+      "runtimeTarget": "mini-program",
+      "sha256": "417b8ff6b3bf53bd45c1690f27085dd5b9ae31ac7899fce12a6a71c418eb3cce",
+      "surfaceId": "sdkwork-news-mini-program"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-mini-program.cloud.development.json",
+      "format": "mini-program",
+      "profileId": "cloud.development",
+      "runtimeTarget": "mini-program",
+      "sha256": "68c7e92582c574b6c7d1cddc7a0e915a00ed947cfe8bfe2e7da580c1b457f188",
+      "surfaceId": "sdkwork-news-mini-program"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-mini-program.cloud.production.json",
+      "format": "mini-program",
+      "profileId": "cloud.production",
+      "runtimeTarget": "mini-program",
+      "sha256": "e26e676ce003cf345e934db70f20aa687d655b8b3993b061e1fee4bc6f99ca96",
+      "surfaceId": "sdkwork-news-mini-program"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-mini-program.cloud.staging.json",
+      "format": "mini-program",
+      "profileId": "cloud.staging",
+      "runtimeTarget": "mini-program",
+      "sha256": "35d8f580db43294238b5faa8a1d62001c85b53dd95317eadb9cc7e0ac8057008",
+      "surfaceId": "sdkwork-news-mini-program"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-mini-program.cloud.test.json",
+      "format": "mini-program",
+      "profileId": "cloud.test",
+      "runtimeTarget": "mini-program",
+      "sha256": "51588a52ad63b7899b9c761e43bc6188e2c0bbef3ada2677bfb7edc0666f74c6",
+      "surfaceId": "sdkwork-news-mini-program"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-mini-program.standalone.demo.json",
+      "format": "mini-program",
+      "profileId": "standalone.demo",
+      "runtimeTarget": "mini-program",
+      "sha256": "c55d13501338377a60c314ad3bf36071bed4bd7f82cdff4a1c7ea04060f1791d",
+      "surfaceId": "sdkwork-news-mini-program"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-mini-program.standalone.development.json",
+      "format": "mini-program",
+      "profileId": "standalone.development",
+      "runtimeTarget": "mini-program",
+      "sha256": "b58f3c999c03a831c90b7bda3e6b42c1c37326ee1902e0e73f1b704c22e87986",
+      "surfaceId": "sdkwork-news-mini-program"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-mini-program.standalone.production.json",
+      "format": "mini-program",
+      "profileId": "standalone.production",
+      "runtimeTarget": "mini-program",
+      "sha256": "376527c542228f5cfd75ab85417aa6c92e49656cfe398a74038d6c974c81ea17",
+      "surfaceId": "sdkwork-news-mini-program"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-mini-program.standalone.staging.json",
+      "format": "mini-program",
+      "profileId": "standalone.staging",
+      "runtimeTarget": "mini-program",
+      "sha256": "f3b293e662f4a1ebc3af92174728f078aeaf28df6aaf0bbab284141fe585e5ef",
+      "surfaceId": "sdkwork-news-mini-program"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-mini-program.standalone.test.json",
+      "format": "mini-program",
+      "profileId": "standalone.test",
+      "runtimeTarget": "mini-program",
+      "sha256": "178b4695e446dd0d9bc1894c90b9bb68874895e547bb82a3e5af19000db1c6fe",
+      "surfaceId": "sdkwork-news-mini-program"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-pc.cloud.demo.env",
+      "format": "vite",
+      "profileId": "cloud.demo",
+      "runtimeTarget": "browser",
+      "sha256": "6168a0656dfcddfa0aac6107eb4904536ad03f7e8b8912cb6845eedbd66d8b04",
+      "surfaceId": "sdkwork-news-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-pc.cloud.development.env",
+      "format": "vite",
+      "profileId": "cloud.development",
+      "runtimeTarget": "browser",
+      "sha256": "53847c2d38028529cbe7d6729cab88661aadb195e3e436277126758b70151b87",
+      "surfaceId": "sdkwork-news-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-pc.cloud.production.env",
+      "format": "vite",
+      "profileId": "cloud.production",
+      "runtimeTarget": "browser",
+      "sha256": "1f3c163b5482566f118c5bfcf1741b832c9dffdb158f65aadcc66b014242284e",
+      "surfaceId": "sdkwork-news-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-pc.cloud.staging.env",
+      "format": "vite",
+      "profileId": "cloud.staging",
+      "runtimeTarget": "browser",
+      "sha256": "7dd149685c008a2d851cdb765654834455fcc1b923e0f60e0872fc492f924deb",
+      "surfaceId": "sdkwork-news-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-pc.cloud.test.env",
+      "format": "vite",
+      "profileId": "cloud.test",
+      "runtimeTarget": "browser",
+      "sha256": "20e79938c7c898db354ee674db30e548df5f8b8ec32aaf6d6b53fce111dc8930",
+      "surfaceId": "sdkwork-news-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-pc.standalone.demo.env",
+      "format": "vite",
+      "profileId": "standalone.demo",
+      "runtimeTarget": "browser",
+      "sha256": "e266854280d6f10f34122a0cb33dabda88ea7b93505ddf58f0209ce3eee44115",
+      "surfaceId": "sdkwork-news-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-pc.standalone.development.env",
+      "format": "vite",
+      "profileId": "standalone.development",
+      "runtimeTarget": "browser",
+      "sha256": "db0eddc42195f7072fb18d0a4fa5f5cc884fc86a6592d00a9c1349109d2b0544",
+      "surfaceId": "sdkwork-news-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-pc.standalone.production.env",
+      "format": "vite",
+      "profileId": "standalone.production",
+      "runtimeTarget": "browser",
+      "sha256": "f196e763cf84038f51a27c445735030021eb251b5dc9f32d061eef3a8bb007cc",
+      "surfaceId": "sdkwork-news-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-pc.standalone.staging.env",
+      "format": "vite",
+      "profileId": "standalone.staging",
+      "runtimeTarget": "browser",
+      "sha256": "5bb7e9fc66cdc8f22f3f4f57ee7ea1af8796fcdc68b7ac2e610838b8701db1c0",
+      "surfaceId": "sdkwork-news-pc"
+    },
+    {
+      "file": "aidaxuesheng.com.sdkwork-news-pc.standalone.test.env",
+      "format": "vite",
+      "profileId": "standalone.test",
+      "runtimeTarget": "browser",
+      "sha256": "8ef66dfdd57b085bba3cb12a8d9e15b95bc9b9efb7b5c6cda7fa7d6773f8a994",
+      "surfaceId": "sdkwork-news-pc"
+    }
+  ]
+}
