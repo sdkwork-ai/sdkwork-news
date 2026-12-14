@@ -4,8 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "dependencies": {
-    "@sdkwork/news-ai-store-service": "workspace:*",
-    "react": "catalog:"
+    "@sdkwork/news-ai-store-service": "workspace:*"
   },
   "exports": {
     ".": {
@@ -17,5 +16,8 @@
   "scripts": {
     "test": "vitest run apps/sdkwork-news-common/packages/sdkwork-news-ai-store-react/tests --root ../../../.. --config vitest.config.ts --configLoader native --pool vmThreads",
     "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
   }
 }

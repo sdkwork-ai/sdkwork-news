@@ -8,8 +8,7 @@
     "@sdkwork/news-account-service": "workspace:*",
     "@sdkwork/news-pc-settings": "workspace:*",
     "@sdkwork/news-settings": "workspace:*",
-    "lucide-react": "catalog:",
-    "react": "catalog:"
+    "lucide-react": "catalog:"
   },
   "exports": {
     ".": {
@@ -21,5 +20,8 @@
   "scripts": {
     "test": "vitest run apps/sdkwork-news-pc/packages/sdkwork-news-pc-account/tests --root ../../../.. --config vitest.config.ts --configLoader native --pool vmThreads",
     "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
   }
 }

@@ -6,6 +6,18 @@ settings:
 
 catalogs:
   default:
+    '@testing-library/dom':
+      specifier: 10.4.1
+      version: 10.4.1
+    '@testing-library/jest-dom':
+      specifier: ^7.0.1
+      version: 7.0.1
+    '@testing-library/react':
+      specifier: 16.3.2
+      version: 16.3.2
+    '@types/qrcode':
+      specifier: ^1.5.6
+      version: 1.5.6
     '@types/react':
       specifier: ^19.2.14
       version: 19.2.14
@@ -15,18 +27,30 @@ catalogs:
     '@vitejs/plugin-react':
       specifier: ^6.0.5
       version: 6.2.1
+    jsdom:
+      specifier: 29.1.1
+      version: 29.1.1
     lucide-react:
       specifier: ^1.31.0
       version: 1.67.0
+    qrcode:
+      specifier: ^1.5.4
+      version: 1.5.4
     react-router-dom:
       specifier: ^7.18.2
       version: 7.18.5
+    tsx:
+      specifier: ^4.23.12
+      version: 4.23.15
     typescript:
       specifier: ^6.0.2
       version: 6.0.3
     vite:
       specifier: ^8.0.3
       version: 8.1.5
+    vite-plugin-dts:
+      specifier: ^5.0.3
+      version: 5.1.2
     vitest:
       specifier: ^4.1.10
       version: 4.1.12
@@ -83,8 +107,36 @@ importers:
         specifier: ^4.1.2
         version: 4.1.8(@types/node@25.9.3)(jsdom@29.1.1)(vite@8.0.16(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15))
 
+  ../sdkwork-account/apps/sdkwork-account-common/packages/sdkwork-account-contracts: {}
+
+  ../sdkwork-account/apps/sdkwork-account-common/packages/sdkwork-account-sdk-ports: {}
+
+  ../sdkwork-account/apps/sdkwork-account-common/packages/sdkwork-account-service:
+    dependencies:
+      '@sdkwork/account-app-sdk':
+        specifier: workspace:*
+        version: link:../../../../sdks/sdkwork-account-app-sdk/sdkwork-account-app-sdk-typescript
+      '@sdkwork/account-backend-sdk':
+        specifier: workspace:*
+        version: link:../../../../sdks/sdkwork-account-backend-sdk/sdkwork-account-backend-sdk-typescript
+      '@sdkwork/account-contracts':
+        specifier: workspace:*
+        version: link:../sdkwork-account-contracts
+      '@sdkwork/account-sdk-ports':
+        specifier: workspace:*
+        version: link:../sdkwork-account-sdk-ports
+      '@sdkwork/sdk-common':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-sdk-commons/sdkwork-sdk-common-typescript
+      '@sdkwork/utils':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-utils/packages/sdkwork-utils-typescript
+
   ../sdkwork-account/apps/sdkwork-account-pc/packages/sdkwork-account-pc-admin-accounts:
     dependencies:
+      '@sdkwork/account-pc-core':
+        specifier: workspace:*
+        version: link:../sdkwork-account-pc-core
       lucide-react:
         specifier: 'catalog:'
         version: 1.67.0(@types/react@19.2.14)(react@19.2.4)
@@ -104,6 +156,33 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+
+  ../sdkwork-account/apps/sdkwork-account-pc/packages/sdkwork-account-pc-core:
+    dependencies:
+      '@sdkwork/account-service':
+        specifier: workspace:*
+        version: link:../../../sdkwork-account-common/packages/sdkwork-account-service
+      '@sdkwork/sdk-common':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-sdk-commons/sdkwork-sdk-common-typescript
+
+  ../sdkwork-account/sdks/sdkwork-account-app-sdk/sdkwork-account-app-sdk-typescript:
+    dependencies:
+      '@sdkwork/sdk-common':
+        specifier: workspace:*
+        version: link:../../../../sdkwork-sdk-commons/sdkwork-sdk-common-typescript
+      '@sdkwork/utils':
+        specifier: ^0.11.0
+        version: 0.11.0
+
+  ../sdkwork-account/sdks/sdkwork-account-backend-sdk/sdkwork-account-backend-sdk-typescript:
+    dependencies:
+      '@sdkwork/sdk-common':
+        specifier: workspace:*
+        version: link:../../../../sdkwork-sdk-commons/sdkwork-sdk-common-typescript
+      '@sdkwork/utils':
+        specifier: ^0.11.0
+        version: 0.11.0
 
   ../sdkwork-agents/sdks/sdkwork-agents-app-sdk/sdkwork-agents-app-sdk-typescript:
     dependencies:
@@ -139,9 +218,31 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
-  ../sdkwork-appbase/packages/common/system/sdkwork-settings-core: {}
+  ../sdkwork-appbase/packages/common/system/sdkwork-settings-core:
+    dependencies:
+      '@sdkwork/utils':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-utils/packages/sdkwork-utils-typescript
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@types/node@25.9.12)(jsdom@29.1.1)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15))
 
-  ../sdkwork-appbase/packages/mini-program/system/sdkwork-settings-mini-program: {}
+  ../sdkwork-appbase/packages/mini-program/system/sdkwork-settings-mini-program:
+    dependencies:
+      '@sdkwork/settings-core':
+        specifier: workspace:*
+        version: link:../../../common/system/sdkwork-settings-core
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@types/node@25.9.12)(jsdom@29.1.1)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15))
 
   ../sdkwork-appbase/packages/mobile-react/foundation/sdkwork-appbase-mobile-react:
     dependencies:
@@ -202,7 +303,24 @@ importers:
         specifier: 'catalog:'
         version: 19.2.14
 
-  ../sdkwork-appbase/packages/mobile-react/system/sdkwork-settings-mobile-react: {}
+  ../sdkwork-appbase/packages/mobile-react/system/sdkwork-settings-mobile-react:
+    dependencies:
+      '@sdkwork/settings-core':
+        specifier: workspace:*
+        version: link:../../../common/system/sdkwork-settings-core
+      react:
+        specifier: 19.2.4
+        version: 19.2.4
+      react-dom:
+        specifier: 19.2.4
+        version: 19.2.4(react@19.2.4)
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@types/node@25.9.12)(jsdom@29.1.1)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15))
 
   ../sdkwork-appbase/packages/pc-react/foundation/sdkwork-appbase-pc-react:
     dependencies:
@@ -263,7 +381,24 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.3)
 
-  ../sdkwork-appbase/packages/pc-react/system/sdkwork-settings-pc-react: {}
+  ../sdkwork-appbase/packages/pc-react/system/sdkwork-settings-pc-react:
+    dependencies:
+      '@sdkwork/settings-core':
+        specifier: workspace:*
+        version: link:../../../common/system/sdkwork-settings-core
+      '@sdkwork/utils':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-utils/packages/sdkwork-utils-typescript
+      react:
+        specifier: 19.2.4
+        version: 19.2.4
+      react-dom:
+        specifier: 19.2.4
+        version: 19.2.4(react@19.2.4)
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
 
   ../sdkwork-appbase/sdks/sdkwork-base-data-backend-sdk/sdkwork-base-data-backend-sdk-typescript:
     dependencies:
@@ -558,6 +693,9 @@ importers:
       '@sdkwork/iam-runtime':
         specifier: workspace:*
         version: link:../../../sdkwork-iam-common/packages/sdkwork-iam-runtime
+      '@sdkwork/iam-sdk-ports':
+        specifier: workspace:*
+        version: link:../../../sdkwork-iam-common/packages/sdkwork-iam-sdk-ports
       '@sdkwork/sdk-common':
         specifier: workspace:*
         version: link:../../../../../sdkwork-sdk-commons/sdkwork-sdk-common-typescript
@@ -593,6 +731,9 @@ importers:
         specifier: 19.2.4
         version: 19.2.4(react@19.2.4)
     devDependencies:
+      '@sdkwork/iam-sdk-ports':
+        specifier: workspace:*
+        version: link:../../../sdkwork-iam-common/packages/sdkwork-iam-sdk-ports
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.3
@@ -7973,7 +8114,7 @@ snapshots:
   css-tree@3.2.1:
     dependencies:
       mdn-data: 2.27.1
-      source-map-js: 1.2.1
+      source-map-js: 1.2.4
 
   css.escape@1.5.1: {}
 
@@ -9120,7 +9261,7 @@ snapshots:
     dependencies:
       '@jridgewell/remapping': 2.3.5
       acorn: 8.17.0
-      picomatch: 4.0.5
+      picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 
   uri-js@4.4.1:

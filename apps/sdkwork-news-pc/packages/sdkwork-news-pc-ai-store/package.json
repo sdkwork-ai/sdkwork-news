@@ -6,8 +6,7 @@
   "dependencies": {
     "@sdkwork/news-ai-store-react": "workspace:*",
     "@sdkwork/news-ai-store-service": "workspace:*",
-    "lucide-react": "catalog:",
-    "react": "catalog:"
+    "lucide-react": "catalog:"
   },
   "exports": {
     ".": {
@@ -19,5 +18,8 @@
   "scripts": {
     "test": "vitest run apps/sdkwork-news-pc/packages/sdkwork-news-pc-ai-store/tests --root ../../../.. --config vitest.config.ts --configLoader native --pool vmThreads",
     "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
   }
 }

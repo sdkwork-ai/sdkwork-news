@@ -52,11 +52,17 @@ packages:
   - "../sdkwork-appbase/packages/mobile-react/system/sdkwork-settings-mobile-react"
   - "../sdkwork-appbase/packages/mini-program/system/sdkwork-settings-mini-program"
   - "../sdkwork-app-topology"
+  - "../sdkwork-account/apps/sdkwork-account-pc/packages/sdkwork-account-pc-core"
+  - "../sdkwork-account/apps/sdkwork-account-common/packages/sdkwork-account-service"
+  - "../sdkwork-account/sdks/sdkwork-account-app-sdk/sdkwork-account-app-sdk-typescript"
+  - "../sdkwork-account/sdks/sdkwork-account-backend-sdk/sdkwork-account-backend-sdk-typescript"
+  - "../sdkwork-account/apps/sdkwork-account-common/packages/sdkwork-account-contracts"
+  - "../sdkwork-account/apps/sdkwork-account-common/packages/sdkwork-account-sdk-ports"
 
 catalog:
   "@tailwindcss/vite": ^4.3.3
-  react: ^19.2.8
-  react-dom: ^19.2.8
+  react: ^19.3.1
+  react-dom: ^19.3.1
   react-hook-form: ^7.85.0
   react-i18next: ^17.0.11
   i18next: ^26.3.6

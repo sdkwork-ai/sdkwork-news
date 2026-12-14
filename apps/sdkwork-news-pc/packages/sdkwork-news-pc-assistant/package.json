@@ -6,8 +6,7 @@
   "dependencies": {
     "@sdkwork/news-agent-contracts": "workspace:*",
     "@sdkwork/news-agent-service": "workspace:*",
-    "lucide-react": "catalog:",
-    "react": "catalog:"
+    "lucide-react": "catalog:"
   },
   "exports": {
     ".": {
@@ -15,5 +14,8 @@
       "import": "./src/index.tsx",
       "default": "./src/index.tsx"
     }
+  },
+  "peerDependencies": {
+    "react": "catalog:"
   }
 }
