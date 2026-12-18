@@ -12,19 +12,34 @@ use sqlx::Row;
 use super::{NewsPublishedItemQueryPort, PublishedNewsItem, PublishedNewsItemView};
 use crate::repository_port::{NewsRepositoryError, NewsRepositoryResult};
 
-/// Published news projection shared by the port and the open list route.
+/// Tenant-scoped published news projection for in-process callers.
 ///
-/// `$1` is the optional tenant filter (`NULL` = public cross-tenant read),
-/// `$2` is the row limit.
+/// `$1` is the caller's verified tenant and `$2` the row limit. The predicate
+/// is always bound: an absent tenant is never a cross-tenant wildcard.
 const PG_PUBLISHED_ITEMS_SQL: &str = r#"
 SELECT id, tenant_id, category_id, slug, title, summary, status, author_name,
        featured, priority, estimated_read_minutes, published_at, updated_at
 FROM news_item
-WHERE ($1::text IS NULL OR tenant_id = $1)
+WHERE tenant_id = $1
   AND status = 'published'
   AND archived_at IS NULL
 ORDER BY published_at DESC, priority ASC
 LIMIT $2
+"#;
+
+/// Anonymous open-surface projection.
+///
+/// The public news list is cross-tenant by contract and has no request tenant,
+/// so it carries no tenant predicate at all; it is never reachable from a
+/// tenant-scoped caller. `$1` is the row limit.
+const PG_PUBLIC_PUBLISHED_ITEMS_SQL: &str = r#"
+SELECT id, tenant_id, category_id, slug, title, summary, status, author_name,
+       featured, priority, estimated_read_minutes, published_at, updated_at
+FROM news_item
+WHERE status = 'published'
+  AND archived_at IS NULL
+ORDER BY published_at DESC, priority ASC
+LIMIT $1
 "#;
 
 fn repository_error(error: sqlx::Error) -> NewsRepositoryError {
@@ -56,7 +71,7 @@ fn view_from_row(row: &PgRow) -> PublishedNewsItemView {
 /// negative `LIMIT` and the port documents "no rows" as the clamp.
 async fn fetch_published_item_views(
     pool: &PgPool,
-    tenant_id: Option<&str>,
+    tenant_id: &str,
     limit: i64,
 ) -> NewsRepositoryResult<Vec<PublishedNewsItemView>> {
     if limit <= 0 {
@@ -71,6 +86,21 @@ async fn fetch_published_item_views(
     Ok(rows.iter().map(view_from_row).collect())
 }
 
+async fn fetch_public_published_item_views(
+    pool: &PgPool,
+    limit: i64,
+) -> NewsRepositoryResult<Vec<PublishedNewsItemView>> {
+    if limit <= 0 {
+        return Ok(Vec::new());
+    }
+    let rows = sqlx::query(PG_PUBLIC_PUBLISHED_ITEMS_SQL)
+        .bind(limit)
+        .fetch_all(pool)
+        .await
+        .map_err(repository_error)?;
+    Ok(rows.iter().map(view_from_row).collect())
+}
+
 #[async_trait]
 impl NewsPublishedItemQueryPort for PgPool {
     async fn list_published_items(
@@ -78,7 +108,7 @@ impl NewsPublishedItemQueryPort for PgPool {
         tenant_id: &str,
         limit: i64,
     ) -> NewsRepositoryResult<Vec<PublishedNewsItem>> {
-        let views = fetch_published_item_views(self, Some(tenant_id), limit).await?;
+        let views = fetch_published_item_views(self, tenant_id, limit).await?;
         Ok(views
             .into_iter()
             .map(|view| PublishedNewsItem {
@@ -97,18 +127,18 @@ impl NewsPublishedItemQueryPort for PgPool {
         &self,
         limit: i64,
     ) -> NewsRepositoryResult<Vec<PublishedNewsItemView>> {
-        fetch_published_item_views(self, None, limit).await
+        fetch_public_published_item_views(self, limit).await
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::PG_PUBLISHED_ITEMS_SQL;
+    use super::{PG_PUBLIC_PUBLISHED_ITEMS_SQL, PG_PUBLISHED_ITEMS_SQL};
 
     #[test]
-    fn published_projection_pins_the_required_predicates_and_order() {
+    fn tenant_projection_binds_the_verified_tenant_without_a_nullable_switch() {
         for fragment in [
-            "WHERE ($1::text IS NULL OR tenant_id = $1)",
+            "WHERE tenant_id = $1",
             "AND status = 'published'",
             "AND archived_at IS NULL",
             "ORDER BY published_at DESC, priority ASC",
@@ -119,5 +149,23 @@ mod tests {
                 "published projection lost `{fragment}`"
             );
         }
+        assert!(!PG_PUBLISHED_ITEMS_SQL.contains("IS NULL OR tenant_id"));
+    }
+
+    #[test]
+    fn public_projection_is_cross_tenant_without_a_scope_switch() {
+        for fragment in [
+            "WHERE status = 'published'",
+            "AND archived_at IS NULL",
+            "ORDER BY published_at DESC, priority ASC",
+            "LIMIT $1",
+        ] {
+            assert!(
+                PG_PUBLIC_PUBLISHED_ITEMS_SQL.contains(fragment),
+                "public projection lost `{fragment}`"
+            );
+        }
+        assert!(!PG_PUBLIC_PUBLISHED_ITEMS_SQL.contains("tenant_id ="));
+        assert!(!PG_PUBLIC_PUBLISHED_ITEMS_SQL.contains("IS NULL OR"));
     }
 }
