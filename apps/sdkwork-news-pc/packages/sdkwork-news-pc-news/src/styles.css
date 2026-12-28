@@ -761,6 +761,14 @@
   font-size: 8px;
 }
 
+.news-pc-follow > div > button.is-followed,
+.news-pc-article__byline > button.is-followed,
+.news-pc-brief > button.is-subscribed {
+  background: var(--nw-accent-soft);
+  border-color: var(--nw-accent-line);
+  color: var(--nw-accent);
+}
+
 .news-pc-follow > div > button {
   height: 24px;
   padding: 0 10px;
@@ -1297,6 +1305,26 @@
   margin-top: 12px;
   color: var(--nw-danger-strong);
   font-size: 10px;
+}
+
+.news-pc-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0 6px;
+}
+
+.news-pc-load-more button {
+  height: 36px;
+  padding: 0 18px;
+  border: 1px solid var(--nw-line);
+  border-radius: 18px;
+  background: var(--nw-surface);
+  color: var(--nw-ink-2);
+  font-size: 11px;
+}
+
+.news-pc-load-more button:disabled {
+  opacity: 0.45;
 }
 
 .is-spinning {

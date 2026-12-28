@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:sdkwork_news_flutter_mobile_commons/sdkwork_news_flutter_mobile_commons.dart';
 
 import '../controllers/account_controller.dart';
@@ -7,9 +9,16 @@ import 'account_detail_page.dart';
 import 'news_settings_page.dart';
 
 const Map<String, AccountDetailKind> _settingsActionKinds = {
+  'open-profile': AccountDetailKind.profile,
+  'open-account-security': AccountDetailKind.security,
   'open-devices': AccountDetailKind.devices,
   'open-subscription': AccountDetailKind.subscription,
   'open-usage': AccountDetailKind.usage,
+  'open-offline-downloads': AccountDetailKind.offline,
+  'open-help': AccountDetailKind.help,
+  'open-about': AccountDetailKind.about,
+  'open-terms': AccountDetailKind.about,
+  'open-privacy-policy': AccountDetailKind.about,
 };
 
 class AccountPage extends StatefulWidget {
@@ -19,6 +28,7 @@ class AccountPage extends StatefulWidget {
     this.locale = const Locale('zh', 'CN'),
     this.onLocaleChanged,
     this.onSecondaryPageChanged,
+    this.onSignOut,
     this.demoMode = false,
   });
 
@@ -26,6 +36,7 @@ class AccountPage extends StatefulWidget {
   final Locale locale;
   final ValueChanged<Locale>? onLocaleChanged;
   final ValueChanged<bool>? onSecondaryPageChanged;
+  final Future<void> Function()? onSignOut;
   final bool demoMode;
 
   @override
@@ -34,11 +45,46 @@ class AccountPage extends StatefulWidget {
 
 class _AccountPageState extends State<AccountPage> {
   AccountDetailKind? _selectedDetail;
+  bool _signingOut = false;
 
   @override
   void initState() {
     super.initState();
     widget.controller.initialize();
+  }
+
+  Future<void> _handleSignOut() async {
+    if (_signingOut) return;
+    setState(() => _signingOut = true);
+    try {
+      await widget.onSignOut?.call();
+    } finally {
+      if (mounted) setState(() => _signingOut = false);
+    }
+  }
+
+  void _handleSettingsAction(String action, NewsStrings strings) {
+    if (action == 'sign-out') {
+      unawaited(_handleSignOut());
+      return;
+    }
+    if (action == 'clear-cache') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(strings.text('account.cacheCleared'))),
+      );
+      return;
+    }
+    if (action == 'reset-settings') {
+      unawaited(widget.controller.resetSettings());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(strings.text('account.settingsReset'))),
+      );
+      return;
+    }
+    final kind = _settingsActionKinds[action];
+    if (kind != null) {
+      setState(() => _selectedDetail = kind);
+    }
   }
 
   void _openDetail(AccountDetailKind kind) {
@@ -68,12 +114,7 @@ class _AccountPageState extends State<AccountPage> {
           return NewsSettingsPage(
             controller: widget.controller,
             onBack: _closeDetail,
-            onAction: (action) {
-              final kind = _settingsActionKinds[action];
-              if (kind != null) {
-                setState(() => _selectedDetail = kind);
-              }
-            },
+            onAction: (action) => _handleSettingsAction(action, strings),
           );
         }
         if (_selectedDetail != null && profile != null) {
@@ -218,6 +259,15 @@ class _AccountPageState extends State<AccountPage> {
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 21),
+                            _AccountFooter(
+                              demoMode: widget.demoMode,
+                              onSignOut: widget.onSignOut == null
+                                  ? null
+                                  : () => unawaited(_handleSignOut()),
+                              signingOut: _signingOut,
+                              strings: strings,
+                            ),
                           ],
                         ),
                 ),
@@ -226,6 +276,60 @@ class _AccountPageState extends State<AccountPage> {
           ),
         );
       },
+    );
+  }
+}
+
+class _AccountFooter extends StatelessWidget {
+  const _AccountFooter({
+    required this.demoMode,
+    required this.onSignOut,
+    required this.signingOut,
+    required this.strings,
+  });
+
+  final bool demoMode;
+  final VoidCallback? onSignOut;
+  final bool signingOut;
+  final NewsStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final version = StringBuffer(strings.text('account.footerVersion'));
+    if (demoMode) version.write(strings.text('account.demoSuffix'));
+    return Container(
+      constraints: const BoxConstraints(minHeight: 68),
+      padding: const EdgeInsets.only(top: 12),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: NewsPalette.lineSoft)),
+      ),
+      child: Row(
+        children: [
+          TextButton.icon(
+            key: const ValueKey('account.signout'),
+            onPressed: onSignOut == null || signingOut ? null : onSignOut,
+            icon: const Icon(Icons.logout_rounded, size: 15),
+            label: Text(
+              signingOut
+                  ? strings.text('account.signingOut')
+                  : demoMode
+                      ? strings.text('account.signOutDemo')
+                      : strings.text('account.signOut'),
+            ),
+            style: TextButton.styleFrom(
+              foregroundColor: NewsPalette.dangerStrong,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(0, 34),
+              textStyle: const TextStyle(fontSize: 10),
+            ),
+          ),
+          const Spacer(),
+          Text(
+            version.toString(),
+            style: TextStyle(color: NewsPalette.muted, fontSize: 8),
+          ),
+        ],
+      ),
     );
   }
 }

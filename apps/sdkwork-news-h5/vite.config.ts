@@ -4,6 +4,11 @@ import { resolveViteEnvironment } from '../../../sdkwork-specs/tools/vite-runtim
 import { resolveBrowserDistOutDir } from '../../../sdkwork-specs/tools/browser-dist-layout.mjs';
 import { DEV_SERVER_WATCH_IGNORED, createDevApiProxy } from '../../tools/dev-server-config.mjs';
 import {
+  createNewsPerformanceHtmlPlugin,
+  createNewsPrecompressPlugin,
+  createNewsStaticChunkCycleGuardPlugin,
+} from '../../tools/news-browser-performance.mjs';
+import {
   createSdkworkCredentialEntryBootstrapVitePlugin,
   createSdkworkPublicApplicationAccessTokenVitePlugin,
 } from '@sdkwork/iam-credential-entry/vite';
@@ -23,6 +28,7 @@ export default defineConfig(({ mode }) => {
   // lifecycle carries (`IAM_CREDENTIAL_ENTRY_SPEC.md` section 4).
   const publicApplicationAccessToken =
     process.env.SDKWORK_ACCESS_TOKEN ?? env.SDKWORK_ACCESS_TOKEN;
+  const outDir = resolveBrowserDistOutDir(resolveViteEnvironment(undefined, process.env));
 
   return {
     plugins: [
@@ -46,10 +52,29 @@ export default defineConfig(({ mode }) => {
         repoRoot: path.resolve(__dirname, '../..'),
       }),
       react(),
+      createNewsPerformanceHtmlPlugin(),
+      createNewsStaticChunkCycleGuardPlugin(),
+      createNewsPrecompressPlugin(path.resolve(__dirname, outDir)),
     ],
     build: {
-      outDir: resolveBrowserDistOutDir(resolveViteEnvironment(undefined, process.env)),
+      outDir,
       emptyOutDir: true,
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            const normalizedId = id.replaceAll("\\", "/");
+            if (
+              normalizedId.includes("/node_modules/react/")
+              || normalizedId.includes("/node_modules/react-dom/")
+              || normalizedId.includes("/node_modules/scheduler/")
+              || normalizedId.includes("/node_modules/use-sync-external-store/")
+            ) {
+              return "vendor-react";
+            }
+            return undefined;
+          },
+        },
+      },
     },
     resolve: {
       dedupe: ["@sdkwork/sdk-common", "react", "react-dom"],

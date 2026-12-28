@@ -12,7 +12,7 @@
       bindtap="openProfile"
       aria-role="button"
       aria-label="个人资料"
-    >
+     hover-class="is-pressed" hover-stay-time="70">
       <view class="profile-row__avatar">{{initials}}</view>
       <view class="profile-row__copy">
         <text class="profile-row__name">本机读者</text>
@@ -31,7 +31,7 @@
         bindtap="onCardTap"
         aria-role="button"
         aria-label="{{item.label}} {{item.value}}"
-      >
+       hover-class="is-pressed" hover-stay-time="70">
         <text class="profile-card__label">{{item.label}}</text>
         <view class="profile-card__body">
           <text class="profile-card__value">{{item.value}}</text>
@@ -52,7 +52,7 @@
           bindtap="onRowTap"
           aria-role="button"
           aria-label="{{row.label}}"
-        >
+         hover-class="is-pressed" hover-stay-time="70">
           <view class="profile-group__icon">
             <view class="profile-group__icon-glyph"></view>
           </view>
@@ -66,7 +66,7 @@
     <view id="profile-interests" class="profile-section">
       <view class="profile-section__head">
         <text class="profile-section__title">我的兴趣</text>
-        <text class="profile-section__action" bindtap="onCardTap" data-id="search">去发现</text>
+        <text class="profile-section__action" bindtap="onCardTap" data-id="search" aria-role="button" aria-label="去发现" hover-class="is-pressed" hover-stay-time="70">去发现</text>
       </view>
       <view class="profile-chips">
         <view wx:for="{{interests}}" wx:key="*this" class="nw-chip"># {{item}}</view>
@@ -76,7 +76,7 @@
     <view id="profile-saved" class="profile-section">
       <view class="profile-section__head">
         <text class="profile-section__title">我的收藏</text>
-        <text wx:if="{{savedCount > 0}}" class="profile-section__action" bindtap="clearSaved">清空</text>
+        <text wx:if="{{savedCount > 0}}" class="profile-section__action" bindtap="clearSaved" aria-role="button" aria-label="清空收藏" hover-class="is-pressed" hover-stay-time="70">清空</text>
       </view>
 
       <view wx:if="{{savedItems.length === 0}}" class="profile-empty">
@@ -93,7 +93,7 @@
           bindtap="openArticle"
           aria-role="button"
           aria-label="阅读 {{item.title}}"
-        >
+         hover-class="is-pressed" hover-stay-time="70">
           <view class="nw-card__body">
             <view class="nw-card__meta">
               <text class="nw-card__category">{{item.categoryLabel}}</text>
@@ -111,15 +111,15 @@
             class="nw-card__thumb"
             src="{{item.image}}"
             mode="aspectFill"
+            lazy-load="{{true}}"
+            aria-hidden="true"
           />
         </view>
       </view>
     </view>
 
     <view wx:if="{{errorMessage}}" class="nw-inline-error profile-error" aria-role="alert">{{errorMessage}}</view>
-    <view class="profile-version">SDKWork 头条 {{version}}</view>
+    <view class="profile-version">SDKWork News {{version}}</view>
   </view>
-
-  <view class="nw-safe-bottom"></view>
   <view class="nw-tabbar-space"></view>
 </view>

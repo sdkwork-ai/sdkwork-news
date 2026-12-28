@@ -170,4 +170,46 @@ describe("NewsH5News production state", () => {
       name: "从信息流到智能体：新闻阅读正在发生结构性变化",
     })).toBeInTheDocument();
   });
+
+  it("loads the next feed page and surfaces favorite failures", async () => {
+    const service = createService();
+    service.listFeed = vi.fn()
+      .mockResolvedValueOnce({
+        hasMore: true,
+        items: [{
+          categoryId: "technology",
+          featured: false,
+          id: "item-1",
+          summary: "第一页",
+          tags: [],
+          title: "第一页新闻",
+        }],
+        nextCursor: "cursor-1",
+      })
+      .mockResolvedValueOnce({
+        hasMore: false,
+        items: [{
+          categoryId: "technology",
+          featured: false,
+          id: "item-2",
+          summary: "第二页",
+          tags: [],
+          title: "第二页新闻",
+        }],
+      });
+    service.setFavorite = vi.fn(async () => {
+      throw new Error("favorite failed");
+    });
+    render(<NewsH5News service={service} />);
+    expect(await screen.findByText("第一页新闻")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "加载更多" }));
+    expect(await screen.findByText("第二页新闻")).toBeInTheDocument();
+    expect(service.listFeed).toHaveBeenLastCalledWith(expect.objectContaining({
+      cursor: "cursor-1",
+      pageSize: 20,
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "收藏 第二页新闻" }));
+    expect(await screen.findByText("收藏失败，请重试")).toBeInTheDocument();
+  });
+
 });

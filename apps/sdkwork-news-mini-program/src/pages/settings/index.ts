@@ -12,12 +12,24 @@ import {
 import {
   applyNewsMiniProgramTheme,
   applyNewsThemeInput,
+  clearNewsMiniProgramCaches,
   createNewsMiniProgramSettingsStorage,
   releaseNewsMiniProgramTheme,
 } from "../../bootstrap/chrome.js";
 import { getNewsMiniProgramRuntime } from "../../bootstrap/runtime.js";
 
-interface SettingsPageData extends SdkworkMiniProgramSettingsModel {
+interface SettingsRowView extends SdkworkMiniProgramSettingsRow {
+  readonly optionIndex: number;
+}
+
+interface SettingsSectionView
+  extends Omit<NonNullable<SdkworkMiniProgramSettingsModel["activeSection"]>, "rows"> {
+  readonly rows: readonly SettingsRowView[];
+}
+
+interface SettingsPageData
+  extends Omit<SdkworkMiniProgramSettingsModel, "activeSection"> {
+  activeSection: SettingsSectionView | null;
   accentClass: string;
   statusBarHeight: number;
   themeClass: string;
@@ -49,7 +61,11 @@ interface SettingsPageConfig {
   onToggle(this: SettingsPageContext, event: SettingsEvent): void;
 }
 
-const EMPTY_MODEL: SdkworkMiniProgramSettingsModel = {
+type SettingsModelView = Omit<SdkworkMiniProgramSettingsModel, "activeSection"> & {
+  activeSection: SettingsSectionView | null;
+};
+
+const EMPTY_MODEL: SettingsModelView = {
   activeSection: null,
   activeSectionId: "",
   dirtyCount: 0,
@@ -62,10 +78,10 @@ const EMPTY_MODEL: SdkworkMiniProgramSettingsModel = {
 };
 
 /**
- * Sections that need a workflow the mini-program does not ship (IAM account
- * pages, subscription, device sessions, speech) are hidden instead of showing a
- * row that only toasts. H5 renders real pages for these (`§3.25`); the mini
- * program has no such routes, so the honest projection omits them.
+ * Sections and action rows that need a workflow the mini-program does not ship
+ * (IAM account pages, subscription, device sessions, speech, offline downloads,
+ * legal pages) are hidden instead of showing a dead row. Cache clearing and
+ * reset-to-default are real local workflows and stay visible.
  */
 const HIDDEN_GROUP_IDS: ReadonlySet<string> = new Set(["account"]);
 const HIDDEN_SECTION_IDS: ReadonlySet<string> = new Set([
@@ -73,13 +89,17 @@ const HIDDEN_SECTION_IDS: ReadonlySet<string> = new Set([
   "news-membership",
   "voice",
 ]);
+const SUPPORTED_ACTION_SETTING_IDS: ReadonlySet<string> = new Set([
+  "storage.clear-cache",
+  "advanced.reset",
+]);
 
 let bundle: NewsSettingsRuntimeBundle | undefined;
 let binding: SdkworkMiniProgramSettingsBinding | undefined;
 
 function projectVisibleModel(
   model: SdkworkMiniProgramSettingsModel,
-): SdkworkMiniProgramSettingsModel {
+): SettingsModelView {
   const navigation = model.navigation
     .filter((group) => !HIDDEN_GROUP_IDS.has(group.id))
     .map((group) => ({
@@ -87,15 +107,37 @@ function projectVisibleModel(
       items: group.items.filter((item) => !HIDDEN_SECTION_IDS.has(item.id)),
     }))
     .filter((group) => group.items.length > 0);
-  const activeSection = model.activeSection
+  const rawSection = model.activeSection
     && !HIDDEN_SECTION_IDS.has(model.activeSection.id)
     ? model.activeSection
     : null;
+  const activeSection = rawSection
+    ? {
+        ...rawSection,
+        rows: rawSection.rows
+          .filter(
+            (row) =>
+              row.kind !== "action"
+              || SUPPORTED_ACTION_SETTING_IDS.has(row.settingId),
+          )
+          .map((row) => ({
+            ...row,
+            optionIndex: Math.max(
+              0,
+              row.options.findIndex((option) => option.value === row.value),
+            ),
+          })),
+      }
+    : null;
   return {
-    ...model,
     activeSection,
     activeSectionId: activeSection?.id ?? "",
+    dirtyCount: model.dirtyCount,
     navigation,
+    query: model.query,
+    readOnly: model.readOnly,
+    savebarVisible: model.savebarVisible,
+    status: model.status,
     view: activeSection ? model.view : "list",
   };
 }
@@ -151,8 +193,23 @@ Page<SettingsPageConfig>({
     releaseNewsMiniProgramTheme(this);
   },
 
-  onAction(_event) {
-    void getNewsMiniProgramRuntime().host.showToast("该设置将在正式版本开放");
+  onAction(event) {
+    const settingId = event.currentTarget?.dataset?.settingId;
+    if (!settingId) {
+      return;
+    }
+    const runtime = getNewsMiniProgramRuntime();
+    if (settingId === "storage.clear-cache") {
+      clearNewsMiniProgramCaches();
+      void runtime.host.showToast("缓存已清空");
+      return;
+    }
+    if (settingId === "advanced.reset" && bundle) {
+      void bundle.runtime.reset().then(
+        () => runtime.host.showToast("已恢复默认设置"),
+        () => runtime.host.showToast("恢复默认设置失败"),
+      );
+    }
   },
 
   onBack() {

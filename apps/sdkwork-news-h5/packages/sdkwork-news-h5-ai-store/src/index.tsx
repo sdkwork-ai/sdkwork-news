@@ -130,7 +130,7 @@ function StoreEntry({
   const Icon = entry.kind === "product" ? Boxes : entry.kind === "skill" ? Wrench : PlugZap;
   return <article>
     <button aria-label={`查看 ${entry.name}`} className="news-h5-store__entry-main" onClick={onOpen} type="button">
-      <span className={`is-${entry.kind}`}>{entry.iconUrl ? <img alt="" src={entry.iconUrl} /> : <Icon size={19} />}</span>
+      <span className={`is-${entry.kind}`}>{entry.iconUrl ? <img alt="" src={entry.iconUrl} width={45} height={45} loading="lazy" decoding="async" /> : <Icon size={19} />}</span>
       <span><strong>{entry.name}</strong><small>{kindLabel(entry.kind)}</small><p>{entry.description || "暂无描述"}</p><footer>{entry.installCount && <span><Download size={11} />{entry.installCount}</span>}{entry.pricing && <span>{entry.pricing}</span>}{entry.transport && <span>{entry.transport}</span>}{entry.healthStatus && <span>{entry.healthStatus}</span>}</footer></span>
     </button>
     <EntryAction entry={entry} onInstallProduct={onInstallProduct} onOpenSkill={onOpenSkill} onUninstallProduct={onUninstallProduct} pending={pending} />
@@ -157,7 +157,7 @@ function StoreDetail({
     <header><button aria-label="返回 AI Store" onClick={onBack} type="button"><ArrowLeft size={20} /></button><strong>条目详情</strong><span /></header>
     <main>
       <section className="news-h5-store-detail__hero">
-        <span className={`is-${entry.kind}`}>{entry.iconUrl ? <img alt="" src={entry.iconUrl} /> : <Icon size={25} />}</span>
+        <span className={`is-${entry.kind}`}>{entry.iconUrl ? <img alt="" src={entry.iconUrl} width={58} height={58} decoding="async" /> : <Icon size={25} />}</span>
         <div><small>{kindLabel(entry.kind)}</small><h1>{entry.name}</h1><p>{entry.description || "暂无描述"}</p></div>
       </section>
       <dl>

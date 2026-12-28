@@ -1,6 +1,5 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { createNewsBrowserRuntime } from "@sdkwork/news-runtime";
 import {
   resolveNewsPcShellMessages,
   type NewsPcBootstrapMessages,
@@ -9,12 +8,18 @@ import App from "./App";
 import "./index.css";
 import "./theme.css";
 import { resolvePcInitialLocale } from "./bootstrap/locale";
-import { applyPcTheme, readInitialPcTheme } from "./theme";
+import {
+  applyPcFontSize,
+  applyPcTheme,
+  readInitialPcFontSize,
+  readInitialPcTheme,
+} from "./theme";
 
 const initialLocale = resolvePcInitialLocale();
 const startupMessages = resolveNewsPcShellMessages(initialLocale).boot;
 
 applyPcTheme(readInitialPcTheme(window.localStorage));
+applyPcFontSize(readInitialPcFontSize(window.localStorage));
 document.title = startupMessages.title;
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
@@ -27,6 +32,8 @@ root.render(
 
 async function bootstrap(): Promise<void> {
   try {
+    // Feature runtime stays outside the entry chunk; the shell paints first.
+    const { createNewsBrowserRuntime } = await import("@sdkwork/news-runtime");
     const runtime = await createNewsBrowserRuntime({
       environment: import.meta.env,
       platform: "WEB",

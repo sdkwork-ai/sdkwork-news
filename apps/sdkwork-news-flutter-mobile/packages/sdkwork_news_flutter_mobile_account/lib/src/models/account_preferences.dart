@@ -78,6 +78,7 @@ class AccountPreferences {
     this.historyItems = const <AccountContentItem>[],
     this.offlineItems = const <AccountContentItem>[],
     this.devices = const <AccountDevice>[],
+    this.extraSettings = const <String, Object?>{},
   });
 
   const AccountPreferences.demo()
@@ -104,6 +105,8 @@ class AccountPreferences {
   final List<AccountContentItem> historyItems;
   final List<AccountContentItem> offlineItems;
   final List<AccountDevice> devices;
+  /// Additional shared-settings values (font size, voice, advanced, ...).
+  final Map<String, Object?> extraSettings;
 
   AccountPreferences copyWith({
     String? localeTag,
@@ -121,6 +124,7 @@ class AccountPreferences {
     List<AccountContentItem>? historyItems,
     List<AccountContentItem>? offlineItems,
     List<AccountDevice>? devices,
+    Map<String, Object?>? extraSettings,
   }) =>
       AccountPreferences(
         localeTag: localeTag ?? this.localeTag,
@@ -138,6 +142,7 @@ class AccountPreferences {
         historyItems: List.unmodifiable(historyItems ?? this.historyItems),
         offlineItems: List.unmodifiable(offlineItems ?? this.offlineItems),
         devices: List.unmodifiable(devices ?? this.devices),
+        extraSettings: Map.unmodifiable(extraSettings ?? this.extraSettings),
       );
 
   factory AccountPreferences.fromJson(Map<String, dynamic> json) =>
@@ -160,6 +165,7 @@ class AccountPreferences {
         historyItems: _items(json['historyItems'], const []),
         offlineItems: _items(json['offlineItems'], const []),
         devices: _devices(json['devices']),
+        extraSettings: _extraSettings(json['extraSettings']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -178,7 +184,17 @@ class AccountPreferences {
         'historyItems': historyItems.map((item) => item.toJson()).toList(),
         'offlineItems': offlineItems.map((item) => item.toJson()).toList(),
         'devices': devices.map((device) => device.toJson()).toList(),
+        if (extraSettings.isNotEmpty) 'extraSettings': extraSettings,
       };
+}
+
+Map<String, Object?> _extraSettings(dynamic value) {
+  if (value is! Map) return const <String, Object?>{};
+  return Map.unmodifiable(<String, Object?>{
+    for (final entry in value.entries)
+      if (entry.key is String && entry.value != null)
+        entry.key as String: entry.value,
+  });
 }
 
 List<AccountContentItem> _items(

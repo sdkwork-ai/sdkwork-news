@@ -43,3 +43,20 @@ class AiStorePageResult {
   final bool hasMore;
   final String? nextCursor;
 }
+
+/// One installable version of a Skill published to the AI Store.
+class AiStoreSkillArtifact {
+  const AiStoreSkillArtifact({
+    required this.id,
+    required this.version,
+    required this.invocationKind,
+    this.status = 'published',
+  });
+
+  final String id;
+  final String version;
+  final String invocationKind;
+  final String status;
+
+  bool get published => status == 'published';
+}

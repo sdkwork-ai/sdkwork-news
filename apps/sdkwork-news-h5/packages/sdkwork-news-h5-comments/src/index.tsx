@@ -175,7 +175,7 @@ function CommentRow({
     <article className="news-h5-comment">
       <span className="news-h5-comments__avatar">
         {comment.authorAvatarUrl
-          ? <img src={comment.authorAvatarUrl} alt="" />
+          ? <img src={comment.authorAvatarUrl} alt="" width={30} height={30} loading="lazy" decoding="async" />
           : comment.authorName.slice(0, 1)}
       </span>
       <div className="news-h5-comment__body">

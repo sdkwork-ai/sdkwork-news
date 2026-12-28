@@ -347,7 +347,13 @@ button::after {
   transition: opacity 0.15s ease;
 }
 
-.tap:active {
+.tap:active,
+.tap.is-pressed {
+  opacity: 0.72;
+}
+
+.nw-btn-primary.is-pressed,
+.nw-state__action.is-pressed {
   opacity: 0.72;
 }
 
@@ -424,8 +430,13 @@ button::after {
   color: var(--nw-ink);
 }
 
-.nw-icon-button:active {
+.nw-icon-button:active,
+.nw-icon-button.is-pressed {
   background: var(--nw-surface-sunken);
+}
+
+.nw-icon-button.is-disabled {
+  opacity: 0.45;
 }
 
 .nw-header {
@@ -624,7 +635,8 @@ button::after {
   white-space: nowrap;
 }
 
-.nw-chip:active {
+.nw-chip:active,
+.nw-chip.is-pressed {
   border-color: var(--nw-line-strong);
   background: var(--nw-accent-soft);
   color: var(--nw-accent);
@@ -669,16 +681,53 @@ button::after {
   transform: rotate(45deg);
 }
 
-.nw-i-search--large {
-  width: 18px;
-  height: 18px;
+.nw-i-search--appbar {
+  width: 20px;
+  height: 20px;
   border-width: 2px;
 }
 
-.nw-i-search--large::after {
-  right: -6px;
+.nw-i-search--appbar::after {
+  right: -5px;
   bottom: -3px;
   width: 9px;
+  height: 2px;
+}
+
+.nw-i-search--form {
+  width: 17px;
+  height: 17px;
+  border-width: 2px;
+}
+
+.nw-i-search--form::after {
+  right: -5px;
+  bottom: -3px;
+  width: 8px;
+  height: 2px;
+}
+
+.nw-i-search--large {
+  width: 23px;
+  height: 23px;
+  border-width: 2.4px;
+}
+
+.nw-i-search--large::after {
+  right: -7px;
+  bottom: -3px;
+  width: 11px;
+  height: 2.4px;
+}
+
+.nw-i-close--appbar {
+  width: 20px;
+  height: 20px;
+}
+
+.nw-i-close--appbar::before,
+.nw-i-close--appbar::after {
+  top: 9px;
   height: 2px;
 }
 
@@ -756,11 +805,97 @@ button::after {
 
 .nw-i-flame {
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
   border-radius: 50% 50% 50% 0;
   background: currentColor;
   transform: rotate(-45deg);
+}
+
+.nw-i-flame--hero {
+  width: 12px;
+  height: 12px;
+}
+
+.nw-i-flame--ranking {
+  width: 14px;
+  height: 14px;
+}
+
+.nw-i-message {
+  position: relative;
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  border: 1.7px solid currentColor;
+  border-radius: 50%;
+  color: var(--nw-accent);
+}
+
+.nw-i-message::after {
+  position: absolute;
+  bottom: -3px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-bottom: 1.7px solid currentColor;
+  border-left: 1.7px solid currentColor;
+  background: var(--nw-bg);
+  content: "";
+  transform: rotate(-35deg);
+}
+
+.nw-i-thumb {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: currentColor;
+}
+
+.nw-i-thumb::before {
+  position: absolute;
+  top: 6px;
+  left: 1px;
+  width: 5px;
+  height: 8px;
+  border: 1.6px solid currentColor;
+  border-radius: 2px;
+  content: "";
+}
+
+.nw-i-thumb::after {
+  position: absolute;
+  top: 2px;
+  left: 7px;
+  width: 7px;
+  height: 8px;
+  border: 1.6px solid currentColor;
+  border-radius: 4px 4px 2px 2px;
+  content: "";
+  transform: rotate(-18deg);
+}
+
+.nw-i-thumb--down {
+  transform: rotate(180deg);
+}
+
+.nw-i-send {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  flex: 0 0 auto;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 12px solid currentColor;
+  transform: rotate(-18deg);
+}
+
+.nw-placeholder {
+  color: var(--nw-subtle);
 }
 
 /* ------------------------------------------------------------------ */
@@ -847,7 +982,8 @@ button::after {
   border-bottom: 0;
 }
 
-.nw-card:active {
+.nw-card:active,
+.nw-card.is-pressed {
   background: var(--nw-surface-soft);
 }
 
@@ -943,6 +1079,10 @@ button::after {
   color: var(--nw-muted);
 }
 
+.nw-card__fav.is-pressed {
+  background: var(--nw-surface-sunken);
+}
+
 .nw-card__fav.is-saved {
   color: var(--nw-accent);
 }
@@ -1018,7 +1158,7 @@ button::after {
 .nw-ranking__mark {
   flex: 0 0 auto;
   color: var(--nw-accent);
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1;
 }
 
@@ -1084,6 +1224,29 @@ button::after {
   animation: nw-spin 0.9s linear infinite;
 }
 
-.nw-tap-dim:active {
+.nw-tap-dim:active,
+.nw-tap-dim.is-pressed {
   opacity: 0.72;
+}
+
+.feed-hero.is-pressed .feed-hero__image {
+  transform: scale(1.02);
+}
+
+.nw-card__reason {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-spin,
+  .nw-live__dot {
+    animation: none;
+  }
+
+  .tap,
+  .nw-icon-button,
+  .nw-card,
+  .feed-hero__image {
+    transition: none;
+  }
 }

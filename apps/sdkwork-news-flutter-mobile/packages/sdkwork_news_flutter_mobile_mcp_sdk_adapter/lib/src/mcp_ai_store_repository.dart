@@ -55,7 +55,7 @@ class SdkworkMcpCatalogGateway implements McpCatalogGateway {
     int pageSize = 20,
     String? query,
   }) async {
-    final response = await _client.mcp.listServers(
+    final response = await _client.mcp.serversList(
       null,
       pageSize.clamp(1, 200),
       cursor,
@@ -134,6 +134,24 @@ class McpAiStoreRepository implements AiStoreRepository {
         const AiStoreCapabilityUnavailable(
           AiStoreKind.mcp,
           'uninstallation',
+        ),
+      );
+
+  @override
+  Future<List<AiStoreSkillArtifact>> listSkillArtifacts(String entryId) =>
+      Future.error(
+        const AiStoreCapabilityUnavailable(
+          AiStoreKind.mcp,
+          'skill version listing',
+        ),
+      );
+
+  @override
+  Future<void> installSkillArtifact(String entryId, String artifactId) =>
+      Future.error(
+        const AiStoreCapabilityUnavailable(
+          AiStoreKind.mcp,
+          'skill installation',
         ),
       );
 }

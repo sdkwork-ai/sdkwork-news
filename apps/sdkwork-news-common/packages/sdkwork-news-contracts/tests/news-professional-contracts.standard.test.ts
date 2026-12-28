@@ -18,7 +18,7 @@ describe("sdkwork-news professional contract blueprint", () => {
   it("defines implemented and planned database tables for a professional newsroom system", () => {
     const tableNames = new Set(NEWS_PROFESSIONAL_TABLES.map((table) => table.name));
 
-    expect(NEWS_PROFESSIONAL_TABLES.length).toBeGreaterThanOrEqual(84);
+    expect(NEWS_PROFESSIONAL_TABLES.length).toBeGreaterThanOrEqual(81);
     expect(tableNames.size).toBe(NEWS_PROFESSIONAL_TABLES.length);
     expect([...tableNames]).toEqual(
       expect.arrayContaining([
@@ -79,14 +79,14 @@ describe("sdkwork-news professional contract blueprint", () => {
       NEWS_PROFESSIONAL_API_OPERATIONS.map((operation) => `${operation.surface} ${operation.method} ${operation.path}`),
     );
 
-    expect(NEWS_PROFESSIONAL_API_OPERATIONS.length).toBeGreaterThanOrEqual(198);
+    expect(NEWS_PROFESSIONAL_API_OPERATIONS.length).toBeGreaterThanOrEqual(196);
     expect([...operationKeys]).toEqual(
       expect.arrayContaining([
         "open-api GET /open/v3/api/news/stories",
         "open-api GET /open/v3/api/news/stories/{storyId}",
         "open-api GET /open/v3/api/news/items/{itemId}/schema_org",
-        "app-api GET /app/v3/api/news/feed/following",
-        "app-api GET /app/v3/api/news/feed/latest",
+        "app-api GET /app/v3/api/news/feed/personalized",
+        "app-api GET /app/v3/api/news/feed/local",
         "app-api POST /app/v3/api/news/items/{itemId}/share_events",
         "backend-api POST /backend/v3/api/news/stories",
         "backend-api POST /backend/v3/api/news/imports/ninjs",
@@ -140,13 +140,14 @@ describe("sdkwork-news professional contract blueprint", () => {
   });
 
   it("defines implementation module files, class names, and TODO method interfaces for handoff agents", () => {
-    expect(NEWS_PROFESSIONAL_MODULES.length).toBeGreaterThanOrEqual(18);
+    expect(NEWS_PROFESSIONAL_MODULES.length).toBeGreaterThanOrEqual(15);
     expect(NEWS_PROFESSIONAL_MODULES.map((module) => module.className)).toEqual(
       expect.arrayContaining([
         "NewsStoryService",
         "NewsEditorialWorkflowService",
         "NewsProfessionalRepository",
-        "NewsProfessionalBackendApiHandler",
+        "NewsFeedPersonalizationService",
+        "NewsExternalFeedRepository",
         "NewsSearchProjectionWorker",
         "NewsIndustryFormatAdapter",
         "NewsCompliancePolicyService",

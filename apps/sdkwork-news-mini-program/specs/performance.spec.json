@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../sdkwork-specs/schemas/sdkwork.performance.spec.schema.v1.json",
+  "schemaVersion": 1,
+  "applicationCode": "sdkwork-news-mini-program",
+  "entries": [
+    {
+      "id": "mini-program-root-package",
+      "kind": "mini-program-package",
+      "pageClass": "mini-program",
+      "runtimeTargets": [
+        "mini-program",
+        "mp-weixin"
+      ],
+      "lazyBoundaries": [
+        "pages/feed/index",
+        "pages/ranking/index",
+        "pages/topics/index",
+        "pages/profile/index",
+        "pages/settings/index",
+        "pages/search/index",
+        "subpackages/news/pages/article/index"
+      ],
+      "gateCommand": "pnpm --dir apps/sdkwork-news-mini-program test",
+      "evidence": [
+        "Each tab page compiles into the platform page graph and loads on navigation; article detail lives in the subpackages/news subpackage.",
+        "src/app.json enables lazyCodeLoading=requiredComponents so unused component code is not evaluated at startup.",
+        "scripts/verify-config.mjs and tests/regression-guards.test.mjs verify route, tab, host, and interaction boundaries."
+      ]
+    }
+  ]
+}

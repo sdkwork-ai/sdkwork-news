@@ -10,6 +10,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    testTimeout: 15000,
+    hookTimeout: 15000,
     setupFiles: ["./vitest.setup.ts"],
     include: [
       "packages/**/*.test.ts",

@@ -34,6 +34,7 @@ Search documentation for old path or crate names before completing structure mig
 
 - [Development quality evidence and release blockers](quality/README.md)
 - [Flutter conversion record](quality/flutter/CONVERSION_RECORD.md)
+- [2026-12-28 full-client alignment regression](quality/parity/REGRESSION_2026-12-28.md)
 
 ## Canon Documents
 

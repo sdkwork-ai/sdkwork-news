@@ -7,6 +7,7 @@ export interface NewsFeedCardView {
   readonly image?: string;
   readonly publishedLabel: string;
   readonly readLabel: string;
+  readonly reason?: string;
   readonly readMinutes?: number;
   readonly source: string;
   readonly summary: string;
@@ -63,8 +64,9 @@ export function toFeedCardView(item: NewsItem): NewsFeedCardView {
     id: item.id,
     ...(item.image ? { image: item.image } : {}),
     publishedLabel: item.publishedLabel,
-    readLabel: `${item.readMinutes ?? 3} 分钟`,
+    readLabel: item.readMinutes ? `${item.readMinutes} 分钟` : "",
     ...(item.readMinutes ? { readMinutes: item.readMinutes } : {}),
+    ...(item.reason ? { reason: item.reason } : {}),
     source: item.source,
     summary: item.summary,
     title: item.title,

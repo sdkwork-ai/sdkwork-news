@@ -11,6 +11,10 @@ abstract interface class AiStoreRepository {
   Future<void> install(String entryId);
 
   Future<void> uninstall(String entryId);
+
+  Future<List<AiStoreSkillArtifact>> listSkillArtifacts(String entryId);
+
+  Future<void> installSkillArtifact(String entryId, String artifactId);
 }
 
 class AiStoreCapabilityUnavailable implements Exception {
@@ -51,6 +55,24 @@ class UnavailableAiStoreRepository implements AiStoreRepository {
           'uninstallation',
         ),
       );
+
+  @override
+  Future<List<AiStoreSkillArtifact>> listSkillArtifacts(String entryId) =>
+      Future.error(
+        const AiStoreCapabilityUnavailable(
+          AiStoreKind.skill,
+          'skill version listing',
+        ),
+      );
+
+  @override
+  Future<void> installSkillArtifact(String entryId, String artifactId) =>
+      Future.error(
+        const AiStoreCapabilityUnavailable(
+          AiStoreKind.skill,
+          'skill installation',
+        ),
+      );
 }
 
 class DemoAiStoreRepository implements AiStoreRepository {
@@ -85,6 +107,32 @@ class DemoAiStoreRepository implements AiStoreRepository {
 
   @override
   Future<void> uninstall(String entryId) async {}
+
+  @override
+  Future<List<AiStoreSkillArtifact>> listSkillArtifacts(String entryId) async {
+    if (entryId != 'financial-reader' && entryId != 'policy-tracker') {
+      return const <AiStoreSkillArtifact>[];
+    }
+    return <AiStoreSkillArtifact>[
+      AiStoreSkillArtifact(
+        id: '$entryId-1.4.0',
+        version: '1.4.0',
+        invocationKind: 'API 调用',
+      ),
+      AiStoreSkillArtifact(
+        id: '$entryId-1.3.2',
+        version: '1.3.2',
+        invocationKind: 'API 调用',
+      ),
+    ];
+  }
+
+  @override
+  Future<void> installSkillArtifact(String entryId, String artifactId) async {
+    if (entryId.isEmpty || artifactId.isEmpty) {
+      throw StateError('Invalid Skill artifact');
+    }
+  }
 }
 
 const demoAiStoreEntries = <AiStoreEntry>[

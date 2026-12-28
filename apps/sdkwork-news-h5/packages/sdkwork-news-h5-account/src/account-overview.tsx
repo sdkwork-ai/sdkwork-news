@@ -44,7 +44,7 @@ export function NewsH5AccountOverview({
     <header><h1>我的</h1></header>
     <main>
       <button className="news-h5-profile" onClick={() => onOpen("profile")} type="button">
-        <span>{profile.avatarUrl ? <img alt="" src={profile.avatarUrl} /> : initials(displayName)}</span>
+        <span>{profile.avatarUrl ? <img alt="" src={profile.avatarUrl} width={56} height={56} decoding="async" /> : initials(displayName)}</span>
         <div><h2>{displayName}</h2><p>{profile.email ?? profile.username ?? "未提供联系信息"}</p><small>{demoMode ? "演示身份" : "SDKWork IAM"}</small></div>
         <ChevronRight size={18} />
       </button>

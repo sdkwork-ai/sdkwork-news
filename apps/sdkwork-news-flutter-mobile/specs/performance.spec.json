@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../sdkwork-specs/schemas/sdkwork.performance.spec.schema.v1.json",
+  "schemaVersion": 1,
+  "applicationCode": "news-flutter-mobile",
+  "entries": [
+    {
+      "id": "flutter-mobile-routes",
+      "kind": "flutter-route",
+      "pageClass": "native-mobile",
+      "runtimeTargets": [
+        "flutter-android",
+        "flutter-ios",
+        "flutter-web"
+      ],
+      "lazyBoundaries": [
+        "news feed and detail routes",
+        "assistant inbox, conversation, and schedule routes",
+        "AI Store catalog, detail, and Skill version sheet",
+        "account overview, detail, and settings routes"
+      ],
+      "gateCommand": "flutter analyze --no-pub && flutter test --no-pub",
+      "evidence": [
+        "The shell constructs only the active tab page and mounts secondary pages on route selection; test/widget_test.dart verifies the tab and secondary-page lifecycle.",
+        "Release builds use AOT compilation, --tree-shake-icons, and split debug info; long lists use lazy builders and bounded page loads.",
+        "flutter analyze --no-pub reports no issues and flutter test --no-pub covers the widget and controller contracts."
+      ]
+    }
+  ]
+}

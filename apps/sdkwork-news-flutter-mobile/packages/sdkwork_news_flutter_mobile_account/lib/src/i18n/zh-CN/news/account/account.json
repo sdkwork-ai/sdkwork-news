@@ -115,5 +115,15 @@
   "account.about.privacy": "隐私政策",
   "account.about.terms": "用户协议",
   "account.about.licenses": "开源许可",
-  "account.about.view": "查看清单"
+  "account.about.view": "查看清单",
+  "account.signOut": "退出登录",
+  "account.signingOut": "正在退出",
+  "account.signOutDemo": "退出演示账户",
+  "account.footerVersion": "SDKWork News 0.1.0",
+  "account.demoSuffix": " · 演示环境",
+  "account.cacheCleared": "缓存已清理",
+  "account.settingsReset": "已恢复默认设置",
+  "auth.demoSignedOut": "演示账户已退出",
+  "auth.demoSignedOutHint": "本机偏好与内容数据仍保留",
+  "auth.reenterDemo": "重新进入演示账户"
 }

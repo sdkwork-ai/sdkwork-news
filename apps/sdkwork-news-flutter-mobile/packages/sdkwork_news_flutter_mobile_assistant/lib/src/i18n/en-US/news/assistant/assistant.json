@@ -79,5 +79,11 @@
   "assistant.attachNews": "Reference a news story",
   "assistant.attachNewsPrompt": "Analyze this news story in context: ",
   "assistant.attachLink": "Add a web link",
-  "assistant.attachLinkPrompt": "Read and analyze this link: "
+  "assistant.attachLinkPrompt": "Read and analyze this link: ",
+  "assistant.timezone": "Schedule timezone",
+  "assistant.scheduleIssue.duplicate": "Daily briefings cannot use the same time twice",
+  "assistant.scheduleIssue.monthlyDay": "Monthly day must be between 1 and 28",
+  "assistant.scheduleIssue.empty": "Enable at least one reading task",
+  "assistant.scheduleIssue.timezone": "Choose a valid timezone",
+  "assistant.scheduleIssue.weekdays": "Select at least one weekday"
 }

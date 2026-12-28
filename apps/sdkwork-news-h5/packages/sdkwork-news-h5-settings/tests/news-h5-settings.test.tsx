@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { NewsH5Settings } from "../src/index.ts";
@@ -58,5 +58,26 @@ describe("NewsH5Settings", () => {
     fireEvent.click(await screen.findByText("账户安全"));
     fireEvent.click(await screen.findByText("登录设备"));
     expect(onAction).toHaveBeenCalledWith("open-devices");
+  });
+
+  it("shows visible feedback after clearing the local cache", async () => {
+    render(<NewsH5Settings onBack={() => undefined} storage={createStorage()} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /存储/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /清除缓存/ }));
+
+    expect((await screen.findByRole("status")).textContent).toContain("缓存已清空");
+  });
+
+  it("applies the base font-size preference to the document root", async () => {
+    render(<NewsH5Settings onBack={() => undefined} storage={createStorage()} />);
+
+    fireEvent.click(await screen.findByText("外观"));
+    fireEvent.click(await screen.findByRole("button", { name: "字体大小" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "大" }));
+
+    await waitFor(() => {
+      expect(document.documentElement.dataset.newsFontSize).toBe("large");
+    });
   });
 });

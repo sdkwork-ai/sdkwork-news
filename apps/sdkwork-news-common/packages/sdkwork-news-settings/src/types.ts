@@ -15,6 +15,8 @@ export type NewsSettingsAccent =
 
 export type NewsSettingsLanguage = "en-US" | "zh-CN";
 
+export type NewsSettingsFontSize = "small" | "medium" | "large";
+
 export interface NewsSettingsTheme {
   readonly accent: NewsSettingsAccent;
   readonly appearance: NewsSettingsAppearance;

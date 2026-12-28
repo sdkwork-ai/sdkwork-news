@@ -1,10 +1,14 @@
+import type { NewsH5AccountStorage } from "@sdkwork/news-h5-account";
 import {
   resolveNewsH5Theme,
   type NewsH5Accent,
-  type NewsH5AccountStorage,
   type NewsH5Theme,
-} from "@sdkwork/news-h5-account";
-import { readNewsSettingsTheme } from "@sdkwork/news-settings";
+} from "@sdkwork/news-h5-account/theme";
+import {
+  readNewsSettingsFontSize,
+  readNewsSettingsTheme,
+  type NewsSettingsFontSize,
+} from "@sdkwork/news-settings";
 
 const ACCENTS: readonly NewsH5Accent[] = ["blue", "cyan", "violet", "emerald", "amber"];
 
@@ -23,6 +27,18 @@ export function readInitialH5Theme(storage?: NewsH5AccountStorage): NewsH5Theme 
       ? theme
       : stored.appearance,
   };
+}
+
+/** Reads the persisted base font-size preference for boot-time painting. */
+export function readInitialH5FontSize(
+  storage?: NewsH5AccountStorage,
+): NewsSettingsFontSize {
+  return readNewsSettingsFontSize(storage ?? window.localStorage);
+}
+
+/** Applies the base font-size preference before React paints the first frame. */
+export function applyH5FontSize(fontSize: NewsSettingsFontSize): void {
+  document.documentElement.dataset.newsFontSize = fontSize;
 }
 
 /** Applies the resolved theme before React paints the first frame. */

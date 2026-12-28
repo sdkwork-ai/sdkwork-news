@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdkwork_news_flutter_mobile/app.dart';
@@ -104,8 +104,9 @@ void main() {
         supportedLocales: NewsStrings.supportedLocales,
         localizationsDelegates: const [
           NewsStringsDelegate(_testLocaleFragments),
-          GlobalMaterialLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate, // ignore: deprecated_member_use
           GlobalWidgetsLocalizations.delegate,
+          // ignore: deprecated_member_use
           GlobalCupertinoLocalizations.delegate,
         ],
         home: NewsMobileShell(
@@ -267,6 +268,58 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
+  testWidgets('selects a Skill version from the installer sheet',
+      (tester) async {
+    final runtime = NewsRuntime.demo();
+    await tester.pumpWidget(NewsApp(runtime: runtime));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.explore_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skills').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Financial Reader').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('store.detail.selectVersion')));
+    await tester.pumpAndSettle();
+    expect(find.text('选择 Skill 版本'), findsOneWidget);
+    expect(find.text('1.4.0'), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(
+        const ValueKey('store.skillSheet.artifact.financial-reader-1.4.0'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      runtime.storeController!.installedIds,
+      contains('financial-reader'),
+    );
+    expect(find.byKey(const ValueKey('store.skillSheet')), findsNothing);
+    expect(
+        find.byKey(const ValueKey('store.detail.installed')), findsOneWidget);
+  });
+
+  testWidgets('applies the persisted appearance font-size preference',
+      (tester) async {
+    final runtime = NewsRuntime.demo();
+    await runtime.accountController!.initialize();
+    await runtime.accountController!.updatePreferences(
+      (current) => current.copyWith(
+        extraSettings: const <String, Object?>{
+          'appearance.font-size': 'large',
+        },
+      ),
+    );
+    await tester.pumpWidget(NewsApp(runtime: runtime));
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(NavigationBar).first);
+    expect(MediaQuery.textScalerOf(context).scale(10), closeTo(11.5, 0.01));
+  });
+
   testWidgets('opens account settings, persists a toggle, and hides tabs',
       (tester) async {
     final runtime = NewsRuntime.demo();
@@ -377,6 +430,32 @@ void main() {
       ['央行', '国务院'],
     );
   });
+
+  testWidgets('signs out from the account footer and re-enters demo mode',
+      (tester) async {
+    final runtime = NewsRuntime.demo();
+    await tester.pumpWidget(NewsApp(runtime: runtime));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('我的'));
+    await tester.pumpAndSettle();
+    final signOut = find.byKey(const ValueKey('account.signout'));
+    await tester.scrollUntilVisible(
+      signOut,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('SDKWork News 0.1.0'), findsOneWidget);
+    await tester.tap(signOut);
+    await tester.pumpAndSettle();
+
+    expect(find.text('演示账户已退出'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('auth.action')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
 }
 
 class _TestApp extends StatelessWidget {
@@ -390,8 +469,9 @@ class _TestApp extends StatelessWidget {
         supportedLocales: NewsStrings.supportedLocales,
         localizationsDelegates: const [
           NewsStringsDelegate(_testLocaleFragments),
-          GlobalMaterialLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate, // ignore: deprecated_member_use
           GlobalWidgetsLocalizations.delegate,
+          // ignore: deprecated_member_use
           GlobalCupertinoLocalizations.delegate,
         ],
         home: Scaffold(body: child),

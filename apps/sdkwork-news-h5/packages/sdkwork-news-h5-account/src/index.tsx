@@ -51,9 +51,12 @@ const SETTINGS_ACTION_PAGES: Readonly<Record<string, NewsH5AccountPage>> = {
   "open-account-security": "security",
   "open-devices": "devices",
   "open-help": "help",
+  "open-offline-downloads": "offline",
+  "open-privacy-policy": "about",
   "open-profile": "profile",
   "open-saved": "saved",
   "open-subscription": "subscription",
+  "open-terms": "about",
   "open-usage": "usage",
 };
 

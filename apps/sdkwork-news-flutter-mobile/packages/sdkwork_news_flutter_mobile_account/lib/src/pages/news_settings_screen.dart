@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:flutter/services.dart';
 import 'package:sdkwork_news_flutter_mobile_commons/sdkwork_news_flutter_mobile_commons.dart';
 import 'package:sdkwork_settings_flutter/sdkwork_settings_flutter.dart';
@@ -768,9 +768,8 @@ class _NewsSettingsScreenState extends State<NewsSettingsScreen> {
         enabled: !readOnly,
         toggled: value,
         label: row.title,
-        onTap: readOnly
-            ? null
-            : () => _controller.update(row.setting.id, !value),
+        onTap:
+            readOnly ? null : () => _controller.update(row.setting.id, !value),
         child: InkWell(
           onTap: readOnly
               ? null
@@ -1178,8 +1177,11 @@ class NewsSettingsToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 150);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
+      duration: duration,
       curve: Curves.ease,
       width: 44,
       height: 26,
@@ -1189,7 +1191,7 @@ class NewsSettingsToggle extends StatelessWidget {
         borderRadius: BorderRadius.circular(NewsRadii.full),
       ),
       child: AnimatedAlign(
-        duration: const Duration(milliseconds: 150),
+        duration: duration,
         curve: Curves.ease,
         alignment: value ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(

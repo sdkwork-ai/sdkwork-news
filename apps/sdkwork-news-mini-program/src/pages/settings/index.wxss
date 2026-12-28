@@ -27,7 +27,8 @@
   color: var(--nw-ink);
 }
 
-.settings-header__back:active {
+.settings-header__back:active,
+.settings-header__back.is-pressed {
   background: var(--nw-surface-sunken);
 }
 
@@ -108,7 +109,8 @@
   border-bottom: 0;
 }
 
-.settings-nav:active {
+.settings-nav:active,
+.settings-nav.is-pressed {
   background: var(--nw-surface-hover);
 }
 
@@ -128,6 +130,35 @@
   height: 11px;
   border: 1.6px solid var(--nw-accent);
   border-radius: 3px;
+}
+
+.settings-nav__glyph--book {
+  border-radius: 2px 6px 6px 2px;
+}
+
+.settings-nav__glyph--bell {
+  border-radius: 6px 6px 2px 2px;
+}
+
+.settings-nav__glyph--lock {
+  border-radius: 3px 3px 1px 1px;
+  border-top-width: 3px;
+}
+
+.settings-nav__glyph--sun {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.settings-nav__glyph--globe {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.settings-nav__glyph--info {
+  border-radius: 50%;
 }
 
 .settings-nav__copy {
@@ -186,6 +217,22 @@
   border-bottom: 0;
 }
 
+.settings-row.is-dirty {
+  background: linear-gradient(90deg, var(--nw-accent-glow-soft), transparent);
+}
+
+.settings-row--action {
+  min-height: 54px;
+}
+
+.settings-row--action.is-pressed {
+  background: var(--nw-surface-hover);
+}
+
+.settings-row--action.is-disabled {
+  opacity: 0.45;
+}
+
 .settings-row__copy {
   display: flex;
   min-width: 0;
@@ -216,6 +263,10 @@
   align-items: center;
   gap: 4px;
   max-width: 55%;
+}
+
+.settings-row__choice.is-pressed {
+  opacity: 0.72;
 }
 
 .settings-row__value {
@@ -251,6 +302,10 @@
 
 .settings-toggle.is-disabled {
   opacity: 0.45;
+}
+
+.settings-toggle.is-pressed {
+  opacity: 0.72;
 }
 
 .settings-toggle__knob {
@@ -318,6 +373,11 @@
 
 .settings-savebar__save.is-disabled {
   opacity: 0.55;
+}
+
+.settings-savebar__discard.is-pressed,
+.settings-savebar__save.is-pressed {
+  opacity: 0.72;
 }
 
 .settings-savebar-space {

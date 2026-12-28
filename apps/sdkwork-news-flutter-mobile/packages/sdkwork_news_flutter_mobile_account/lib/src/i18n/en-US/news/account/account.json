@@ -115,5 +115,15 @@
   "account.about.privacy": "Privacy policy",
   "account.about.terms": "Terms of service",
   "account.about.licenses": "Open-source licenses",
-  "account.about.view": "View list"
+  "account.about.view": "View list",
+  "account.signOut": "Sign out",
+  "account.signingOut": "Signing out",
+  "account.signOutDemo": "Exit demo account",
+  "account.footerVersion": "SDKWork News 0.1.0",
+  "account.demoSuffix": " · Demo",
+  "account.cacheCleared": "Cache cleared",
+  "account.settingsReset": "Settings reset to defaults",
+  "auth.demoSignedOut": "Demo account signed out",
+  "auth.demoSignedOutHint": "Local preferences and content are kept on this device",
+  "auth.reenterDemo": "Re-enter demo account"
 }

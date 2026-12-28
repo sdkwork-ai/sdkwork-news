@@ -109,4 +109,84 @@ class AiStoreController extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  AiStoreSkillInstallerStatus skillInstallerStatus =
+      AiStoreSkillInstallerStatus.closed;
+  AiStoreEntry? skillInstallerEntry;
+  List<AiStoreSkillArtifact> skillArtifacts = const [];
+  String? installingArtifactId;
+
+  Future<void> openSkillInstaller(AiStoreEntry entry) async {
+    if (entry.kind != AiStoreKind.skill || !entry.installable) {
+      return;
+    }
+    skillInstallerEntry = entry;
+    skillInstallerStatus = AiStoreSkillInstallerStatus.loading;
+    skillArtifacts = const [];
+    installingArtifactId = null;
+    notifyListeners();
+    try {
+      final artifacts = await _repository.listSkillArtifacts(entry.id);
+      if (skillInstallerEntry?.id != entry.id ||
+          skillInstallerStatus != AiStoreSkillInstallerStatus.loading) {
+        return;
+      }
+      skillArtifacts = List.unmodifiable(artifacts);
+      skillInstallerStatus = AiStoreSkillInstallerStatus.ready;
+    } catch (_) {
+      if (skillInstallerEntry?.id != entry.id) {
+        return;
+      }
+      skillInstallerStatus = AiStoreSkillInstallerStatus.error;
+    }
+    notifyListeners();
+  }
+
+  void closeSkillInstaller() {
+    if (skillInstallerStatus == AiStoreSkillInstallerStatus.closed) {
+      return;
+    }
+    skillInstallerStatus = AiStoreSkillInstallerStatus.closed;
+    skillInstallerEntry = null;
+    skillArtifacts = const [];
+    installingArtifactId = null;
+    notifyListeners();
+  }
+
+  Future<void> installSkillArtifact(AiStoreSkillArtifact artifact) async {
+    final entry = skillInstallerEntry;
+    if (entry == null ||
+        !artifact.published ||
+        skillInstallerStatus == AiStoreSkillInstallerStatus.installing) {
+      return;
+    }
+    skillInstallerStatus = AiStoreSkillInstallerStatus.installing;
+    installingArtifactId = artifact.id;
+    busyIds = Set.unmodifiable({...busyIds, entry.id});
+    notifyListeners();
+    try {
+      await _repository.installSkillArtifact(entry.id, artifact.id);
+      installedIds = Set.unmodifiable({...installedIds, entry.id});
+      errorMessage = null;
+      skillInstallerStatus = AiStoreSkillInstallerStatus.closed;
+      skillInstallerEntry = null;
+      skillArtifacts = const [];
+      installingArtifactId = null;
+    } catch (error) {
+      errorMessage = '$error';
+      skillInstallerStatus = AiStoreSkillInstallerStatus.ready;
+      installingArtifactId = null;
+    } finally {
+      busyIds = Set.unmodifiable({...busyIds}..remove(entry.id));
+    }
+    notifyListeners();
+  }
+}
+
+enum AiStoreSkillInstallerStatus {
+  closed,
+  loading,
+  ready,
+  error,
+  installing,
 }

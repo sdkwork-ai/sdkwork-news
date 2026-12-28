@@ -51,6 +51,28 @@ export function createNewsMiniProgramSettingsStorage(): typeof settingsStorage {
   return settingsStorage;
 }
 
+const NEWS_CACHE_STORAGE_PREFIX = "sdkwork.news.cache.";
+
+/**
+ * Removes only News cache-namespace entries; preferences, saved items, and
+ * account state stay intact when the visitor clears the cache.
+ */
+export function clearNewsMiniProgramCaches(): void {
+  try {
+    const info = wx.getStorageInfoSync?.();
+    if (!info) {
+      return;
+    }
+    for (const key of info.keys) {
+      if (key.startsWith(NEWS_CACHE_STORAGE_PREFIX)) {
+        wx.removeStorageSync(key);
+      }
+    }
+  } catch {
+    // Storage can be unavailable; callers still show confirmation feedback.
+  }
+}
+
 const themeTargets = new Set<NewsThemeTarget>();
 let themeListenerAttached = false;
 

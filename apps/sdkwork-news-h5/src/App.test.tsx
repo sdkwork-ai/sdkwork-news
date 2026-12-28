@@ -20,10 +20,10 @@ describe("News H5 shell navigation", () => {
     renderApp();
 
     expect(screen.getByRole("navigation", { name: "主导航" })).toBeTruthy();
-    expect(screen.getByRole("navigation", { name: "新闻分类" })).toBeTruthy();
+    expect(await screen.findByRole("navigation", { name: "新闻分类" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "助手" }));
-    fireEvent.click(screen.getByRole("button", { name: /市场雷达/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /市场雷达/ }));
 
     await waitFor(() => {
       expect(screen.queryByRole("navigation", { name: "主导航" })).toBeNull();
@@ -38,7 +38,7 @@ describe("News H5 shell navigation", () => {
   it("hides the tab bar on news details and restores it on back", async () => {
     renderApp();
 
-    fireEvent.click(screen.getByRole("button", {
+    fireEvent.click(await screen.findByRole("button", {
       name: "阅读 从信息流到智能体：新闻阅读正在发生结构性变化",
     }));
 
@@ -62,7 +62,7 @@ describe("News H5 shell navigation", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "我的" }));
     expect(screen.getByRole("navigation", { name: "主导航" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /设置/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /设置/ }));
 
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "设置" })).toBeTruthy();

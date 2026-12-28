@@ -79,5 +79,11 @@
   "assistant.attachNews": "引用一条新闻",
   "assistant.attachNewsPrompt": "请结合这条新闻进行分析：",
   "assistant.attachLink": "添加网页链接",
-  "assistant.attachLinkPrompt": "请阅读并分析这个链接："
+  "assistant.attachLinkPrompt": "请阅读并分析这个链接：",
+  "assistant.timezone": "调度时区",
+  "assistant.scheduleIssue.duplicate": "每日简报不能设置重复时段",
+  "assistant.scheduleIssue.monthlyDay": "月度日期需在 1 至 28 日之间",
+  "assistant.scheduleIssue.empty": "请至少启用一个阅读任务",
+  "assistant.scheduleIssue.timezone": "请选择有效的时区",
+  "assistant.scheduleIssue.weekdays": "请至少选择一个每周执行日期"
 }

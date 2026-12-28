@@ -2,6 +2,36 @@
  * Bind the shared appbase settings center to the News design tokens so the
  * settings surfaces follow data-news-theme instead of the component defaults.
  */
+.news-settings-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  z-index: 80;
+  max-width: calc(100vw - 48px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--nw-ink);
+  color: var(--nw-bg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+  animation: news-settings-toast-in 0.18s ease-out;
+}
+
+@keyframes news-settings-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
 .sdk-settings {
   --sdk-color-surface-canvas: var(--nw-bg);
   --sdk-color-surface-panel: var(--nw-surface);

@@ -9,12 +9,13 @@
     aria-role="button"
     aria-label="{{item.label}}"
     aria-current="{{index === selected ? 'page' : ''}}"
-  >
+   hover-class="is-pressed" hover-stay-time="70">
     <view class="tabbar__icon">
       <image
         class="tabbar__image"
         src="{{index === selected ? item.selectedIconPath : item.iconPath}}"
         mode="aspectFit"
+        aria-hidden="true"
       />
     </view>
     <text class="tabbar__label">{{item.label}}</text>

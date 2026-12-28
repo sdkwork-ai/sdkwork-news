@@ -1,6 +1,5 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { createNewsBrowserRuntime } from "@sdkwork/news-runtime";
 import {
   resolveNewsH5ShellMessages,
   type NewsH5BootstrapMessages,
@@ -9,12 +8,18 @@ import App from "./App";
 import "./styles.css";
 import "./theme.css";
 import { resolveH5InitialLocale } from "./bootstrap/locale";
-import { applyH5Theme, readInitialH5Theme } from "./theme";
+import {
+  applyH5FontSize,
+  applyH5Theme,
+  readInitialH5FontSize,
+  readInitialH5Theme,
+} from "./theme";
 
 const initialLocale = resolveH5InitialLocale();
 const startupMessages = resolveNewsH5ShellMessages(initialLocale).boot;
 
 applyH5Theme(readInitialH5Theme(window.localStorage));
+applyH5FontSize(readInitialH5FontSize(window.localStorage));
 document.title = startupMessages.title;
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
@@ -27,6 +32,8 @@ root.render(
 
 async function bootstrap(): Promise<void> {
   try {
+    // Feature runtime stays outside the entry chunk; the shell paints first.
+    const { createNewsBrowserRuntime } = await import("@sdkwork/news-runtime");
     const runtime = await createNewsBrowserRuntime({
       environment: import.meta.env,
       platform: "H5",

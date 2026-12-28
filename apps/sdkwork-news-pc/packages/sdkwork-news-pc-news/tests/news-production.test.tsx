@@ -95,6 +95,33 @@ describe("NewsPcNews production state", () => {
     expect(screen.queryByRole("heading", { level: 3, name: "AI Agent 开始进入企业核心工作流，评估标准正在改变" })).not.toBeInTheDocument();
   });
 
+  it("toggles briefing subscription and author follow actions", () => {
+    render(<NewsPcNews demoMode />);
+
+    const briefing = screen.getByRole("button", { name: "订阅每日简报" });
+    expect(briefing.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(briefing);
+    const subscribed = screen.getByRole("button", { name: "已订阅每日简报" });
+    expect(subscribed.getAttribute("aria-pressed")).toBe("true");
+
+    const [followButton] = screen.getAllByRole("button", { name: "关注" });
+    expect(followButton).toBeTruthy();
+    if (!followButton) {
+      return;
+    }
+    fireEvent.click(followButton);
+    const followed = screen.getAllByRole("button", { name: "已关注" });
+    expect(followed.length).toBeGreaterThan(0);
+    expect(followed[0]?.getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "阅读 AI Agent 开始进入企业核心工作流，评估标准正在改变",
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "关注" }));
+    expect(screen.getByRole("button", { name: "已关注" }).getAttribute("aria-pressed"))
+      .toBe("true");
+  });
+
   it("opens a showcase story detail and returns to the feed", () => {
     render(<NewsPcNews demoMode />);
 
@@ -141,4 +168,61 @@ describe("NewsPcNews production state", () => {
       name: "从信息流到智能体：新闻阅读正在发生结构性变化",
     })).toBeInTheDocument();
   });
+
+  it("does not fabricate reading time when the item has none", async () => {
+    const service = createService();
+    render(<NewsPcNews service={service} />);
+
+    expect(await screen.findByText("真实 SDK 新闻")).toBeInTheDocument();
+    expect(screen.queryByText("4 分钟")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "阅读 真实 SDK 新闻" }));
+    expect(await screen.findByRole("heading", {
+      level: 1,
+      name: "真实 SDK 新闻",
+    })).toBeInTheDocument();
+    expect(screen.queryByText("4 分钟")).not.toBeInTheDocument();
+  });
+
+  it("loads the next feed page and surfaces trending failures", async () => {
+    const service = createService();
+    service.listFeed = vi.fn()
+      .mockResolvedValueOnce({
+        hasMore: true,
+        items: [{
+          categoryId: "technology",
+          featured: false,
+          id: "item-1",
+          summary: "第一页",
+          tags: [],
+          title: "第一页新闻",
+        }],
+        nextCursor: "cursor-1",
+      })
+      .mockResolvedValueOnce({
+        hasMore: false,
+        items: [{
+          categoryId: "technology",
+          featured: false,
+          id: "item-2",
+          summary: "第二页",
+          tags: [],
+          title: "第二页新闻",
+        }],
+      });
+    service.listTrending = vi.fn(async () => {
+      throw new Error("trending failed");
+    });
+    render(<NewsPcNews service={service} />);
+    expect(await screen.findByText("第一页新闻")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "加载更多" }));
+    expect(await screen.findByText("第二页新闻")).toBeInTheDocument();
+    expect(service.listFeed).toHaveBeenLastCalledWith(expect.objectContaining({
+      cursor: "cursor-1",
+      pageSize: 20,
+    }));
+    fireEvent.click(screen.getByRole("button", { name: /热榜/u }));
+    expect(await screen.findByText("实时热榜暂不可用")).toBeInTheDocument();
+  });
+
 });

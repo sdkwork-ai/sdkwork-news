@@ -30,6 +30,7 @@ export interface NewsItem {
   readonly image?: string;
   readonly publishedLabel: string;
   readonly readMinutes?: number;
+  readonly reason?: string;
   readonly source: string;
   readonly summary: string;
   readonly tags: readonly string[];

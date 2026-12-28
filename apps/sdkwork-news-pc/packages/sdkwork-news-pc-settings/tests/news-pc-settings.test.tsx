@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { NewsPcSettings } from "../src/index.ts";
@@ -64,5 +64,26 @@ describe("NewsPcSettings", () => {
     });
 
     expect(onLanguageChange).toHaveBeenCalledWith("en-US", { explicit: true });
+  });
+
+  it("shows visible feedback after clearing the local cache", async () => {
+    render(<NewsPcSettings storage={createStorage()} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /存储/ }));
+    const clear = await screen.findByRole("button", { name: /清除缓存/ });
+    fireEvent.click(within(clear).getByText("清除缓存"));
+
+    expect((await screen.findByRole("status")).textContent).toContain("缓存已清空");
+  });
+
+  it("applies the base font-size preference to the document root", async () => {
+    render(<NewsPcSettings storage={createStorage()} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /外观/ }));
+    fireEvent.click(await screen.findByRole("radio", { name: "大" }));
+
+    await waitFor(() => {
+      expect(document.documentElement.dataset.newsFontSize).toBe("large");
+    });
   });
 });

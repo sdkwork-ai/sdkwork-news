@@ -92,7 +92,7 @@ export function NewsH5ScheduleSheet({ agent, onClose, onSave }: NewsH5ScheduleSh
       <div className="news-h5-sheet news-h5-sheet--schedule">
         <header>
           <div><strong>助手设置</strong><p>{name.trim() || agent.name} · 资料与阅读调度</p></div>
-          <button onClick={onClose} type="button" title="关闭"><X size={19} /></button>
+          <button onClick={onClose} type="button" title="关闭" aria-label="关闭"><X size={19} /></button>
         </header>
 
         <div className="news-h5-schedule-body">

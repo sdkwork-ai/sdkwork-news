@@ -158,10 +158,15 @@ function NewsPcLive({
   return (
     <NewsPcHome
       activeChannelId={controller.activeChannelId}
+      canLoadMore={controller.canLoadMore}
       channels={channels}
+      channelsError={controller.channelsError}
       favoriteItemIds={controller.favoriteItemIds}
       favoritePendingItemIds={controller.favoritePendingItemIds}
       items={controller.items.map((item, index) => toViewItem(item, index))}
+      loadingMore={controller.loadingMore}
+      mutationError={controller.mutationError}
+      onLoadMore={() => void controller.loadMore()}
       onChannel={(channelId) => {
         setShowRanking(false);
         controller.selectChannel(channelId);
@@ -182,6 +187,7 @@ function NewsPcLive({
       trending={controller.trendingItems.map((item, index) =>
         toViewItem(item, index),
       )}
+      trendingError={controller.trendingError}
     />
   );
 }
@@ -308,7 +314,9 @@ function NewsPcDemo({
 
 interface PcHomeProps {
   activeChannelId?: string;
+  canLoadMore?: boolean;
   channels: readonly NewsFeedChannel[];
+  channelsError?: string;
   favoriteItemIds: ReadonlySet<string>;
   favoritePendingItemIds: ReadonlySet<string>;
   items: readonly PcViewItem[];
@@ -318,6 +326,9 @@ interface PcHomeProps {
   onRetry(): void;
   onSearch(value: string): void;
   onSearchChange(value: string): void;
+  loadingMore?: boolean;
+  mutationError?: string;
+  onLoadMore?(): void;
   onShowRanking(): void;
   onSubmitSearch?(event: FormEvent<HTMLFormElement>): void;
   onToggleFavorite(itemId: string): void;
@@ -326,16 +337,22 @@ interface PcHomeProps {
   showRanking: boolean;
   status: NewsFeedStatus;
   trending: readonly PcViewItem[];
+  trendingError?: string;
 }
 
 function NewsPcHome({
   activeChannelId,
+  canLoadMore = false,
   channels,
+  channelsError,
   favoriteItemIds,
   favoritePendingItemIds,
   items,
   lead,
+  loadingMore = false,
+  mutationError,
   onChannel,
+  onLoadMore,
   onOpenArticle,
   onRetry,
   onSearch,
@@ -348,7 +365,23 @@ function NewsPcHome({
   showRanking,
   status,
   trending,
+  trendingError,
 }: PcHomeProps) {
+  const [briefingSubscribed, setBriefingSubscribed] = useState(false);
+  const [followedAccounts, setFollowedAccounts] = useState<ReadonlySet<string>>(
+    () => new Set<string>(),
+  );
+  const toggleFollowedAccount = (name: string) => {
+    setFollowedAccounts((current) => {
+      const next = new Set(current);
+      if (next.has(name)) {
+        next.delete(name);
+      } else {
+        next.add(name);
+      }
+      return next;
+    });
+  };
   const hero = lead ?? (!activeChannelId && !query && items.length > 1
     ? items.find((item) => item.featured) ?? items[0]
     : undefined);
@@ -403,6 +436,7 @@ function NewsPcHome({
 
       <nav aria-label="新闻分类" className="news-pc-channels">
         <button
+          aria-current={!activeChannelId && !query ? "page" : undefined}
           className={!activeChannelId && !query ? "is-active" : ""}
           onClick={() => onChannel(undefined)}
           type="button"
@@ -429,13 +463,25 @@ function NewsPcHome({
         </button>
       </nav>
 
+      {channelsError && (
+        <p className="news-pc-command-error" role="status">{channelsError}</p>
+      )}
+      {mutationError && (
+        <p className="news-pc-command-error" role="alert">{mutationError}</p>
+      )}
+
       <div className="news-pc-layout">
         <main>
           {showRanking ? (
-            <NewsPcRanking
-              items={trending.length > 0 ? trending : items}
-              onBack={onShowRanking}
-            />
+            <>
+              <NewsPcRanking
+                items={trending.length > 0 ? trending : items}
+                onBack={onShowRanking}
+              />
+              {trendingError && (
+                <p className="news-pc-command-error" role="status">{trendingError}</p>
+              )}
+            </>
           ) : (
             <>
               <NewsPcState onRetry={onRetry} status={status} />
@@ -514,6 +560,13 @@ function NewsPcHome({
                   )}
                 </section>
               )}
+              {status === "ready" && (canLoadMore || loadingMore) && (
+                <div className="news-pc-load-more">
+                  <button disabled={loadingMore} onClick={() => onLoadMore?.()} type="button">
+                    {loadingMore ? "加载中…" : "加载更多"}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </main>
@@ -539,6 +592,9 @@ function NewsPcHome({
                 <li className="is-empty">热榜正在聚合</li>
               )}
             </ol>
+            {!showRanking && trendingError && (
+              <p className="news-pc-command-error" role="status">{trendingError}</p>
+            )}
           </section>
 
           <section className="news-pc-brief">
@@ -549,21 +605,41 @@ function NewsPcHome({
               <li>财经：资金面与政策信号博弈</li>
               <li>国际：供应链区域化继续</li>
             </ul>
-            <button type="button"><span>订阅每日简报</span><ChevronRight size={14} /></button>
+            <button
+              aria-pressed={briefingSubscribed}
+              className={briefingSubscribed ? "is-subscribed" : undefined}
+              onClick={() => setBriefingSubscribed((current) => !current)}
+              type="button"
+            >
+              <span>{briefingSubscribed ? "已订阅每日简报" : "订阅每日简报"}</span>
+              <ChevronRight size={14} />
+            </button>
           </section>
 
           <section className="news-pc-follow">
             <header><span>编辑推荐关注</span></header>
-            <div>
-              <span className="news-pc-follow__avatar">研</span>
-              <div><strong>SDKWork 研究院</strong><small>12.8 万人关注</small></div>
-              <button type="button">关注</button>
-            </div>
-            <div>
-              <span className="news-pc-follow__avatar is-blue">财</span>
-              <div><strong>第一财经</strong><small>86.4 万人关注</small></div>
-              <button type="button">关注</button>
-            </div>
+            {[
+              { avatar: "研", className: "", followers: "12.8 万人关注", name: "SDKWork 研究院" },
+              { avatar: "财", className: "is-blue", followers: "86.4 万人关注", name: "第一财经" },
+            ].map((account) => {
+              const followed = followedAccounts.has(account.name);
+              return (
+                <div key={account.name}>
+                  <span className={`news-pc-follow__avatar ${account.className}`.trim()}>
+                    {account.avatar}
+                  </span>
+                  <div><strong>{account.name}</strong><small>{account.followers}</small></div>
+                  <button
+                    aria-pressed={followed}
+                    className={followed ? "is-followed" : undefined}
+                    onClick={() => toggleFollowedAccount(account.name)}
+                    type="button"
+                  >
+                    {followed ? "已关注" : "关注"}
+                  </button>
+                </div>
+              );
+            })}
           </section>
         </aside>
       </div>
@@ -587,7 +663,14 @@ function HeroStory({ item, onOpen }: { item: PcViewItem; onOpen(): void }) {
       tabIndex={0}
     >
       {item.image ? (
-        <img src={item.image} alt="" />
+        <img
+          src={item.image}
+          alt=""
+          width={640}
+          height={360}
+          decoding="async"
+          fetchPriority="high"
+        />
       ) : (
         <span className="news-pc-hero__glyph" aria-hidden="true">
           {item.categoryId.slice(0, 1)}
@@ -668,7 +751,9 @@ function FeedRow({
         <p>{item.summary}</p>
         {item.reason && <blockquote>{item.reason}</blockquote>}
         <footer>
-          <span><Clock3 size={12} />{item.readMinutes ?? 4} 分钟</span>
+          {item.readMinutes && (
+            <span><Clock3 size={12} />{item.readMinutes} 分钟</span>
+          )}
           {item.tags.slice(0, 3).map((tag) => <small key={tag}>{tag}</small>)}
           <button
             aria-label={`${favorite ? "取消收藏" : "收藏"} ${item.title}`}
@@ -694,7 +779,17 @@ function FeedRow({
 
 function PcThumb({ item }: { item: PcViewItem }) {
   if (item.image) {
-    return <img className="news-pc-row__image" src={item.image} alt="" />;
+    return (
+      <img
+        className="news-pc-row__image"
+        src={item.image}
+        alt=""
+        width={208}
+        height={136}
+        loading="lazy"
+        decoding="async"
+      />
+    );
   }
   return (
     <div aria-hidden="true" className="news-pc-row__image news-pc-thumb-glyph">
@@ -765,6 +860,7 @@ function NewsPcDetail({
   const [sharePending, setSharePending] = useState(false);
   const [shareError, setShareError] = useState<string>();
   const [largeText, setLargeText] = useState(false);
+  const [authorFollowed, setAuthorFollowed] = useState(false);
   const keyPoints = buildKeyPoints(item);
 
   const submitShare = async () => {
@@ -845,7 +941,17 @@ function NewsPcDetail({
 
       <div className="news-pc-article__layout">
         <main>
-          {item.image && <img className="news-pc-article__cover" src={item.image} alt="" />}
+          {item.image && (
+            <img
+              className="news-pc-article__cover"
+              src={item.image}
+              alt=""
+              width={720}
+              height={390}
+              decoding="async"
+              fetchPriority="high"
+            />
+          )}
           <div className="news-pc-article__meta">
             <span>{item.categoryId}</span>
             <span>{item.publishedLabel}</span>
@@ -860,7 +966,14 @@ function NewsPcDetail({
               <strong>{item.source ?? "SDKWork 资讯"}</strong>
               <small>{item.authorName ?? "编辑部"}</small>
             </div>
-            <button type="button">关注</button>
+            <button
+              aria-pressed={authorFollowed}
+              className={authorFollowed ? "is-followed" : undefined}
+              onClick={() => setAuthorFollowed((current) => !current)}
+              type="button"
+            >
+              {authorFollowed ? "已关注" : "关注"}
+            </button>
           </div>
 
           <section className="news-pc-ai-summary" aria-label="智能摘要">
@@ -950,7 +1063,7 @@ function NewsPcDetail({
             <h2>阅读信息</h2>
             <dl>
               <div><dt>来源</dt><dd>{item.source ?? "SDKWork"}</dd></div>
-              <div><dt>阅读时长</dt><dd>{item.readMinutes ?? 4} 分钟</dd></div>
+              <div><dt>阅读时长</dt><dd>{item.readMinutes ? `${item.readMinutes} 分钟` : "—"}</dd></div>
               <div><dt>标签</dt><dd>{item.tags.length}</dd></div>
             </dl>
           </section>

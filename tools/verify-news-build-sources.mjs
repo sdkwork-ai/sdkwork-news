@@ -10,6 +10,10 @@ const COMMON_SOURCES = [
   'package.json',
   'pnpm-workspace.yaml',
 ];
+const BROWSER_PERFORMANCE_SOURCES = [
+  'tools/news-browser-performance.mjs',
+  'tools/news-browser-performance.d.mts',
+];
 const SOURCE_GROUPS = {
   pc: [
     'apps/sdkwork-news-pc/package.json',
@@ -17,6 +21,9 @@ const SOURCE_GROUPS = {
     'apps/sdkwork-news-pc/vite.config.ts',
     'apps/sdkwork-news-pc/index.html',
     'apps/sdkwork-news-pc/src/main.tsx',
+    'apps/sdkwork-news-pc/scripts/audit-bundle-budget.mjs',
+    'apps/sdkwork-news-pc/specs/performance.spec.json',
+    ...BROWSER_PERFORMANCE_SOURCES,
   ],
   h5: [
     'apps/sdkwork-news-h5/package.json',
@@ -24,6 +31,9 @@ const SOURCE_GROUPS = {
     'apps/sdkwork-news-h5/vite.config.ts',
     'apps/sdkwork-news-h5/index.html',
     'apps/sdkwork-news-h5/src/main.tsx',
+    'apps/sdkwork-news-h5/scripts/audit-bundle-budget.mjs',
+    'apps/sdkwork-news-h5/specs/performance.spec.json',
+    ...BROWSER_PERFORMANCE_SOURCES,
   ],
   flutter: [
     'apps/sdkwork-news-flutter-mobile/pubspec.yaml',

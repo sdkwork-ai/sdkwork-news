@@ -2,30 +2,34 @@
   <view class="detail-header">
     <view class="nw-statusbar" style="height: {{statusBarHeight}}px"></view>
     <view class="detail-header__row" style="padding-right: {{appbarRight}}px">
-      <view class="nw-icon-button tap" bindtap="goBack" aria-role="button" aria-label="返回新闻列表">
+      <view class="nw-icon-button tap" bindtap="goBack" aria-role="button" aria-label="返回新闻列表" hover-class="is-pressed" hover-stay-time="70">
         <view class="nw-i-back"></view>
       </view>
       <text class="detail-header__title">资讯详情</text>
       <view wx:if="{{article}}" class="detail-header__actions">
-        <view class="nw-icon-button tap" bindtap="share" aria-role="button" aria-label="分享新闻">
+        <view class="nw-icon-button tap {{sharePending ? 'is-disabled' : ''}}" bindtap="share" aria-role="button" aria-label="分享新闻" aria-disabled="{{sharePending}}" hover-class="is-pressed" hover-stay-time="70">
           <view wx:if="{{sharePending}}" class="nw-spinner detail-header__spinner"></view>
           <text wx:else class="detail-header__glyph">↗</text>
         </view>
         <view
-          class="nw-icon-button tap {{liked ? 'is-liked' : ''}}"
+          class="nw-icon-button tap {{liked ? 'is-liked' : ''}} {{likePending ? 'is-disabled' : ''}}"
           bindtap="toggleArticleLike"
           aria-role="button"
           aria-label="{{liked ? '取消点赞' : '点赞新闻'}}"
-        >
+          aria-pressed="{{liked}}"
+          aria-disabled="{{likePending}}"
+         hover-class="is-pressed" hover-stay-time="70">
           <text class="detail-header__glyph">{{liked ? '♥' : '♡'}}</text>
           <text class="detail-header__count">{{likeCount > 0 ? likeCount : ''}}</text>
         </view>
         <view
-          class="nw-icon-button tap {{saved ? 'is-saved' : ''}}"
+          class="nw-icon-button tap {{saved ? 'is-saved' : ''}} {{favoritePending ? 'is-disabled' : ''}}"
           bindtap="toggleSave"
           aria-role="button"
           aria-label="{{saved ? '取消收藏' : '收藏新闻'}}"
-        >
+          aria-pressed="{{saved}}"
+          aria-disabled="{{favoritePending}}"
+         hover-class="is-pressed" hover-stay-time="70">
           <view wx:if="{{favoritePending}}" class="nw-spinner detail-header__spinner"></view>
           <view wx:else class="nw-i-bookmark {{saved ? 'is-filled' : ''}}"></view>
         </view>
@@ -42,7 +46,7 @@
     <view class="nw-state__glyph"></view>
     <view class="nw-state__title">新闻详情加载失败</view>
     <view wx:if="{{errorMessage}}" class="nw-state__copy">{{errorMessage}}</view>
-    <view class="nw-state__action" bindtap="retry">重试</view>
+    <view class="nw-state__action" bindtap="retry" aria-role="button" aria-label="重试" hover-class="is-pressed" hover-stay-time="70">重试</view>
   </view>
 
   <block wx:elif="{{article}}">
@@ -51,6 +55,7 @@
       class="detail-cover"
       src="{{article.image}}"
       mode="aspectFill"
+      aria-hidden="true"
     />
 
     <view class="detail-kicker">
@@ -71,7 +76,7 @@
         bindtap="toggleFont"
         aria-role="button"
         aria-label="{{isLargeText ? '恢复标准字号' : '放大字号'}}"
-      >{{isLargeText ? 'A-' : 'A+'}}</view>
+       hover-class="is-pressed" hover-stay-time="70">{{isLargeText ? 'A-' : 'A+'}}</view>
     </view>
 
     <view class="detail-ai">
@@ -107,12 +112,16 @@
           class="detail-feedback__btn {{feedbackPending ? 'is-disabled' : ''}}"
           data-type="more_like_this"
           bindtap="feedback"
-        >更多此类</view>
+          aria-role="button"
+          aria-label="更多此类"
+         hover-class="is-pressed" hover-stay-time="70" aria-disabled="{{feedbackPending}}"><view class="nw-i-thumb nw-i-thumb--up" aria-hidden="true"></view><text>更多此类</text></view>
         <view
           class="detail-feedback__btn {{feedbackPending ? 'is-disabled' : ''}}"
           data-type="less_like_this"
           bindtap="feedback"
-        >减少此类</view>
+          aria-role="button"
+          aria-label="减少此类"
+         hover-class="is-pressed" hover-stay-time="70" aria-disabled="{{feedbackPending}}"><view class="nw-i-thumb nw-i-thumb--down" aria-hidden="true"></view><text>减少此类</text></view>
       </view>
       <view
         wx:if="{{feedbackMessage}}"
@@ -124,7 +133,7 @@
     <view class="detail-comments" aria-role="region" aria-label="评论">
       <view class="comments-head">
         <view class="comments-head__left">
-          <text class="comments-head__title">评论</text>
+          <view class="nw-i-message" aria-hidden="true"></view><text class="comments-head__title">评论</text>
           <text class="comments-head__count">{{commentsCount}}</text>
         </view>
         <text class="comments-head__hint">理性讨论，尊重事实</text>
@@ -139,7 +148,9 @@
               wx:if="{{commentReplyTo}}"
               class="composer__cancel"
               bindtap="cancelCommentReply"
-            >取消回复</text>
+              aria-role="button"
+              aria-label="取消回复"
+             hover-class="is-pressed" hover-stay-time="70">取消回复</text>
           </view>
         </view>
         <textarea
@@ -148,6 +159,8 @@
           maxlength="300"
           placeholder="{{commentReplyTo ? '回复 @' + commentReplyTo.name + '…' : '说说你的判断，或补充一条来源…'}}"
           aria-label="评论内容"
+          placeholder-class="nw-placeholder"
+          cursor-spacing="12"
           bindinput="onCommentInput"
         />
         <view class="composer__foot">
@@ -155,7 +168,10 @@
           <view
             class="composer__send {{commentInput && !commentSubmitting ? '' : 'is-disabled'}}"
             bindtap="submitComment"
-          >{{commentSubmitting ? '发布中' : '发布'}}</view>
+            aria-role="button"
+            aria-label="{{commentSubmitting ? '正在发布' : '发布评论'}}"
+            aria-disabled="{{!(commentInput && !commentSubmitting)}}"
+           hover-class="is-pressed" hover-stay-time="70"><view class="nw-i-send" aria-hidden="true"></view><text>{{commentSubmitting ? '发布中' : '发布'}}</text></view>
         </view>
       </view>
 
@@ -192,7 +208,7 @@
                 bindtap="toggleCommentLike"
                 aria-role="button"
                 aria-label="点赞评论"
-              >{{item.viewerLiked ? '♥' : '♡'}} {{item.likeCount > 0 ? item.likeCount : '赞'}}</view>
+               hover-class="is-pressed" hover-stay-time="70">{{item.viewerLiked ? '♥' : '♡'}} {{item.likeCount > 0 ? item.likeCount : '赞'}}</view>
               <view
                 class="comment__action tap"
                 data-id="{{item.id}}"
@@ -200,7 +216,7 @@
                 bindtap="replyToComment"
                 aria-role="button"
                 aria-label="回复 {{item.authorName}}"
-              >回复</view>
+               hover-class="is-pressed" hover-stay-time="70">回复</view>
               <view
                 wx:if="{{item.canDelete}}"
                 class="comment__action tap"
@@ -208,7 +224,7 @@
                 bindtap="deleteComment"
                 aria-role="button"
                 aria-label="删除评论"
-              >删除</view>
+               hover-class="is-pressed" hover-stay-time="70">删除</view>
             </view>
           </view>
         </view>
@@ -218,7 +234,10 @@
         wx:if="{{commentHasMore}}"
         class="comments-more tap {{commentLoadingMore ? 'is-disabled' : ''}}"
         bindtap="loadMoreComments"
-      >{{commentLoadingMore ? '加载中…' : '查看更多评论'}}</view>
+        aria-role="button"
+        aria-label="加载更多评论"
+        aria-disabled="{{commentLoadingMore}}"
+       hover-class="is-pressed" hover-stay-time="70">{{commentLoadingMore ? '加载中…' : '查看更多评论'}}</view>
 
       <view wx:if="{{actionError}}" class="comments-error" aria-role="alert">{{actionError}}</view>
     </view>
@@ -233,7 +252,7 @@
         bindtap="openRelated"
         aria-role="button"
         aria-label="阅读 {{item.title}}"
-      >
+       hover-class="is-pressed" hover-stay-time="70">
         <view class="detail-related__copy">
           <text class="detail-related__category">{{item.categoryLabel}}</text>
           <text class="detail-related__headline nw-ellipsis-2">{{item.title}}</text>
@@ -244,6 +263,8 @@
           class="detail-related__image"
           src="{{item.image}}"
           mode="aspectFill"
+          lazy-load="{{true}}"
+          aria-hidden="true"
         />
       </view>
     </view>
@@ -253,28 +274,32 @@
 
   <view wx:if="{{article}}" class="detail-actionbar">
     <view
-      class="detail-action {{liked ? 'is-liked' : ''}}"
+      class="detail-action {{liked ? 'is-liked' : ''}} {{likePending ? 'is-disabled' : ''}}"
       bindtap="toggleArticleLike"
       aria-role="button"
       aria-label="{{liked ? '取消点赞' : '点赞新闻'}}"
-    >
+          aria-pressed="{{liked}}"
+          aria-disabled="{{likePending}}"
+     hover-class="is-pressed" hover-stay-time="70">
       <text class="detail-action__icon">{{liked ? '♥' : '♡'}}</text>
       <text>{{likeCount > 0 ? likeCount : '点赞'}}</text>
     </view>
     <view
-      class="detail-action {{saved ? 'is-liked' : ''}}"
+      class="detail-action {{saved ? 'is-liked' : ''}} {{favoritePending ? 'is-disabled' : ''}}"
       bindtap="toggleSave"
       aria-role="button"
       aria-label="{{saved ? '取消收藏' : '收藏新闻'}}"
-    >
+          aria-pressed="{{saved}}"
+          aria-disabled="{{favoritePending}}"
+     hover-class="is-pressed" hover-stay-time="70">
       <view class="nw-i-bookmark detail-action__bookmark {{saved ? 'is-filled' : ''}}"></view>
       <text>{{saved ? '已收藏' : '收藏'}}</text>
     </view>
-    <view class="detail-action" bindtap="share" aria-role="button" aria-label="分享新闻">
+    <view class="detail-action" bindtap="share" aria-role="button" aria-label="分享新闻" hover-class="is-pressed" hover-stay-time="70">
       <text class="detail-action__icon">↗</text>
       <text>分享</text>
     </view>
-    <view class="detail-action" bindtap="toggleFont" aria-role="button" aria-label="调整字号">
+    <view class="detail-action" bindtap="toggleFont" aria-role="button" aria-label="调整字号" hover-class="is-pressed" hover-stay-time="70">
       <text class="detail-action__aa">Aa</text>
       <text>字号</text>
     </view>

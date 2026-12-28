@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:sdkwork_news_flutter_mobile_account/sdkwork_news_flutter_mobile_account.dart';
 import 'package:sdkwork_news_flutter_mobile_ai_store/sdkwork_news_flutter_mobile_ai_store.dart';
@@ -33,8 +33,16 @@ class NewsApp extends StatefulWidget {
 
 class _NewsAppState extends State<NewsApp> {
   Locale _locale = const Locale('zh', 'CN');
+  bool _signedOut = false;
 
   AccountController? get _accountController => widget.runtime.accountController;
+
+  Future<void> _handleSignOut() async {
+    await widget.runtime.signOut?.call();
+    if (mounted) {
+      setState(() => _signedOut = true);
+    }
+  }
 
   @override
   void initState() {
@@ -84,18 +92,32 @@ class _NewsAppState extends State<NewsApp> {
             brightness: Theme.of(context).brightness,
             accent: accent,
           );
-          return child ?? const SizedBox.shrink();
+          final media = MediaQuery.of(context);
+          return MediaQuery(
+            data: media.copyWith(
+              textScaler: TextScaler.linear(
+                _newsTextScaleFactor(_accountController?.preferences),
+              ),
+            ),
+            child: child ?? const SizedBox.shrink(),
+          );
         },
         locale: _locale,
         supportedLocales: NewsStrings.supportedLocales,
         localizationsDelegates: const [
           NewsStringsDelegate(_newsLocaleFragments),
-          GlobalMaterialLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate, // ignore: deprecated_member_use
           GlobalWidgetsLocalizations.delegate,
+          // ignore: deprecated_member_use
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: widget.runtime.requiresSignIn
-            ? const NewsAuthRequiredPage()
+        home: widget.runtime.requiresSignIn || _signedOut
+            ? NewsAuthRequiredPage(
+                demoMode: widget.runtime.demoMode,
+                onReenterDemo: widget.runtime.demoMode
+                    ? () => setState(() => _signedOut = false)
+                    : null,
+              )
             : NewsMobileShell(
                 controller: widget.runtime.shellController!,
                 news: NewsFeedPage(
@@ -120,6 +142,7 @@ class _NewsAppState extends State<NewsApp> {
                   onLocaleChanged: _selectLocale,
                   onSecondaryPageChanged:
                       widget.runtime.shellController!.setSecondaryPage,
+                  onSignOut: _handleSignOut,
                   demoMode: widget.runtime.demoMode,
                 ),
               ),
@@ -134,6 +157,15 @@ ThemeMode _themeMode(AccountAppearance? appearance) => switch (appearance) {
       _ => ThemeMode.system,
     };
 
+/// Applies the persisted `appearance.font-size` preference (baseline §3.25).
+double _newsTextScaleFactor(AccountPreferences? preferences) {
+  return switch (preferences?.extraSettings['appearance.font-size']) {
+    'small' => 0.9,
+    'large' => 1.15,
+    _ => 1.0,
+  };
+}
+
 class _NoopListenable implements Listenable {
   const _NoopListenable();
 
@@ -145,9 +177,18 @@ class _NoopListenable implements Listenable {
 }
 
 class NewsAuthRequiredPage extends StatelessWidget {
-  const NewsAuthRequiredPage({super.key});
+  const NewsAuthRequiredPage({
+    super.key,
+    this.demoMode = false,
+    this.onReenterDemo,
+  });
+
+  final bool demoMode;
+  final VoidCallback? onReenterDemo;
+
   @override
   Widget build(BuildContext context) {
+    final strings = NewsStrings.of(context);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -169,7 +210,7 @@ class NewsAuthRequiredPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  NewsStrings.of(context).text('app.name'),
+                  strings.text('app.name'),
                   style: Theme.of(context)
                       .textTheme
                       .headlineSmall
@@ -177,21 +218,38 @@ class NewsAuthRequiredPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  NewsStrings.of(context).text('auth.required'),
+                  demoMode
+                      ? strings.text('auth.demoSignedOut')
+                      : strings.text('auth.required'),
                   textAlign: TextAlign.center,
                   style: NewsTypography.note(),
                 ),
+                if (demoMode) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    strings.text('auth.demoSignedOutHint'),
+                    textAlign: TextAlign.center,
+                    style: NewsTypography.note(),
+                  ),
+                ],
                 const SizedBox(height: 18),
                 FilledButton.icon(
-                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        NewsStrings.of(context).text('auth.loginUnavailable'),
-                      ),
-                    ),
-                  ),
+                  key: const ValueKey('auth.action'),
+                  onPressed: demoMode
+                      ? onReenterDemo
+                      : () => ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                strings.text('auth.loginUnavailable'),
+                              ),
+                            ),
+                          ),
                   icon: const Icon(Icons.login_rounded),
-                  label: Text(NewsStrings.of(context).text('auth.login')),
+                  label: Text(
+                    demoMode
+                        ? strings.text('auth.reenterDemo')
+                        : strings.text('auth.login'),
+                  ),
                 ),
               ],
             ),

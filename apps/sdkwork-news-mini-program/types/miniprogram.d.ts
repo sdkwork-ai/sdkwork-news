@@ -24,6 +24,7 @@ type WeixinThemeListener = (event: { theme: "dark" | "light" }) => void;
 interface WeixinHostGlobal {
   getAppBaseInfo?(): WeixinSystemInfo;
   getMenuButtonBoundingClientRect?(): WeixinCapsuleRect;
+  getStorageInfoSync?(): { keys: string[] };
   getStorageSync(key: string): unknown;
   getSystemInfoSync?(): WeixinSystemInfo;
   getWindowInfo?(): WeixinWindowInfo;

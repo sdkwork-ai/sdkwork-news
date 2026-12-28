@@ -147,8 +147,17 @@
   border-bottom: 0;
 }
 
-.profile-group__row:active {
+.profile-group__row:active,
+.profile-group__row.is-pressed {
   background: var(--nw-surface-hover);
+}
+
+.profile-row.is-pressed {
+  background: var(--nw-surface-hover);
+}
+
+.profile-section__action.is-pressed {
+  opacity: 0.72;
 }
 
 .profile-group__icon {

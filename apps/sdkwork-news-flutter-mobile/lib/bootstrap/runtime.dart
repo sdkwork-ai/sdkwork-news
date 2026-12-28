@@ -30,6 +30,7 @@ class NewsRuntime {
     required this.commentsRepository,
     this.requiresSignIn = false,
     this.demoMode = false,
+    this.signOut,
   });
 
   NewsRuntime.signedOut()
@@ -40,7 +41,8 @@ class NewsRuntime {
         accountController = null,
         commentsRepository = const UnavailableNewsCommentsRepository(),
         requiresSignIn = true,
-        demoMode = false;
+        demoMode = false,
+        signOut = null;
 
   final NewsShellController? shellController;
   final AssistantController? assistantController;
@@ -50,6 +52,7 @@ class NewsRuntime {
   final NewsCommentsRepository commentsRepository;
   final bool requiresSignIn;
   final bool demoMode;
+  final Future<void> Function()? signOut;
 
   factory NewsRuntime.demo() => NewsRuntime(
         shellController: NewsShellController(),
@@ -139,6 +142,7 @@ Future<NewsRuntime> bootstrapNewsRuntime({
       preferencesRepository: const SecureAccountPreferencesRepository(),
     ),
     commentsRepository: SdkworkNewsCommentsRepository(commentsClient),
+    signOut: store.clear,
   );
 }
 

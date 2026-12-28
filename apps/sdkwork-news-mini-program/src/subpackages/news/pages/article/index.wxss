@@ -41,7 +41,7 @@
 }
 
 .detail-header__glyph {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
 }
 
@@ -441,8 +441,16 @@
   font-weight: 700;
 }
 
+.composer__send {
+  gap: 4px;
+}
+
 .composer__send.is-disabled {
   opacity: 0.45;
+}
+
+.composer__send.is-pressed {
+  opacity: 0.72;
 }
 
 .comments-state {
@@ -578,6 +586,14 @@
   opacity: 0.45;
 }
 
+.comments-more.is-pressed {
+  background: var(--nw-surface-soft);
+}
+
+.detail-related__item.is-pressed {
+  background: var(--nw-surface-soft);
+}
+
 .comments-error {
   margin-top: 10px;
   color: var(--nw-danger-strong);
@@ -675,8 +691,24 @@
 }
 
 .detail-action__icon {
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1;
+}
+
+.detail-action.is-pressed {
+  background: var(--nw-surface-sunken);
+}
+
+.detail-action.is-disabled {
+  opacity: 0.45;
+}
+
+.detail-feedback__btn {
+  gap: 5px;
+}
+
+.detail-feedback__btn.is-pressed {
+  background: var(--nw-surface-sunken);
 }
 
 .detail-action__bookmark {

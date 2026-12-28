@@ -41,7 +41,7 @@ export function NewsPcAccountOverview({
   const displayName = demoMode ? localState.demoDisplayName : profile.displayName;
   return <>
     <button className="news-account-profile" onClick={() => onOpen("profile")} type="button">
-      <span>{profile.avatarUrl ? <img alt="" src={profile.avatarUrl} /> : initials(displayName)}</span>
+      <span>{profile.avatarUrl ? <img alt="" src={profile.avatarUrl} width={56} height={56} decoding="async" /> : initials(displayName)}</span>
       <div><h2>{displayName}</h2><p>{profile.email ?? profile.username ?? "未提供联系信息"}</p><small>{demoMode ? "演示身份" : "身份由 SDKWork IAM 验证"}</small></div>
       <ChevronRight size={17} />
     </button>

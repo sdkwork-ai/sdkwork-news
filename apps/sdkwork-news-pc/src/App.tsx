@@ -1,20 +1,28 @@
 import {
+  Component,
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useState,
   useSyncExternalStore,
+  type ComponentType,
+  type LazyExoticComponent,
+  type ReactNode,
 } from "react";
-import {
-  NewsPcAccount,
-  writeNewsPcTheme,
-  type NewsPcAccountStorage,
-  type NewsPcTheme,
+import type {
+  NewsPcAccountProps,
+  NewsPcAccountStorage,
 } from "@sdkwork/news-pc-account";
-import { NewsPcAiStore } from "@sdkwork/news-pc-ai-store";
-import { NewsPcAssistant } from "@sdkwork/news-pc-assistant";
 import {
-  NewsPcNews,
-  type NewsPcShareInput,
+  writeNewsPcTheme,
+  type NewsPcTheme,
+} from "@sdkwork/news-pc-account/theme";
+import type { NewsPcAiStoreProps } from "@sdkwork/news-pc-ai-store";
+import type { NewsPcAssistantProps } from "@sdkwork/news-pc-assistant";
+import type {
+  NewsPcNewsProps,
+  NewsPcShareInput,
 } from "@sdkwork/news-pc-news";
 import {
   NewsPcWorkspaceShell,
@@ -44,6 +52,106 @@ function resolveInitialTab(): NewsPcWorkspaceTab {
   const hash = window.location.hash.replace(/^#\/?/u, "");
   return (Object.entries(TAB_HASHES).find(([, value]) => value === hash)?.[0] as NewsPcWorkspaceTab | undefined)
     ?? "news";
+}
+
+/** Loads one named React component from a lazily imported route module. */
+function lazyNamed<P extends object>(
+  loader: () => Promise<Record<string, unknown>>,
+  exportName: string,
+): LazyExoticComponent<ComponentType<P>> {
+  return lazy(async () => {
+    const module = await loader();
+    const component = module[exportName];
+    if (!component) {
+      throw new Error(`News PC route module is missing export ${exportName}.`);
+    }
+    return { default: component as ComponentType<P> };
+  });
+}
+
+/*
+ * Every workspace tab is a real dynamic import boundary so feature packages
+ * stay out of the initial entry graph and are fetched only when opened
+ * (APP_PERFORMANCE_ARCHITECTURE_SPEC.md section 3).
+ */
+const NewsPcNewsPage = lazyNamed<NewsPcNewsProps>(
+  () => import("@sdkwork/news-pc-news"),
+  "NewsPcNews",
+);
+const NewsPcAssistantPage = lazyNamed<NewsPcAssistantProps>(
+  () => import("@sdkwork/news-pc-assistant"),
+  "NewsPcAssistant",
+);
+const NewsPcAiStorePage = lazyNamed<NewsPcAiStoreProps>(
+  () => import("@sdkwork/news-pc-ai-store"),
+  "NewsPcAiStore",
+);
+const NewsPcAccountPage = lazyNamed<NewsPcAccountProps>(
+  () => import("@sdkwork/news-pc-account"),
+  "NewsPcAccount",
+);
+
+interface RouteErrorBoundaryProps {
+  children: ReactNode;
+  locale: string;
+  onRetry?: () => void;
+}
+
+interface RouteErrorBoundaryState {
+  failed: boolean;
+  attempt: number;
+}
+
+class RouteErrorBoundary extends Component<
+  RouteErrorBoundaryProps,
+  RouteErrorBoundaryState
+> {
+  state: RouteErrorBoundaryState = { failed: false, attempt: 0 };
+
+  static getDerivedStateFromError(): Partial<RouteErrorBoundaryState> {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown): void {
+    console.error("SDKWork News PC route failed to load.", error);
+  }
+
+  private readonly retry = () => {
+    this.props.onRetry?.();
+    this.setState((previous) => ({
+      attempt: previous.attempt + 1,
+      failed: false,
+    }));
+  };
+
+  render(): ReactNode {
+    if (this.state.failed) {
+      return (
+        <section className="news-route-fallback" role="alert">
+          <p>
+            {this.props.locale === "en-US"
+              ? "This page could not be loaded."
+              : "页面加载失败，请重试。"}
+          </p>
+          <button onClick={this.retry} type="button">
+            {this.props.locale === "en-US" ? "Retry" : "重试"}
+          </button>
+        </section>
+      );
+    }
+    return (
+      <Suspense
+        key={this.state.attempt}
+        fallback={(
+          <div className="news-route-fallback" role="status" aria-live="polite">
+            {this.props.locale === "en-US" ? "Loading…" : "正在加载…"}
+          </div>
+        )}
+      >
+        {this.props.children}
+      </Suspense>
+    );
+  }
 }
 
 export interface NewsPcAppProps {
@@ -119,30 +227,32 @@ export default function App({
 
   return (
     <NewsPcWorkspaceShell activeTab={activeTab} locale={locale} onTabChange={setActiveTab}>
-      {activeTab === "assistant" && (
-        <NewsPcAssistant demoMode={assistantDemoMode} service={agentService} />
-      )}
-      {activeTab === "news" && (
-        <NewsPcNews
-          commentsService={commentsService}
-          demoMode={newsDemoMode}
-          service={newsService}
-          shareArticle={shareNewsArticle}
-        />
-      )}
-      {activeTab === "store" && (
-        <NewsPcAiStore demoMode={aiStoreDemoMode} service={aiStoreService} />
-      )}
-      {activeTab === "account" && (
-        <NewsPcAccount
-          demoMode={accountDemoMode}
-          locale={locale}
-          onLanguageChange={handleLanguageChange}
-          onThemeChange={handleThemeChange}
-          service={accountService}
-          storage={accountStorage}
-        />
-      )}
+      <RouteErrorBoundary key={activeTab} locale={locale}>
+        {activeTab === "assistant" && (
+          <NewsPcAssistantPage demoMode={assistantDemoMode} service={agentService} />
+        )}
+        {activeTab === "news" && (
+          <NewsPcNewsPage
+            commentsService={commentsService}
+            demoMode={newsDemoMode}
+            service={newsService}
+            shareArticle={shareNewsArticle}
+          />
+        )}
+        {activeTab === "store" && (
+          <NewsPcAiStorePage demoMode={aiStoreDemoMode} service={aiStoreService} />
+        )}
+        {activeTab === "account" && (
+          <NewsPcAccountPage
+            demoMode={accountDemoMode}
+            locale={locale}
+            onLanguageChange={handleLanguageChange}
+            onThemeChange={handleThemeChange}
+            service={accountService}
+            storage={accountStorage}
+          />
+        )}
+      </RouteErrorBoundary>
     </NewsPcWorkspaceShell>
   );
 }

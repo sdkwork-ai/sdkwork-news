@@ -8,6 +8,7 @@ import {
   NEWS_SETTINGS_IDS,
   NEWS_SETTINGS_SECTION_IDS,
   readLegacyPreferences,
+  readNewsSettingsFontSize,
   readNewsSettingsTheme,
   readNewsSettingsValues,
   resolveNewsThemeFromValues,
@@ -190,6 +191,28 @@ describe("news settings runtime", () => {
     const saved = await bundle.runtime.save();
     expect(saved.status).toBe("saved");
     expect(readNewsSettingsTheme(storage)).toEqual({ accent: "emerald", appearance: "dark" });
+    bundle.dispose();
+  });
+
+  it("applies font-size changes immediately and persists them", async () => {
+    const storage = createStorage();
+    const onFontSizeChange = vi.fn();
+    const bundle = createNewsSettingsRuntime({
+      platform: "pc-react",
+      storage,
+      locale: "zh-CN",
+      onFontSizeChange,
+    });
+
+    bundle.runtime.update(NEWS_SETTINGS_IDS.appearanceFontSize, "large");
+    expect(onFontSizeChange).toHaveBeenLastCalledWith("large");
+
+    const saved = await bundle.runtime.save();
+    expect(saved.status).toBe("saved");
+    expect(readNewsSettingsFontSize(storage)).toBe("large");
+
+    bundle.runtime.update(NEWS_SETTINGS_IDS.appearanceFontSize, "small");
+    expect(onFontSizeChange).toHaveBeenLastCalledWith("small");
     bundle.dispose();
   });
 });

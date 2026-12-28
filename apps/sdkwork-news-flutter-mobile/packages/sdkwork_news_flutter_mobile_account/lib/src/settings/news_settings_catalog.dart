@@ -2,8 +2,10 @@ import 'package:sdkwork_settings_flutter/sdkwork_settings_flutter.dart';
 
 /// News-owned settings catalog for the shared Flutter settings center.
 ///
-/// Mirrors the TypeScript catalog in `@sdkwork/news-settings` so every client
-/// presents the same ids, groups, sections, and controls.
+/// Mirrors the TypeScript catalog in `@sdkwork/news-settings` (built on the
+/// appbase defaults) so every client presents the same ids, groups, sections,
+/// and controls: 8 groups, 12 sections, and the full account/notification/
+/// privacy/storage/advanced inventory from `H5_UI_BASELINE.md` §3.25.
 SdkworkSettingsCatalog buildNewsSettingsCatalog() {
   const groups = <SdkworkSettingsGroup>[
     SdkworkSettingsGroup(id: 'account', title: '账户', order: 10),
@@ -12,10 +14,35 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
     SdkworkSettingsGroup(id: 'reading', title: '阅读与智能', order: 35),
     SdkworkSettingsGroup(id: 'notifications', title: '通知', order: 40),
     SdkworkSettingsGroup(id: 'storage', title: '存储', order: 50),
+    SdkworkSettingsGroup(id: 'advanced', title: '高级', order: 60),
     SdkworkSettingsGroup(id: 'about', title: '关于', order: 70),
   ];
 
   const sections = <SdkworkSettingsSection>[
+    SdkworkSettingsSection(
+      id: 'profile',
+      groupId: 'account',
+      title: '个人资料',
+      description: '展示名称、头像与公开资料。',
+      icon: 'user',
+      order: 10,
+    ),
+    SdkworkSettingsSection(
+      id: 'account-security',
+      groupId: 'account',
+      title: '账户安全',
+      description: '登录方式、会话与找回选项。',
+      icon: 'shield',
+      order: 20,
+    ),
+    SdkworkSettingsSection(
+      id: 'news-membership',
+      groupId: 'account',
+      title: '订阅与用量',
+      description: '方案、额度与智能体用量。',
+      icon: 'credit-card',
+      order: 30,
+    ),
     SdkworkSettingsSection(
       id: 'appearance',
       groupId: 'general',
@@ -32,6 +59,15 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       description: '界面语言、时区与日期格式。',
       icon: 'languages',
       order: 20,
+      saveMode: SdkworkSettingsSaveMode.auto,
+    ),
+    SdkworkSettingsSection(
+      id: 'voice',
+      groupId: 'general',
+      title: '语音',
+      description: '语音播放、音色与语速。',
+      icon: 'volume',
+      order: 30,
       saveMode: SdkworkSettingsSaveMode.auto,
     ),
     SdkworkSettingsSection(
@@ -71,20 +107,13 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       saveMode: SdkworkSettingsSaveMode.auto,
     ),
     SdkworkSettingsSection(
-      id: 'account-security',
-      groupId: 'account',
-      title: '账户安全',
-      description: '登录方式、会话与找回选项。',
-      icon: 'shield',
-      order: 20,
-    ),
-    SdkworkSettingsSection(
-      id: 'news-membership',
-      groupId: 'account',
-      title: '订阅与用量',
-      description: '方案、额度与智能体用量。',
-      icon: 'user',
-      order: 30,
+      id: 'advanced',
+      groupId: 'advanced',
+      title: '高级',
+      description: '开发者工具与实验能力。',
+      icon: 'sliders',
+      order: 10,
+      saveMode: SdkworkSettingsSaveMode.manual,
     ),
     SdkworkSettingsSection(
       id: 'about',
@@ -97,6 +126,76 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
   ];
 
   const settings = <SdkworkSettingDefinition>[
+    // Account profile ---------------------------------------------------------
+    SdkworkSettingDefinition(
+      id: 'account.profile',
+      sectionId: 'profile',
+      kind: SdkworkSettingKind.action,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: null,
+      title: '个人资料',
+      description: '名称、头像与公开资料。',
+      order: 10,
+      metadata: <String, String>{'action': 'open-profile'},
+    ),
+    SdkworkSettingDefinition(
+      id: 'account.security',
+      sectionId: 'profile',
+      kind: SdkworkSettingKind.action,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: null,
+      title: '账户安全',
+      description: '密码、通行密钥与活跃会话。',
+      order: 20,
+      metadata: <String, String>{'action': 'open-account-security'},
+    ),
+    SdkworkSettingDefinition(
+      id: 'news.account.devices',
+      sectionId: 'account-security',
+      kind: SdkworkSettingKind.action,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: null,
+      title: '登录设备',
+      description: '查看并管理当前登录的会话。',
+      order: 30,
+      metadata: <String, String>{'action': 'open-devices'},
+    ),
+    SdkworkSettingDefinition(
+      id: 'news.account.sign-out',
+      sectionId: 'account-security',
+      kind: SdkworkSettingKind.action,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: null,
+      title: '退出登录',
+      description: '退出当前设备上的 SDKWork News 账号。',
+      order: 90,
+      destructive: true,
+      metadata: <String, String>{'action': 'sign-out'},
+    ),
+    SdkworkSettingDefinition(
+      id: 'news.account.subscription',
+      sectionId: 'news-membership',
+      kind: SdkworkSettingKind.action,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: null,
+      title: '订阅与方案',
+      description: '查看当前方案与续费方式。',
+      order: 10,
+      metadata: <String, String>{'action': 'open-subscription'},
+    ),
+    SdkworkSettingDefinition(
+      id: 'news.account.usage',
+      sectionId: 'news-membership',
+      kind: SdkworkSettingKind.action,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: null,
+      title: '本月效率',
+      description: '智能体阅读与节省时间统计。',
+      order: 20,
+      metadata: <String, String>{'action': 'open-usage'},
+    ),
+
+    // Appearance --------------------------------------------------------------
     SdkworkSettingDefinition(
       id: 'appearance.theme',
       sectionId: 'appearance',
@@ -121,7 +220,7 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       defaultValue: 'blue',
       title: '主题色',
       description: '选择品牌强调色。',
-      order: 20,
+      order: 15,
       saveMode: SdkworkSettingsSaveMode.auto,
       options: <SdkworkSettingOption>[
         SdkworkSettingOption(value: 'blue', label: '科技蓝'),
@@ -131,6 +230,24 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
         SdkworkSettingOption(value: 'amber', label: '晨曦橙'),
       ],
     ),
+    SdkworkSettingDefinition(
+      id: 'appearance.font-size',
+      sectionId: 'appearance',
+      kind: SdkworkSettingKind.radio,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: 'medium',
+      title: '字体大小',
+      description: '调整界面文字的基础字号。',
+      order: 20,
+      saveMode: SdkworkSettingsSaveMode.auto,
+      options: <SdkworkSettingOption>[
+        SdkworkSettingOption(value: 'small', label: '小'),
+        SdkworkSettingOption(value: 'medium', label: '中'),
+        SdkworkSettingOption(value: 'large', label: '大'),
+      ],
+    ),
+
+    // Language & region -------------------------------------------------------
     SdkworkSettingDefinition(
       id: 'language.locale',
       sectionId: 'language',
@@ -147,6 +264,84 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       ],
     ),
     SdkworkSettingDefinition(
+      id: 'language.timezone',
+      sectionId: 'language',
+      kind: SdkworkSettingKind.select,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: 'Asia/Shanghai',
+      title: '时区',
+      description: '用于简报摘要与推送时间。',
+      order: 20,
+      saveMode: SdkworkSettingsSaveMode.auto,
+      options: <SdkworkSettingOption>[
+        SdkworkSettingOption(value: 'Asia/Shanghai', label: 'Asia/Shanghai'),
+        SdkworkSettingOption(value: 'UTC', label: 'UTC'),
+        SdkworkSettingOption(value: 'America/New_York', label: 'America/New_York'),
+      ],
+    ),
+    SdkworkSettingDefinition(
+      id: 'language.date-format',
+      sectionId: 'language',
+      kind: SdkworkSettingKind.radio,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: 'YYYY-MM-DD',
+      title: '日期格式',
+      description: '日历日期的显示方式。',
+      order: 30,
+      saveMode: SdkworkSettingsSaveMode.auto,
+      options: <SdkworkSettingOption>[
+        SdkworkSettingOption(value: 'YYYY-MM-DD', label: '2026-07-01'),
+        SdkworkSettingOption(value: 'DD/MM/YYYY', label: '01/07/2026'),
+        SdkworkSettingOption(value: 'MM/DD/YYYY', label: '07/01/2026'),
+      ],
+    ),
+
+    // Voice -------------------------------------------------------------------
+    SdkworkSettingDefinition(
+      id: 'voice.enabled',
+      sectionId: 'voice',
+      kind: SdkworkSettingKind.toggle,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: true,
+      title: '语音播放',
+      description: '启用助手语音播放与语音交互。',
+      order: 10,
+      saveMode: SdkworkSettingsSaveMode.auto,
+    ),
+    SdkworkSettingDefinition(
+      id: 'voice.speaker',
+      sectionId: 'voice',
+      kind: SdkworkSettingKind.select,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: 'system',
+      title: '音色',
+      description: '选择播放时使用的声音。',
+      order: 20,
+      saveMode: SdkworkSettingsSaveMode.auto,
+      options: <SdkworkSettingOption>[
+        SdkworkSettingOption(value: 'system', label: '系统默认'),
+        SdkworkSettingOption(value: 'female', label: '女声'),
+        SdkworkSettingOption(value: 'male', label: '男声'),
+      ],
+    ),
+    SdkworkSettingDefinition(
+      id: 'voice.rate',
+      sectionId: 'voice',
+      kind: SdkworkSettingKind.slider,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: 1,
+      title: '语速',
+      description: '调整语音播放速度。',
+      order: 30,
+      saveMode: SdkworkSettingsSaveMode.auto,
+      min: 0.5,
+      max: 2,
+      step: 0.1,
+      unit: 'x',
+    ),
+
+    // Reading & AI ------------------------------------------------------------
+    SdkworkSettingDefinition(
       id: 'news.reading.auto-summary',
       sectionId: 'reading',
       kind: SdkworkSettingKind.toggle,
@@ -157,6 +352,8 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       order: 10,
       saveMode: SdkworkSettingsSaveMode.auto,
     ),
+
+    // Notifications -----------------------------------------------------------
     SdkworkSettingDefinition(
       id: 'notifications.enabled',
       sectionId: 'notifications',
@@ -166,6 +363,17 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       title: '允许通知',
       description: '接收重要更新与智能体简报。',
       order: 10,
+      saveMode: SdkworkSettingsSaveMode.auto,
+    ),
+    SdkworkSettingDefinition(
+      id: 'notifications.sound',
+      sectionId: 'notifications',
+      kind: SdkworkSettingKind.toggle,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: true,
+      title: '提示音',
+      description: '收到新通知时播放提示音。',
+      order: 20,
       saveMode: SdkworkSettingsSaveMode.auto,
     ),
     SdkworkSettingDefinition(
@@ -201,17 +409,8 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       order: 50,
       saveMode: SdkworkSettingsSaveMode.auto,
     ),
-    SdkworkSettingDefinition(
-      id: 'privacy.personalization',
-      sectionId: 'privacy',
-      kind: SdkworkSettingKind.toggle,
-      scope: SdkworkSettingsScope.user,
-      defaultValue: true,
-      title: '个性化新闻',
-      description: '基于阅读行为优化推荐。',
-      order: 10,
-      saveMode: SdkworkSettingsSaveMode.manual,
-    ),
+
+    // Privacy -----------------------------------------------------------------
     SdkworkSettingDefinition(
       id: 'privacy.analytics',
       sectionId: 'privacy',
@@ -220,7 +419,29 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       defaultValue: false,
       title: '匿名体验分析',
       description: '帮助我们改进产品体验。',
+      order: 10,
+      saveMode: SdkworkSettingsSaveMode.manual,
+    ),
+    SdkworkSettingDefinition(
+      id: 'privacy.crash-reports',
+      sectionId: 'privacy',
+      kind: SdkworkSettingKind.toggle,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: true,
+      title: '崩溃报告',
+      description: '崩溃后发送诊断信息。',
       order: 20,
+      saveMode: SdkworkSettingsSaveMode.manual,
+    ),
+    SdkworkSettingDefinition(
+      id: 'privacy.personalization',
+      sectionId: 'privacy',
+      kind: SdkworkSettingKind.toggle,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: true,
+      title: '个性化新闻',
+      description: '基于阅读行为优化推荐。',
+      order: 30,
       saveMode: SdkworkSettingsSaveMode.manual,
     ),
     SdkworkSettingDefinition(
@@ -234,6 +455,31 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       order: 40,
       saveMode: SdkworkSettingsSaveMode.manual,
     ),
+
+    // Storage -----------------------------------------------------------------
+    SdkworkSettingDefinition(
+      id: 'storage.clear-cache',
+      sectionId: 'storage',
+      kind: SdkworkSettingKind.action,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: null,
+      title: '清理缓存',
+      description: '移除临时文件，保留个人数据。',
+      order: 10,
+      destructive: true,
+      metadata: <String, String>{'action': 'clear-cache'},
+    ),
+    SdkworkSettingDefinition(
+      id: 'storage.offline-downloads',
+      sectionId: 'storage',
+      kind: SdkworkSettingKind.action,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: null,
+      title: '离线下载',
+      description: '管理已缓存的离线内容。',
+      order: 20,
+      metadata: <String, String>{'action': 'open-offline-downloads'},
+    ),
     SdkworkSettingDefinition(
       id: 'news.storage.wifi-only',
       sectionId: 'storage',
@@ -245,39 +491,46 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       order: 30,
       saveMode: SdkworkSettingsSaveMode.auto,
     ),
+
+    // Advanced ---------------------------------------------------------------
     SdkworkSettingDefinition(
-      id: 'news.account.devices',
-      sectionId: 'account-security',
-      kind: SdkworkSettingKind.action,
+      id: 'advanced.developer-mode',
+      sectionId: 'advanced',
+      kind: SdkworkSettingKind.toggle,
       scope: SdkworkSettingsScope.user,
-      defaultValue: null,
-      title: '登录设备',
-      description: '查看并管理当前登录的会话。',
-      order: 30,
-      metadata: <String, String>{'action': 'open-devices'},
-    ),
-    SdkworkSettingDefinition(
-      id: 'news.account.subscription',
-      sectionId: 'news-membership',
-      kind: SdkworkSettingKind.action,
-      scope: SdkworkSettingsScope.user,
-      defaultValue: null,
-      title: '订阅与方案',
-      description: '查看当前方案与续费方式。',
+      defaultValue: false,
+      title: '开发者模式',
+      description: '启用诊断与开发者工具。',
       order: 10,
-      metadata: <String, String>{'action': 'open-subscription'},
+      saveMode: SdkworkSettingsSaveMode.manual,
+      requiresRestart: true,
     ),
     SdkworkSettingDefinition(
-      id: 'news.account.usage',
-      sectionId: 'news-membership',
+      id: 'advanced.experimental',
+      sectionId: 'advanced',
+      kind: SdkworkSettingKind.toggle,
+      scope: SdkworkSettingsScope.user,
+      defaultValue: false,
+      title: '实验功能',
+      description: '体验仍在开发中的功能。',
+      order: 20,
+      saveMode: SdkworkSettingsSaveMode.manual,
+      requiresRestart: true,
+    ),
+    SdkworkSettingDefinition(
+      id: 'advanced.reset',
+      sectionId: 'advanced',
       kind: SdkworkSettingKind.action,
       scope: SdkworkSettingsScope.user,
       defaultValue: null,
-      title: '本月效率',
-      description: '智能体阅读与节省时间统计。',
-      order: 20,
-      metadata: <String, String>{'action': 'open-usage'},
+      title: '恢复默认设置',
+      description: '将所有偏好恢复为默认值。',
+      order: 30,
+      destructive: true,
+      metadata: <String, String>{'action': 'reset-settings'},
     ),
+
+    // About ------------------------------------------------------------------
     SdkworkSettingDefinition(
       id: 'about.version',
       sectionId: 'about',
@@ -287,6 +540,28 @@ SdkworkSettingsCatalog buildNewsSettingsCatalog() {
       title: '版本',
       description: 'SDKWork News Flutter',
       order: 10,
+    ),
+    SdkworkSettingDefinition(
+      id: 'about.terms',
+      sectionId: 'about',
+      kind: SdkworkSettingKind.action,
+      scope: SdkworkSettingsScope.system,
+      defaultValue: null,
+      title: '用户协议',
+      description: '查看 SDKWork News 使用条款。',
+      order: 20,
+      metadata: <String, String>{'action': 'open-terms'},
+    ),
+    SdkworkSettingDefinition(
+      id: 'about.privacy-policy',
+      sectionId: 'about',
+      kind: SdkworkSettingKind.action,
+      scope: SdkworkSettingsScope.system,
+      defaultValue: null,
+      title: '隐私政策',
+      description: '查看我们如何处理你的数据。',
+      order: 30,
+      metadata: <String, String>{'action': 'open-privacy-policy'},
     ),
   ];
 

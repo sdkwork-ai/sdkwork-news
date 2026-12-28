@@ -16,8 +16,8 @@
       bindtap="openTopic"
       aria-role="button"
       aria-label="查看专题 {{item.title}}"
-    >
-      <image class="topics-card__image" src="{{item.image}}" mode="aspectFill" />
+     hover-class="is-pressed" hover-stay-time="70">
+      <image class="topics-card__image" src="{{item.image}}" mode="aspectFill" lazy-load="{{true}}" aria-hidden="true" />
       <view class="topics-card__shade"></view>
       <view class="topics-card__content">
         <view class="topics-card__meta">
@@ -34,7 +34,5 @@
     <text class="topics-note__title">专题由编辑与阅读智能体共同维护</text>
     <text class="topics-note__copy">每一条内容都保留来源与更新时间，方便你回到原始证据。</text>
   </view>
-
-  <view class="nw-safe-bottom"></view>
   <view class="nw-tabbar-space"></view>
 </view>

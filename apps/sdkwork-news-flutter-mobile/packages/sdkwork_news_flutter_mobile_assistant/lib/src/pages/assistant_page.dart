@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:sdkwork_news_flutter_mobile_commons/sdkwork_news_flutter_mobile_commons.dart';
 import 'package:sdkwork_news_flutter_mobile_core/sdkwork_news_flutter_mobile_core.dart';
 
@@ -166,18 +166,15 @@ class _AssistantInboxState extends State<_AssistantInbox> {
                           minHeight: 36,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(NewsRadii.panel),
+                          borderRadius: BorderRadius.circular(NewsRadii.panel),
                           borderSide: BorderSide(color: NewsPalette.line),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(NewsRadii.panel),
+                          borderRadius: BorderRadius.circular(NewsRadii.panel),
                           borderSide: BorderSide(color: NewsPalette.line),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(NewsRadii.panel),
+                          borderRadius: BorderRadius.circular(NewsRadii.panel),
                           borderSide: BorderSide(color: NewsPalette.accent),
                         ),
                       ),
@@ -917,7 +914,8 @@ class _AssistantConversationState extends State<_AssistantConversation> {
                             controller.messages.isEmpty
                         ? _AssistantState(
                             minHeight: 180,
-                            title: strings.text('assistant.messagesUnavailable'),
+                            title:
+                                strings.text('assistant.messagesUnavailable'),
                             icon: Icons.cloud_off_rounded,
                             actionLabel: strings.text('assistant.retry'),
                             onAction: () =>
@@ -1023,8 +1021,7 @@ class _AssistantConversationState extends State<_AssistantConversation> {
                   children: [
                     IconButton(
                       tooltip: strings.text('assistant.attachNews'),
-                      onPressed: () =>
-                          _showAttachmentSheet(context, strings),
+                      onPressed: () => _showAttachmentSheet(context, strings),
                       icon: Icon(
                         Icons.add_circle_outline_rounded,
                         size: 20,
@@ -1037,8 +1034,7 @@ class _AssistantConversationState extends State<_AssistantConversation> {
                         constraints: const BoxConstraints(minHeight: 37),
                         decoration: BoxDecoration(
                           color: NewsPalette.surface,
-                          borderRadius:
-                              BorderRadius.circular(NewsRadii.input),
+                          borderRadius: BorderRadius.circular(NewsRadii.input),
                           border: Border.all(color: NewsPalette.line),
                         ),
                         child: TextField(
@@ -1087,8 +1083,7 @@ class _AssistantConversationState extends State<_AssistantConversation> {
                           style: IconButton.styleFrom(
                             backgroundColor: NewsPalette.accentSolid,
                             foregroundColor: NewsPalette.onAccent,
-                            disabledBackgroundColor:
-                                NewsPalette.surfaceActive,
+                            disabledBackgroundColor: NewsPalette.surfaceActive,
                             disabledForegroundColor: NewsPalette.faint,
                             shape: RoundedRectangleBorder(
                               borderRadius:
@@ -1248,6 +1243,18 @@ class _StreamCaretState extends State<_StreamCaret>
   )..repeat();
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      if (_controller.isAnimating) {
+        _controller.stop();
+      }
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -1255,6 +1262,14 @@ class _StreamCaretState extends State<_StreamCaret>
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return Container(
+        width: 2,
+        height: 12,
+        margin: const EdgeInsets.only(left: 3, bottom: 2),
+        color: NewsPalette.accentSolid,
+      );
+    }
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) => Container(
@@ -1331,8 +1346,7 @@ class _DigestCard extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                   decoration: BoxDecoration(
                     color: NewsPalette.dangerSoft,
-                    borderRadius:
-                        BorderRadius.circular(NewsRadii.micro),
+                    borderRadius: BorderRadius.circular(NewsRadii.micro),
                   ),
                   child: Text(
                     strings.text('assistant.highImpact'),
@@ -1419,8 +1433,7 @@ class _DigestCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 9),
                       foregroundColor: NewsPalette.ink2,
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(NewsRadii.xs),
+                        borderRadius: BorderRadius.circular(NewsRadii.xs),
                       ),
                       textStyle: TextStyle(fontSize: 9),
                     ),
@@ -1438,8 +1451,7 @@ class _DigestCard extends StatelessWidget {
                       backgroundColor: NewsPalette.accentSolid,
                       foregroundColor: NewsPalette.onAccent,
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(NewsRadii.xs),
+                        borderRadius: BorderRadius.circular(NewsRadii.xs),
                       ),
                       textStyle: TextStyle(
                         fontSize: 9,
@@ -1705,6 +1717,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
   late List<ReadingDailySlot> _daily = [...widget.agent.schedule.daily];
   late ReadingWeeklyRule _weekly = widget.agent.schedule.weekly;
   late ReadingMonthlyRule _monthly = widget.agent.schedule.monthly;
+  late String _timezone = widget.agent.schedule.timezone;
 
   @override
   void dispose() {
@@ -1722,14 +1735,13 @@ class _ProfileSheetState extends State<_ProfileSheet> {
       daily: _daily,
       enabled: _enabled,
       monthly: _monthly,
+      timezone: _timezone,
       weekly: _weekly,
     );
     final profileIsValid =
         _name.text.trim().isNotEmpty && _description.text.trim().isNotEmpty;
-    final scheduleIsValid = !_enabled ||
-        _daily.any((slot) => slot.enabled) ||
-        (_weekly.enabled && _weekly.weekdays.isNotEmpty) ||
-        _monthly.enabled;
+    final scheduleIssue = _validateSchedule(schedule);
+    final scheduleIsValid = scheduleIssue == null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
       child: Column(
@@ -1820,6 +1832,20 @@ class _ProfileSheetState extends State<_ProfileSheet> {
           _buildWeeklyEditor(context, strings),
           const Divider(height: 22),
           _buildMonthlyEditor(context, strings),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            initialValue: _timezone,
+            decoration: InputDecoration(
+              labelText: strings.text('assistant.timezone'),
+            ),
+            items: [
+              for (final timezone in _timezoneOptions)
+                DropdownMenuItem(value: timezone, child: Text(timezone)),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _timezone = value);
+            },
+          ),
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -1834,38 +1860,63 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                for (final row in _cronRows(schedule, strings))
+                if (scheduleIssue != null)
                   Container(
-                    constraints: const BoxConstraints(minHeight: 30),
                     margin: const EdgeInsets.only(top: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 9),
-                    alignment: Alignment.center,
+                    padding: const EdgeInsets.all(9),
                     decoration: BoxDecoration(
-                      color: NewsPalette.accentSolid,
+                      color: NewsPalette.dangerSoft,
                       borderRadius: BorderRadius.circular(NewsRadii.xs),
+                      border: Border.all(color: NewsPalette.line),
                     ),
-                    child: Row(
-                      children: [
-                        Text(
-                          row.$1,
+                    child: Semantics(
+                      liveRegion: true,
+                      label: strings.text(scheduleIssue),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          strings.text(scheduleIssue),
                           style: TextStyle(
-                            color: NewsPalette.onAccent,
+                            color: NewsPalette.dangerStrong,
                             fontSize: 10,
                           ),
                         ),
-                        const Spacer(),
-                        Text(
-                          row.$2,
-                          style: TextStyle(
-                            color: NewsPalette.whiteOverlaySoft,
-                            fontSize: 9,
-                            fontFamily: 'monospace',
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                if (_cronRows(schedule, strings).isEmpty)
+                  )
+                else
+                  for (final row in _cronRows(schedule, strings))
+                    Container(
+                      constraints: const BoxConstraints(minHeight: 30),
+                      margin: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 9),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: NewsPalette.accentSolid,
+                        borderRadius: BorderRadius.circular(NewsRadii.xs),
+                      ),
+                      child: Row(
+                        children: [
+                          Text(
+                            row.$1,
+                            style: TextStyle(
+                              color: NewsPalette.onAccent,
+                              fontSize: 10,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            row.$2,
+                            style: TextStyle(
+                              color: NewsPalette.whiteOverlaySoft,
+                              fontSize: 9,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                if (scheduleIssue == null &&
+                    _cronRows(schedule, strings).isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
@@ -1952,20 +2003,26 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                     )
                 : null,
           ),
-        if (_daily.length < 4)
+        if (_daily.length < 12)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
-              onPressed: () => setState(
-                () => _daily = [
-                  ..._daily,
-                  ReadingDailySlot(
-                    id: 'daily-${_daily.length + 1}',
-                    hour: 18,
-                    minute: 0,
-                  ),
-                ],
-              ),
+              onPressed: () {
+                final used = {
+                  for (final slot in _daily) _clockLabel(slot),
+                };
+                final next = _findNextDailyTime(used);
+                setState(
+                  () => _daily = [
+                    ..._daily,
+                    ReadingDailySlot(
+                      id: 'slot-${_daily.length + 1}',
+                      hour: next.$1,
+                      minute: next.$2,
+                    ),
+                  ],
+                );
+              },
               icon: const Icon(Icons.add_rounded, size: 18),
               label: Text(strings.text('assistant.addDailySlot')),
             ),
@@ -2096,6 +2153,62 @@ class _ProfileSheetState extends State<_ProfileSheet> {
   }
 }
 
+const _timezoneOptions = <String>[
+  'Asia/Shanghai',
+  'Asia/Hong_Kong',
+  'Asia/Tokyo',
+  'Europe/London',
+  'America/New_York',
+  'UTC',
+];
+
+String _clockLabel(ReadingDailySlot slot) =>
+    '${slot.hour.toString().padLeft(2, '0')}:'
+    '${slot.minute.toString().padLeft(2, '0')}';
+
+(int, int) _findNextDailyTime(Set<String> used) {
+  for (var offset = 0; offset < 24; offset += 1) {
+    final hour = (10 + offset) % 24;
+    for (final minute in const [0, 30]) {
+      final label =
+          '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+      if (!used.contains(label)) {
+        return (hour, minute);
+      }
+    }
+  }
+  return (0, 0);
+}
+
+String? _validateSchedule(ReadingSchedule schedule) {
+  if (!_timezoneOptions.contains(schedule.timezone)) {
+    return 'assistant.scheduleIssue.timezone';
+  }
+  final dailyTimes = <String>{};
+  for (final slot in schedule.daily) {
+    if (slot.enabled) {
+      final label = _clockLabel(slot);
+      if (!dailyTimes.add(label)) {
+        return 'assistant.scheduleIssue.duplicate';
+      }
+    }
+  }
+  if (schedule.weekly.enabled && schedule.weekly.weekdays.isEmpty) {
+    return 'assistant.scheduleIssue.weekdays';
+  }
+  if (schedule.monthly.enabled &&
+      (schedule.monthly.day < 1 || schedule.monthly.day > 28)) {
+    return 'assistant.scheduleIssue.monthlyDay';
+  }
+  if (schedule.enabled &&
+      !schedule.daily.any((slot) => slot.enabled) &&
+      !schedule.weekly.enabled &&
+      !schedule.monthly.enabled) {
+    return 'assistant.scheduleIssue.empty';
+  }
+  return null;
+}
+
 List<String> _parseProfileList(String value) {
   return value
       .split(RegExp(r'[,，、\n]'))
@@ -2121,9 +2234,8 @@ List<(String, String)> _cronRows(
   ];
   if (schedule.weekly.enabled && schedule.weekly.weekdays.isNotEmpty) {
     final days = [...schedule.weekly.weekdays]..sort();
-    final cronDays = days
-        .map((day) => day == DateTime.sunday ? 0 : day)
-        .join(',');
+    final cronDays =
+        days.map((day) => day == DateTime.sunday ? 0 : day).join(',');
     rows.add((
       strings.text('assistant.weekly'),
       '${schedule.weekly.minute} ${schedule.weekly.hour} * * $cronDays',

@@ -18,6 +18,7 @@ import {
 import type {
   NewsSettingsAccent,
   NewsSettingsAppearance,
+  NewsSettingsFontSize,
   NewsSettingsSeed,
   NewsSettingsTheme,
 } from "./types.ts";
@@ -163,6 +164,25 @@ export function resolveNewsThemeFromValues(
     appearance: readAppearance(appearanceValue),
     accent: readAccent(accentValue),
   };
+}
+
+/** Resolves the base font-size preference shared with the Flutter overlay. */
+export function resolveNewsFontSizeFromValues(
+  values: Readonly<Record<string, SdkworkSettingsValue>>,
+): NewsSettingsFontSize {
+  const value = values[NEWS_SETTINGS_IDS.appearanceFontSize];
+  return value === "small" || value === "large" ? value : "medium";
+}
+
+/** Reads the persisted font-size preference for boot-time painting. */
+export function readNewsSettingsFontSize(
+  storage: SdkworkStorageLike,
+  seed?: NewsSettingsSeed,
+  legacyStorage?: SdkworkStorageLike,
+): NewsSettingsFontSize {
+  return resolveNewsFontSizeFromValues(
+    readNewsSettingsValues(storage, seed, legacyStorage),
+  );
 }
 
 /**

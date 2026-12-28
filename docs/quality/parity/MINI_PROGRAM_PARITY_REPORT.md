@@ -349,3 +349,16 @@ application layering check passed
 回归结果（仓库根，2026-12-08）：`pnpm --dir apps/sdkwork-news-mini-program typecheck` 退出 0；`test` 17 通过 / 0 失败（原 16 + 新增图标/主题断言）；`build:mini-program` 通过（routes 7 / root pages 6 / subpackage 1 / tabs 4 / host boundaries verified）。
 
 仍未闭环（保留在审计报告，属平台或能力限制）：P1-4 `hover-class` 按压反馈（`:active` 在真机有效性待验证）、P2 级图标尺寸 −2～−8px、频道条 stickyTop 少算 1px 边框、无 reduced-motion 查询；这些不影响状态可读性与信息层级。
+
+
+## 9. 2026-12-28 ?????
+
+????????????????`hover-class="is-pressed"`????????? picker ??????????? aria/???????????????????/????????????????? `tests/regression-guards.test.mjs`?22 ???????????? [REGRESSION_2026-12-28.md](REGRESSION_2026-12-28.md)?
+
+## 10. 2026-12-28 第七轮回归补充
+
+- 设置中心动作行不再全部隐藏：新增真实本地工作流的 action 行渲染与 `onAction` 处理器，支持「清除缓存」与「恢复默认设置」。
+- 「清除缓存」仅通过 `bootstrap/chrome.ts` 清理 `sdkwork.news.cache.*` 缓存命名空间并提示「缓存已清空」，不触碰偏好、收藏与账号数据；「恢复默认设置」调用共享 `runtime.reset()` 并提示成功/失败。
+- 其余缺少小程序工作流的动作（登录设备/订阅用量/语音/离线下载/法律条款等）继续保持投影隐藏，避免可点无响应；action 行具备整行命中、`hover-class="is-pressed"` 按压态与 `aria-role="button"` 语义。
+- 回归验证：小程序 `pnpm test` 22 tests passed，`pnpm build:mini-program` 通过（routes 7 / root pages 6 / subpackage 1 / tabs 4 / host boundaries verified）。
+- 第九轮继续补齐：全部可点击节点补充 `aria-role` 与 `aria-label`，新增守卫测试锁定，回归测试增至 23 项并通过。

@@ -16,13 +16,16 @@ import { createNewsSettingsMessages } from "./messages.ts";
 import {
   createNewsSettingsQuery,
   createNewsSettingsStore,
+  readNewsSettingsFontSize,
   readNewsSettingsTheme,
+  resolveNewsFontSizeFromValues,
   resolveNewsThemeFromValues,
   type NewsSettingsLocalStore,
   type NewsSettingsQueryOptions,
   type NewsSettingsStoreOptions,
 } from "./store.ts";
 import type {
+  NewsSettingsFontSize,
   NewsSettingsSeed,
   NewsSettingsTheme,
 } from "./types.ts";
@@ -38,6 +41,7 @@ export interface NewsSettingsRuntimeOptions {
    * when the setting itself changed, which is the visitor's explicit pick.
    * Auto-detected locales never become an explicit pick.
    */
+  readonly onFontSizeChange?: (fontSize: NewsSettingsFontSize) => void;
   readonly onLanguageChange?: (
     locale: string,
     context: NewsLanguageChangeContext,
@@ -85,6 +89,11 @@ export function createNewsSettingsRuntime(
     options.legacyStorage,
   );
   let lastTheme: NewsSettingsTheme = initialTheme;
+  let lastFontSize: NewsSettingsFontSize = readNewsSettingsFontSize(
+    options.storage,
+    options.seed,
+    options.legacyStorage,
+  );
 
   const runtime = createSdkworkSettingsRuntime({
     catalog,
@@ -112,6 +121,11 @@ export function createNewsSettingsRuntime(
     ) {
       lastTheme = theme;
       options.onThemeChange?.(theme);
+    }
+    const fontSize = resolveNewsFontSizeFromValues(values);
+    if (fontSize !== lastFontSize) {
+      lastFontSize = fontSize;
+      options.onFontSizeChange?.(fontSize);
     }
     if (
       event.type !== "changed"

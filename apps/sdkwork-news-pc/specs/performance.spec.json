@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../sdkwork-specs/schemas/sdkwork.performance.spec.schema.v1.json",
+  "schemaVersion": 1,
+  "applicationCode": "news-pc",
+  "entries": [
+    {
+      "id": "pc-browser-entry",
+      "kind": "browser-entry",
+      "pageClass": "web-desktop",
+      "runtimeTargets": [
+        "browser",
+        "pc"
+      ],
+      "html": "index.html",
+      "budget": {
+        "initialJsGzipBytes": 409600,
+        "initialCssGzipBytes": 49152,
+        "initialTotalGzipBytes": 458752,
+        "largestInitialChunkGzipBytes": 163840,
+        "initialAssetCount": 96,
+        "minLazyRouteChunks": 1
+      },
+      "lazyBoundaries": [
+        "news tab -> import('@sdkwork/news-pc-news')",
+        "assistant tab -> import('@sdkwork/news-pc-assistant')",
+        "store tab -> import('@sdkwork/news-pc-ai-store')",
+        "account tab -> import('@sdkwork/news-pc-account')",
+        "runtime bootstrap -> import('@sdkwork/news-runtime')"
+      ],
+      "gateCommand": "pnpm --dir apps/sdkwork-news-pc audit:bundle",
+      "evidence": [
+        "Top-level workspace tabs load through React.lazy dynamic imports in src/App.tsx; the runtime bootstrap is loaded inside the async bootstrap.",
+        "The production Vite build emits verified .gz/.br sidecars and guards the emitted static chunk graph against cycles.",
+        "Measured dist/standalone/prod/index.html initial graph: 8 assets, JS 94.4 KiB gzip, CSS 2.7 KiB gzip, largest initial chunk 65.8 KiB gzip, 22 lazy route chunks."
+      ]
+    }
+  ]
+}

@@ -211,7 +211,11 @@ Page<ArticlePageConfig>({
   },
 
   loadMoreComments() {
-    if (!this.data.commentsThreadId || !this.data.commentHasMore) {
+    if (
+      !this.data.commentsThreadId
+      || !this.data.commentHasMore
+      || this.data.commentLoadingMore
+    ) {
       return;
     }
     void loadMoreComments(this, this.data.commentsThreadId);
@@ -223,12 +227,38 @@ Page<ArticlePageConfig>({
 
   openRelated(event) {
     const id = event.currentTarget.dataset.id;
-    if (!id) {
+    if (!id || id === this.data.articleId) {
       return;
     }
-    void getNewsMiniProgramRuntime().host.navigateTo(
-      `/subpackages/news/pages/article/index?id=${encodeURIComponent(id)}`,
-    );
+    this.setData({
+      actionError: "",
+      article: undefined,
+      articleId: id,
+      commentHasMore: false,
+      commentInput: "",
+      commentLoadingMore: false,
+      commentPage: 1,
+      commentReplyTo: undefined,
+      comments: [],
+      commentsCount: 0,
+      commentsStatus: "loading",
+      commentsThreadId: "",
+      errorMessage: "",
+      favoritePending: false,
+      feedbackMessage: "",
+      feedbackPending: false,
+      feedbackTone: "info",
+      isLargeText: false,
+      likeCount: 0,
+      likePending: false,
+      liked: false,
+      related: [],
+      relatedError: "",
+      saved: false,
+      sharePending: false,
+      status: "loading",
+    });
+    void loadArticle(this, id);
   },
 
   replyToComment(event) {

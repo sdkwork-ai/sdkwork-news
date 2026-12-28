@@ -16,7 +16,7 @@
   <view wx:elif="{{status === 'error'}}" class="nw-state" aria-role="alert">
     <view class="nw-state__glyph"></view>
     <view class="nw-state__title">{{rankingError || '实时热榜暂不可用'}}</view>
-    <view class="nw-state__action" bindtap="retry">重试</view>
+    <view class="nw-state__action" bindtap="retry" aria-role="button" aria-label="重试" hover-class="is-pressed" hover-stay-time="70">重试</view>
   </view>
 
   <view wx:else class="nw-ranking">
@@ -38,16 +38,14 @@
       bindtap="openArticle"
       aria-role="button"
       aria-label="阅读 {{item.title}}"
-    >
+     hover-class="is-pressed" hover-stay-time="70">
       <text class="nw-ranking__rank {{item.isHot ? 'is-hot' : ''}}">{{item.rank}}</text>
       <view class="nw-ranking__copy">
         <text class="nw-ranking__item-title nw-ellipsis-2">{{item.title}}</text>
         <text class="nw-ranking__source">{{item.source}}</text>
       </view>
-      <view class="nw-i-flame ranking__flame"></view>
+      <view class="nw-i-flame nw-i-flame--ranking ranking__flame"></view>
     </view>
   </view>
-
-  <view class="nw-safe-bottom"></view>
   <view class="nw-tabbar-space"></view>
 </view>

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:flutter/services.dart';
 import 'package:sdkwork_news_flutter_mobile_comments/sdkwork_news_flutter_mobile_comments.dart';
 import 'package:sdkwork_news_flutter_mobile_commons/sdkwork_news_flutter_mobile_commons.dart';
@@ -208,9 +208,8 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
                   strings: strings,
                 ),
               _ChannelBar(
-                activeCategory: hasQuery || _ranking
-                    ? null
-                    : controller.category,
+                activeCategory:
+                    hasQuery || _ranking ? null : controller.category,
                 queryActive: hasQuery,
                 ranking: _ranking,
                 onSelectChannel: _selectChannel,
@@ -534,11 +533,9 @@ class _SearchForm extends StatelessWidget {
                   isDense: true,
                   filled: true,
                   fillColor: NewsPalette.bg,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 12),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                   hintText: strings.text('news.searchHint'),
-                  hintStyle:
-                      TextStyle(color: NewsPalette.faint, fontSize: 13),
+                  hintStyle: TextStyle(color: NewsPalette.faint, fontSize: 13),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(NewsRadii.search),
                     borderSide: BorderSide(color: NewsPalette.line),
@@ -567,8 +564,7 @@ class _SearchForm extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 minimumSize: const Size(0, 34),
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(NewsRadii.pillButton),
+                  borderRadius: BorderRadius.circular(NewsRadii.pillButton),
                 ),
                 textStyle: TextStyle(
                   fontSize: 12,
@@ -609,9 +605,9 @@ class _ChannelBar extends StatelessWidget {
   Widget build(BuildContext context) {
     // The controller keeps `recommended` as the default category id, so the
     // recommended tab is active for both null and `recommended` ids.
-    final recommended = !ranking
-        && !queryActive
-        && (activeCategory == null || activeCategory == 'recommended');
+    final recommended = !ranking &&
+        !queryActive &&
+        (activeCategory == null || activeCategory == 'recommended');
     return Semantics(
       label: strings.text('news.channelsLabel'),
       child: Container(
@@ -669,10 +665,9 @@ class _ChannelItem extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 9),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
-              const SizedBox(height: 12),
               Text(
                 label,
                 style: selected
@@ -686,17 +681,22 @@ class _ChannelItem extends StatelessWidget {
                         fontSize: 14,
                       ),
               ),
-              const SizedBox(height: 6),
-              Container(
-                height: 3,
-                constraints: const BoxConstraints(minWidth: 18),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? NewsPalette.accentSolid
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(2),
+              if (selected)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 3,
+                  child: Center(
+                    child: Container(
+                      height: 3,
+                      width: 18,
+                      decoration: BoxDecoration(
+                        color: NewsPalette.accentSolid,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -785,6 +785,7 @@ class _HeroStory extends StatelessWidget {
                     Image.asset(
                       article.imageAsset,
                       fit: BoxFit.cover,
+                      cacheWidth: 480,
                       opacity: const AlwaysStoppedAnimation<double>(0.72),
                     )
                   else
@@ -1055,8 +1056,7 @@ class _FeedList extends StatelessWidget {
                 imageFirst: imageFirst && index == 0,
                 saved: controller.savedIds.contains(articles[index].id),
                 onOpen: () => onOpen(articles[index]),
-                onToggleSaved: () =>
-                    controller.toggleSaved(articles[index].id),
+                onToggleSaved: () => controller.toggleSaved(articles[index].id),
                 showDivider: index < articles.length - 1,
                 strings: strings,
               ),
@@ -1150,8 +1150,7 @@ class _ArticleCard extends StatelessWidget {
               style: TextStyle(color: NewsPalette.faint, fontSize: 9),
             ),
             const SizedBox(width: 8),
-            Icon(Icons.schedule_rounded,
-                size: 11, color: NewsPalette.faint),
+            Icon(Icons.schedule_rounded, size: 11, color: NewsPalette.faint),
             const SizedBox(width: 2),
             Text(
               strings.format(
@@ -1389,13 +1388,12 @@ class _RankingCard extends StatelessWidget {
                   InkWell(
                     onTap: () => onOpen(articles[index]),
                     child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 13),
                       decoration: BoxDecoration(
                         border: index < articles.length - 1
                             ? Border(
-                                bottom:
-                                    BorderSide(color: NewsPalette.line),
+                                bottom: BorderSide(color: NewsPalette.line),
                               )
                             : null,
                       ),
@@ -1801,6 +1799,7 @@ class _NewsArticleDetailPageState extends State<NewsArticleDetailPage> {
                             _article.imageAsset,
                             width: double.infinity,
                             fit: BoxFit.cover,
+                            cacheWidth: 720,
                           ),
                         ),
                       _DetailBody(
@@ -1837,11 +1836,9 @@ class _NewsArticleDetailPageState extends State<NewsArticleDetailPage> {
               right: 0,
               bottom: 0,
               child: _DetailActionBar(
-                likeCount:
-                    widget.engagementController?.summary.likeCount ?? 0,
+                likeCount: widget.engagementController?.summary.likeCount ?? 0,
                 saved: widget.engagementController?.favorited ?? widget.saved,
-                onLike: widget.engagementController?.toggleLike ??
-                    () {},
+                onLike: widget.engagementController?.toggleLike ?? () {},
                 onSave: widget.engagementController == null
                     ? _toggleFavorite
                     : widget.engagementController!.toggleFavorite,
@@ -1953,7 +1950,8 @@ class _DetailHeader extends StatelessWidget {
             ),
           _HeaderAction(
             key: const ValueKey('news.detail.save'),
-            icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            icon:
+                saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
             label: saved
                 ? strings.text('news.detail.unsave')
                 : strings.text('news.detail.save'),
@@ -2084,7 +2082,9 @@ class _DetailBody extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Text(
-                    article.source.isEmpty ? '资' : article.source.substring(0, 1),
+                    article.source.isEmpty
+                        ? '资'
+                        : article.source.substring(0, 1),
                     style: TextStyle(
                       color: NewsPalette.onAccent,
                       fontSize: 12,
@@ -2389,9 +2389,7 @@ class _FeedbackBlock extends StatelessWidget {
               child: Text(
                 message!,
                 style: TextStyle(
-                  color: failed
-                      ? NewsPalette.dangerStrong
-                      : NewsPalette.accent,
+                  color: failed ? NewsPalette.dangerStrong : NewsPalette.accent,
                   fontSize: 10,
                 ),
               ),

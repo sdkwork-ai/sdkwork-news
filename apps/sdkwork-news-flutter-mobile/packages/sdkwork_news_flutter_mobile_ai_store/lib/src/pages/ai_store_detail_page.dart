@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 import 'package:sdkwork_news_flutter_mobile_commons/sdkwork_news_flutter_mobile_commons.dart';
 
 import '../models/ai_store_entry.dart';
@@ -10,6 +10,7 @@ class AiStoreDetailPage extends StatelessWidget {
     required this.installed,
     required this.busy,
     required this.onBack,
+    required this.onOpenSkill,
     required this.onToggle,
     this.errorMessage,
   });
@@ -18,6 +19,7 @@ class AiStoreDetailPage extends StatelessWidget {
   final bool installed;
   final bool busy;
   final VoidCallback onBack;
+  final VoidCallback onOpenSkill;
   final VoidCallback onToggle;
   final String? errorMessage;
 
@@ -238,6 +240,20 @@ class AiStoreDetailPage extends StatelessWidget {
                           ),
                         ],
                       ),
+                    )
+                  else if (entry.kind == AiStoreKind.skill && installed)
+                    OutlinedButton.icon(
+                      key: const ValueKey('store.detail.installed'),
+                      onPressed: null,
+                      icon: const Icon(Icons.check_circle_outline_rounded),
+                      label: Text(strings.text('store.installed')),
+                    )
+                  else if (entry.kind == AiStoreKind.skill)
+                    FilledButton.icon(
+                      key: const ValueKey('store.detail.selectVersion'),
+                      onPressed: busy ? null : onOpenSkill,
+                      icon: const Icon(Icons.layers_outlined),
+                      label: Text(strings.text('store.selectSkillVersion')),
                     )
                   else if (installed)
                     OutlinedButton.icon(

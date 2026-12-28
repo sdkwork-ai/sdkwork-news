@@ -61,8 +61,10 @@ export {
   NEWS_SETTINGS_NAMESPACE,
   NEWS_SETTINGS_SCOPE,
   readLegacyPreferences,
+  readNewsSettingsFontSize,
   readNewsSettingsTheme,
   readNewsSettingsValues,
+  resolveNewsFontSizeFromValues,
   resolveNewsThemeFromValues,
   seedValuesFromPreferences,
 } from "./store.ts";
@@ -81,6 +83,7 @@ export type {
 export type {
   NewsSettingsAccent,
   NewsSettingsAppearance,
+  NewsSettingsFontSize,
   NewsSettingsLanguage,
   NewsSettingsLegacyPreferences,
   NewsSettingsSeed,

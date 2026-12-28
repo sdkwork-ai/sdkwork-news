@@ -5,7 +5,8 @@
     "type":  "module",
     "scripts":  {
                     "dev":  "node ../../tools/verify-news-build-sources.mjs --scope pc \u0026\u0026 vite",
-                    "build":  "node ../../tools/verify-news-build-sources.mjs --scope pc \u0026\u0026 tsc \u0026\u0026 vite build",
+                    "build":  "node ../../tools/verify-news-build-sources.mjs --scope pc \u0026\u0026 tsc \u0026\u0026 vite build \u0026\u0026 node scripts/audit-bundle-budget.mjs",
+                    "audit:bundle":  "node scripts/audit-bundle-budget.mjs",
                     "preview":  "vite preview",
                     "typecheck":  "tsc --noEmit",
                     "test":  "vitest run apps/sdkwork-news-pc --root ../.. --config vitest.config.ts --configLoader native --pool vmThreads",

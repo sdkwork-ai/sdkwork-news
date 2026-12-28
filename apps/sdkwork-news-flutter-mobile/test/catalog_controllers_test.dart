@@ -71,6 +71,41 @@ void main() {
     expect(repository.queries, [null, 'research']);
     expect(controller.entries.single.id, 'deep-research');
   });
+
+  test('AI Store installs a selected Skill version and closes the sheet',
+      () async {
+    final repository = _StoreRepository();
+    final controller = AiStoreController(repository);
+    await controller.initialize();
+
+    const skill = AiStoreEntry(
+      id: 'financial-reader',
+      kind: AiStoreKind.skill,
+      name: 'Financial Reader',
+      publisher: 'SDKWork',
+      description: 'Reads filings',
+      monogram: 'FR',
+      colorValue: 0xFF2F638E,
+    );
+    await controller.openSkillInstaller(skill);
+    expect(
+      controller.skillInstallerStatus,
+      AiStoreSkillInstallerStatus.ready,
+    );
+    expect(controller.skillArtifacts.single.version, '1.2.0');
+
+    await controller.installSkillArtifact(controller.skillArtifacts.single);
+
+    expect(controller.installedIds, contains('financial-reader'));
+    expect(
+      controller.skillInstallerStatus,
+      AiStoreSkillInstallerStatus.closed,
+    );
+    expect(
+      repository.installedArtifacts,
+      ['financial-reader/financial-reader-1.2.0'],
+    );
+  });
 }
 
 NewsArticle _article(String id) => NewsArticle(
@@ -147,8 +182,25 @@ class _StoreRepository implements AiStoreRepository {
     return installCompleter.future;
   }
 
+  final List<String> installedArtifacts = [];
+
   @override
   Future<void> uninstall(String entryId) async {
     if (failUninstall) throw StateError('uninstall failed');
+  }
+
+  @override
+  Future<List<AiStoreSkillArtifact>> listSkillArtifacts(String entryId) async =>
+      const [
+        AiStoreSkillArtifact(
+          id: 'financial-reader-1.2.0',
+          version: '1.2.0',
+          invocationKind: 'API',
+        ),
+      ];
+
+  @override
+  Future<void> installSkillArtifact(String entryId, String artifactId) async {
+    installedArtifacts.add('$entryId/$artifactId');
   }
 }

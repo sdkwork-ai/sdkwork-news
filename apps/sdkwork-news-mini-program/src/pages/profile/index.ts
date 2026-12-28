@@ -15,6 +15,7 @@ import { getNewsMiniProgramRuntime } from "../../bootstrap/runtime.js";
 
 const PROFILE_TAB_INDEX = 3;
 const VERSION = "0.1.0";
+const PROFILE_NAME = "本机读者";
 
 interface ProfileRow {
   readonly id: string;
@@ -81,7 +82,7 @@ Page<ProfilePageConfig>({
     errorMessage: "",
     groups: [],
     identity: "本机模式",
-    initials: "U",
+    initials: "本",
     interests: ["AI Agent", "供应链", "新能源"],
     savedCount: 0,
     savedItems: [],
@@ -145,7 +146,7 @@ Page<ProfilePageConfig>({
       return;
     }
     if (id === "about") {
-      void getNewsMiniProgramRuntime().host.showToast(`SDKWork 头条 ${VERSION}`);
+      void getNewsMiniProgramRuntime().host.showToast(`SDKWork News ${VERSION}`);
     }
   },
 
@@ -222,10 +223,22 @@ function applyCounts(page: ProfilePageContext, savedCount: number): void {
       },
       {
         id: "about",
-        rows: [{ id: "about", label: "关于 SDKWork 头条", value: VERSION }],
+        rows: [{ id: "about", label: "关于", value: VERSION }],
         title: "关于",
       },
     ],
+    initials: initialsOf(PROFILE_NAME),
     savedCount,
   });
+}
+
+function initialsOf(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    return "U";
+  }
+  if (/^[\x00-\x7F]+$/u.test(trimmed)) {
+    return trimmed.slice(0, 2).toUpperCase();
+  }
+  return Array.from(trimmed)[0] ?? "U";
 }

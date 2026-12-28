@@ -148,7 +148,7 @@ function StoreEntryCard({
   const Icon = entry.kind === "product" ? Boxes : entry.kind === "skill" ? Wrench : PlugZap;
   return <article>
     <button aria-label={`查看 ${entry.name}`} className="news-store-entry-open" onClick={onOpen} type="button">
-      <header><span className={`is-${entry.kind}`}>{entry.iconUrl ? <img alt="" src={entry.iconUrl} /> : <Icon size={20} />}</span><small>{kindLabel(entry.kind)}</small></header>
+      <header><span className={`is-${entry.kind}`}>{entry.iconUrl ? <img alt="" src={entry.iconUrl} width={45} height={45} loading="lazy" decoding="async" /> : <Icon size={20} />}</span><small>{kindLabel(entry.kind)}</small></header>
       <h3>{entry.name}</h3><p>{entry.description || "暂无描述"}</p>
       <div className="news-store-entry-meta">{entry.rating && <span><Star fill="currentColor" size={12} />{entry.rating}</span>}{entry.installCount && <span><Download size={12} />{entry.installCount}</span>}{entry.pricing && <span>{entry.pricing}</span>}{entry.transport && <span>{entry.transport}</span>}{entry.healthStatus && <span>{entry.healthStatus}</span>}</div>
     </button>
@@ -168,7 +168,7 @@ function StoreDetail({ entry, onBack, onInstallProduct, onOpenSkill, onUninstall
   return <div className="news-pc-store-detail">
     <header><button aria-label="返回 AI Store" onClick={onBack} type="button"><ArrowLeft size={18} />返回目录</button><strong>条目详情</strong><span /></header>
     <main>
-      <section className="news-pc-store-detail__hero"><span className={`is-${entry.kind}`}>{entry.iconUrl ? <img alt="" src={entry.iconUrl} /> : <Icon size={28} />}</span><div><small>{kindLabel(entry.kind)}</small><h1>{entry.name}</h1><p>{entry.description || "暂无描述"}</p></div></section>
+      <section className="news-pc-store-detail__hero"><span className={`is-${entry.kind}`}>{entry.iconUrl ? <img alt="" src={entry.iconUrl} width={58} height={58} decoding="async" /> : <Icon size={28} />}</span><div><small>{kindLabel(entry.kind)}</small><h1>{entry.name}</h1><p>{entry.description || "暂无描述"}</p></div></section>
       <section className="news-pc-store-detail__content">
         <div><h2>目录信息</h2><dl>{entry.pricing && <div><dt>定价</dt><dd>{entry.pricing}</dd></div>}{entry.rating && <div><dt>评分</dt><dd>{entry.rating}</dd></div>}{entry.installCount && <div><dt>安装量</dt><dd>{entry.installCount}</dd></div>}{entry.transport && <div><dt>连接协议</dt><dd>{entry.transport}</dd></div>}{entry.healthStatus && <div><dt>健康状态</dt><dd>{entry.healthStatus}</dd></div>}</dl>{entry.tags.length > 0 && <div className="news-pc-store-detail__tags">{entry.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}</div>
         <aside><h2>当前状态</h2><StoreEntryAction action={entry.action} name={entry.name} onInstallProduct={onInstallProduct} onOpenSkill={onOpenSkill} onUninstallProduct={onUninstallProduct} pending={pending} /></aside>

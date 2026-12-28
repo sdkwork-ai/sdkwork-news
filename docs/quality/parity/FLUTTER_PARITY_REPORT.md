@@ -213,3 +213,31 @@ node tools/run-news-flutter.mjs build web --release --dart-define-from-file=conf
 5. **`NewsPalette` 为全局静态**：`apply()` 在 `MaterialApp.builder` 中调用，单引擎多窗口（未来桌面/分屏）需改为 `InheritedWidget` 传递。
 6. **调度校验**：仅两条校验，缺失星期/重复时段/时区校验，可能在保存时写入非法排期（现有 `ReadingSchedule` 构造断言会拦截 1–28 与时区外值，但星期空集仍可通过）。
 7. **分享/反馈为本地实现**：复制链接与反馈成功态不会进入服务端统计，后续接端口时需替换。
+
+
+## 7. 2026-12-28 ????
+
+- ????????????? 2px RenderFlex ?????41 ? Flutter ???????
+- MCP ???????? SDK ? `serversList`?Flutter 3.47 ? Material import ????? ignore ?? `flutter >=3.24`?`flutter analyze` 0 issue?
+- Release Web JavaScript ???????????? [REGRESSION_2026-12-28.md](REGRESSION_2026-12-28.md)?
+
+## 8. 2026-12-28 第二轮回归补充
+
+- 设置目录补齐至与 H5 基线一致的 8 个分组、12 个分区：新增个人资料、语音、高级分组，以及字体大小、时区/日期格式、通知提示音、崩溃报告、缓存/离线下载、用户协议/隐私政策、恢复默认设置、退出登录等设置项；共享设置 Store 通过 `AccountPreferences.extraSettings` 持久化新增项。
+- 账户总览补齐页脚：退出登录按钮（演示态「退出演示账户」/「正在退出」）与 `SDKWork News 0.1.0` 版本行；退出后进入未登录页并支持重新进入演示账户。
+- 设置动作行完整分派：`open-profile`/`open-account-security`/`open-devices`/`open-subscription`/`open-usage`/`open-offline-downloads`/`open-help`/`open-terms`/`open-privacy-policy` 跳转对应二级页，`clear-cache`/`reset-settings` 给出可见提示，`sign-out` 执行退出。
+- 二级页头部标题改为居中对称布局（对齐基线 §3.24）；新增退出登录 widget 测试，Flutter 测试增至 42 项。
+
+## 9. 2026-12-28 第三轮回归补充
+
+- 助手设置补齐调度时区下拉（与 H5 相同 6 个 IANA 时区）、每日时段上限 12 个及「10:00 起每 30 分钟寻找空位」的新增时段策略。
+- 补齐 6 类排期校验文案与可见 role=alert/liveRegion 校验区：重复每日时段、月度日期 1–28、至少启用一个阅读任务、有效时区、至少一个每周执行日；校验未通过时保存按钮禁用。
+- 设置目录新增内容均通过 `extraSettings` 与账户偏好同一份持久化数据读写。
+- Flutter 测试 42 项通过，`flutter analyze --no-pub` 0 issue。
+
+## 10. 2026-12-28 第四轮回归补充
+
+- AI Store Skill 版本弹层已实现（关闭 §4.2 第 13 项）：`AiStoreRepository` 新增版本列表与按版本安装端口，演示仓库提供 1.4.0 / 1.3.2 两个已发布版本；列表与详情均可打开版本弹层，包含加载/错误/空态、未发布版本禁用、安装中禁用，安装成功自动关闭并标记已安装；MCP 仍为只读「目录」。
+- `appearance.font-size` 已接入（关闭 §4.2 第 14 项）：读取 `AccountPreferences.extraSettings['appearance.font-size']` 并经 `MediaQuery.textScaler` 全局应用（小 0.9 / 中 1.0 / 大 1.15），同时新增偏好生效测试。
+- 新增性能契约 `specs/performance.spec.json`（native-mobile 页面类、路由懒边界、`flutter analyze` / `flutter test` 门禁）。
+- 回归验证：`flutter analyze --no-pub` 0 issue，`flutter test --no-pub` 45 项全部通过。

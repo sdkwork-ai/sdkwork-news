@@ -2,6 +2,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type ReactNode,
 } from "react";
 
@@ -76,6 +77,11 @@ export function NewsPcSettings({
         ...(version ? { [NEWS_SETTINGS_IDS.aboutVersion]: version } : {}),
       },
       locale: initialLocaleRef.current,
+      onFontSizeChange: (fontSize) => {
+        if (typeof document !== "undefined") {
+          document.documentElement.dataset.newsFontSize = fontSize;
+        }
+      },
       onLanguageChange: (next, context) =>
         callbacks.current.onLanguageChange?.(next, context),
       onThemeChange: (next) => callbacks.current.onThemeChange?.(next),
@@ -85,10 +91,26 @@ export function NewsPcSettings({
     [storageRef, version],
   );
 
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeTimer = useRef<number | undefined>(undefined);
+
   useEffect(() => {
     void bundle.runtime.load();
-    return () => bundle.dispose();
+    return () => {
+      bundle.dispose();
+      if (noticeTimer.current !== undefined) {
+        window.clearTimeout(noticeTimer.current);
+      }
+    };
   }, [bundle]);
+
+  const showNotice = (message: string) => {
+    setNotice(message);
+    if (noticeTimer.current !== undefined) {
+      window.clearTimeout(noticeTimer.current);
+    }
+    noticeTimer.current = window.setTimeout(() => setNotice(null), 2400);
+  };
 
   const slots = useMemo(
     () => createSdkworkSettingsReactSlotRegistry(slotContributions ?? []),
@@ -99,28 +121,61 @@ export function NewsPcSettings({
     const action = typeof setting.metadata?.action === "string"
       ? setting.metadata.action
       : settingId;
+    if (action === "clear-cache") {
+      clearBrowserNewsCaches();
+      showNotice(locale === "en-US" ? "Cache cleared" : "缓存已清空");
+    } else if (action === "reset-settings") {
+      void bundle.runtime.reset().then(
+        () => showNotice(locale === "en-US" ? "Settings restored to defaults" : "已恢复默认设置"),
+        () => showNotice(locale === "en-US" ? "Could not restore settings" : "恢复默认设置失败"),
+      );
+    }
     onAction?.(action);
   };
   const pageTitle = messages.messages["news.settings.page.title"] ?? "设置";
 
   return (
-    <SdkworkSettingsProvider
-      catalog={bundle.catalog}
-      locale={locale}
-      messages={messages}
-      onAction={handleAction}
-      platform="pc-react"
-      runtime={bundle.runtime}
-      slots={slots}
-    >
-      <SdkworkSettingsCenter
-        actions={actions}
-        onBack={onBack}
-        showSearch
-        title={pageTitle}
-      />
-    </SdkworkSettingsProvider>
+    <>
+      <SdkworkSettingsProvider
+        catalog={bundle.catalog}
+        locale={locale}
+        messages={messages}
+        onAction={handleAction}
+        platform="pc-react"
+        runtime={bundle.runtime}
+        slots={slots}
+      >
+        <SdkworkSettingsCenter
+          actions={actions}
+          onBack={onBack}
+          showSearch
+          title={pageTitle}
+        />
+      </SdkworkSettingsProvider>
+      {notice && (
+        <div className="news-settings-toast" role="status" aria-live="polite">
+          {notice}
+        </div>
+      )}
+    </>
   );
+}
+
+function clearBrowserNewsCaches(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  for (const storage of [window.localStorage, window.sessionStorage]) {
+    try {
+      for (const key of Object.keys(storage)) {
+        if (key.startsWith("sdkwork.news.cache.")) {
+          storage.removeItem(key);
+        }
+      }
+    } catch {
+      // Storage can be unavailable in private browsing; feedback still renders.
+    }
+  }
 }
 
 function createFallbackStorage(): NewsAccountStorage {

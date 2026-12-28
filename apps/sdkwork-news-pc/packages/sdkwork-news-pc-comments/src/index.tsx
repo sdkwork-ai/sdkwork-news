@@ -173,7 +173,7 @@ function PcCommentRow({
     <article className="news-pc-comment">
       <span className="news-pc-comments__avatar">
         {comment.authorAvatarUrl
-          ? <img src={comment.authorAvatarUrl} alt="" />
+          ? <img src={comment.authorAvatarUrl} alt="" width={30} height={30} loading="lazy" decoding="async" />
           : comment.authorName.slice(0, 1)}
       </span>
       <div className="news-pc-comment__body">

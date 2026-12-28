@@ -34,5 +34,11 @@
   "store.kind.skill": "Skill",
   "store.kind.mcp": "MCP connector",
   "store.actionFailed": "The action failed. Try again later.",
-  "store.installUnavailable": "This capability is view-only until installation is connected"
+  "store.installUnavailable": "This capability is view-only until installation is connected",
+  "store.selectSkillVersion": "Versions",
+  "store.skillSheetTitle": "Choose Skill version",
+  "store.skillSheetClose": "Close version picker",
+  "store.skillSheetLoading": "Loading versions",
+  "store.skillSheetError": "Version list is unavailable",
+  "store.skillSheetEmpty": "No versions available"
 }

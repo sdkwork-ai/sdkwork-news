@@ -390,7 +390,7 @@ export function NewsPcAssistant({ demoMode, service }: NewsPcAssistantProps) {
           </div>
           <div className="news-pc-conversation__actions">
             <button className="news-icon-button" disabled={isUpdatingStatus} onClick={() => void toggleAgentStatus()} type="button" title={activeAgent.status === "paused" ? "恢复阅读" : "暂停阅读"}>{activeAgent.status === "paused" ? <CirclePlay size={18} /> : <CirclePause size={18} />}</button>
-            <button className="news-icon-button" type="button" title="助手设置" onClick={() => setProfileOpen(true)}><Settings2 size={18} /></button>
+            <button className="news-icon-button" type="button" title="助手设置" aria-label="助手设置" onClick={() => setProfileOpen(true)}><Settings2 size={18} /></button>
           </div>
         </header>
 
@@ -564,7 +564,7 @@ function NewsAgentProfilePanel({ agent, onClose, onSave }: { agent: NewsReadingA
     <aside className="news-agent-profile">
       <header>
         <div><span>助手设置</span><p>阅读范围与调度</p></div>
-        <button className="news-icon-button" onClick={onClose} type="button" title="关闭"><X size={19} /></button>
+        <button className="news-icon-button" onClick={onClose} type="button" title="关闭" aria-label="关闭"><X size={19} /></button>
       </header>
       <div className="news-agent-profile__content">
         <section className="news-agent-profile__identity">
@@ -614,7 +614,7 @@ function NewsAgentCreatePanel({ onClose, onCreate }: { onClose: () => void; onCr
   return (
     <aside className="news-agent-profile news-agent-create-panel">
       <form onSubmit={(event) => void submit(event)}>
-        <header><div><span>创建阅读智能体</span><p>一个智能体负责一种稳定的阅读能力</p></div><button className="news-icon-button" onClick={onClose} type="button" title="关闭"><X size={19} /></button></header>
+        <header><div><span>创建阅读智能体</span><p>一个智能体负责一种稳定的阅读能力</p></div><button className="news-icon-button" onClick={onClose} type="button" title="关闭" aria-label="关闭"><X size={19} /></button></header>
         <div className="news-agent-create-panel__content">
           <label><span>名称</span><input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="例如：供应链观察" /></label>
           <label><span>阅读目标</span><textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder="说明主题、来源与需要输出的结论" rows={5} /></label>

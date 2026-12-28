@@ -2,10 +2,9 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f3f6fc" />
-    <title>News</title>
+    <title>SDKWork News</title>
     <script>
       (function () {
         try {
@@ -19,9 +18,30 @@
           root.dataset.newsAccent = accent === "cyan" || accent === "violet"
             || accent === "emerald" || accent === "amber" ? accent : "blue";
           root.style.colorScheme = dark ? "dark" : "light";
+          var fontSize = "medium";
+          var locale = "zh-CN";
+          try {
+            var preference = window.localStorage.getItem("sdkwork.news.locale.preference.v1");
+            if (preference === "en-US" || preference === "zh-CN") {
+              locale = preference;
+            }
+            for (var index = 0; index < window.localStorage.length; index += 1) {
+              var key = window.localStorage.key(index);
+              if (!key || key.indexOf("sdkwork.settings.v1") !== 0) continue;
+              var envelope = JSON.parse(window.localStorage.getItem(key) || "{}");
+              var configured = envelope && envelope.values && envelope.values["appearance.font-size"];
+              if (configured === "small" || configured === "medium" || configured === "large") {
+                fontSize = configured;
+                break;
+              }
+            }
+          } catch (preferenceError) {}
+          root.lang = locale;
+          root.dataset.newsFontSize = fontSize;
         } catch (error) {
           document.documentElement.dataset.newsTheme = "light";
           document.documentElement.dataset.newsAccent = "blue";
+          document.documentElement.dataset.newsFontSize = "medium";
         }
       })();
     </script>

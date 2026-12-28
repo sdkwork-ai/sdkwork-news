@@ -34,5 +34,11 @@
   "store.kind.skill": "Skill",
   "store.kind.mcp": "MCP 连接器",
   "store.actionFailed": "操作失败，请稍后重试",
-  "store.installUnavailable": "此能力当前仅支持查看，安装服务尚未接通"
+  "store.installUnavailable": "此能力当前仅支持查看，安装服务尚未接通",
+  "store.selectSkillVersion": "选择版本",
+  "store.skillSheetTitle": "选择 Skill 版本",
+  "store.skillSheetClose": "关闭版本选择",
+  "store.skillSheetLoading": "正在读取版本",
+  "store.skillSheetError": "版本列表暂不可用",
+  "store.skillSheetEmpty": "暂无可选版本"
 }

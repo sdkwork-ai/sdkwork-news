@@ -184,10 +184,15 @@ function NewsH5Live({
   return (
     <NewsHome
       activeChannelId={controller.activeChannelId}
+      canLoadMore={controller.canLoadMore}
       channels={channels}
+      channelsError={controller.channelsError}
       favoriteItemIds={controller.favoriteItemIds}
       favoritePendingItemIds={controller.favoritePendingItemIds}
       items={controller.items.map((item, index) => toViewItem(item, index))}
+      loadingMore={controller.loadingMore}
+      mutationError={controller.mutationError}
+      onLoadMore={() => void controller.loadMore()}
       onChannel={(channelId) => {
         setShowRanking(false);
         controller.selectChannel(channelId);
@@ -211,6 +216,7 @@ function NewsH5Live({
       trending={controller.trendingItems.map((item, index) =>
         toViewItem(item, index),
       )}
+      trendingError={controller.trendingError}
     />
   );
 }
@@ -350,13 +356,18 @@ function NewsH5Demo({
 
 interface NewsHomeProps {
   activeChannelId?: string;
+  canLoadMore?: boolean;
   channels: readonly NewsFeedChannel[];
+  channelsError?: string;
   favoriteItemIds: ReadonlySet<string>;
   favoritePendingItemIds: ReadonlySet<string>;
   items: readonly ViewNewsItem[];
   lead?: ViewNewsItem;
   onChannel(channelId?: string): void;
+  loadingMore?: boolean;
+  mutationError?: string;
   onCloseSearch(): void;
+  onLoadMore?(): void;
   onOpenArticle(itemId: string): void;
   onRetry(): void;
   onSearch(value: string): void;
@@ -370,17 +381,23 @@ interface NewsHomeProps {
   showRanking: boolean;
   status: NewsFeedStatus;
   trending: readonly ViewNewsItem[];
+  trendingError?: string;
 }
 
 function NewsHome({
   activeChannelId,
+  canLoadMore = false,
   channels,
+  channelsError,
   favoriteItemIds,
   favoritePendingItemIds,
   items,
   lead,
+  loadingMore = false,
+  mutationError,
   onChannel,
   onCloseSearch,
+  onLoadMore,
   onOpenArticle,
   onRetry,
   onSearch,
@@ -394,6 +411,7 @@ function NewsHome({
   showRanking,
   status,
   trending,
+  trendingError,
 }: NewsHomeProps) {
   const hero = lead ?? (items.length > 1
     ? items.find((item) => item.featured) ?? items[0]
@@ -451,6 +469,7 @@ function NewsHome({
 
       <nav aria-label="新闻分类" className="news-h5-channels">
         <button
+          aria-current={!showRanking && !activeChannelId && !query ? "page" : undefined}
           className={!showRanking && !activeChannelId && !query ? "is-active" : ""}
           onClick={() => onChannel(undefined)}
           type="button"
@@ -478,7 +497,14 @@ function NewsHome({
         ))}
       </nav>
 
+      {channelsError && (
+        <p className="news-h5-command-error" role="status">{channelsError}</p>
+      )}
+
       <main>
+        {mutationError && (
+          <p className="news-h5-command-error" role="alert">{mutationError}</p>
+        )}
         {query && !showRanking && (
           <div className="news-h5-query">
             <span>“{query}”的搜索结果</span>
@@ -489,7 +515,12 @@ function NewsHome({
         )}
 
         {showRanking ? (
-          <NewsRanking items={trending.length > 0 ? trending : items} />
+          <>
+            <NewsRanking items={trending.length > 0 ? trending : items} />
+            {trendingError && (
+              <p className="news-h5-command-error" role="status">{trendingError}</p>
+            )}
+          </>
         ) : (
           <>
             <NewsFeedState onRetry={onRetry} status={status} />
@@ -537,6 +568,13 @@ function NewsHome({
                 ))}
               </section>
             )}
+            {status === "ready" && (canLoadMore || loadingMore) && (
+              <div className="news-h5-load-more">
+                <button disabled={loadingMore} onClick={() => onLoadMore?.()} type="button">
+                  {loadingMore ? "加载中…" : "加载更多"}
+                </button>
+              </div>
+            )}
           </>
         )}
       </main>
@@ -566,7 +604,14 @@ function HeroStory({
       tabIndex={0}
     >
       {item.image ? (
-        <img src={item.image} alt="" />
+        <img
+          src={item.image}
+          alt=""
+          width={640}
+          height={360}
+          decoding="async"
+          fetchPriority="high"
+        />
       ) : (
         <span className="news-h5-hero__glyph" aria-hidden="true">
           {item.categoryId.slice(0, 1)}
@@ -656,7 +701,17 @@ function ArticleCard({
 
 function NewsThumb({ item }: { item: ViewNewsItem }) {
   if (item.image) {
-    return <img className="news-h5-card__image" src={item.image} alt="" />;
+    return (
+      <img
+        className="news-h5-card__image"
+        src={item.image}
+        alt=""
+        width={104}
+        height={78}
+        loading="lazy"
+        decoding="async"
+      />
+    );
   }
   return (
     <div
@@ -802,7 +857,15 @@ function NewsH5Detail({
 
       <main>
         {item.image && (
-          <img className="news-h5-detail__cover" src={item.image} alt="" />
+          <img
+            className="news-h5-detail__cover"
+            src={item.image}
+            alt=""
+            width={640}
+            height={360}
+            decoding="async"
+            fetchPriority="high"
+          />
         )}
         <div className="news-h5-detail__kicker">
           <span>{item.categoryId}</span>
@@ -906,7 +969,16 @@ function NewsH5Detail({
                   <strong>{related.title}</strong>
                   <small>{related.summary}</small>
                 </div>
-                {related.image && <img src={related.image} alt="" />}
+                {related.image && (
+                  <img
+                    src={related.image}
+                    alt=""
+                    width={82}
+                    height={62}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
               </button>
             ))}
           </section>

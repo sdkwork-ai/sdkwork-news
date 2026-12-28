@@ -108,6 +108,15 @@ class AccountController extends ChangeNotifier {
         (current) => current.copyWith(historyItems: const []),
       );
 
+  Future<void> resetSettings() => updatePreferences(
+        (current) => AccountPreferences(
+          savedItems: current.savedItems,
+          historyItems: current.historyItems,
+          offlineItems: current.offlineItems,
+          devices: current.devices,
+        ),
+      );
+
   Future<void> removeDevice(String id) => updatePreferences(
         (current) => current.copyWith(
           devices: current.devices

@@ -17,6 +17,8 @@ provenance, store submission, rollout, or rollback evidence.
 - Release evidence: [`../../../sdkwork-specs/RELEASE_SPEC.md`](../../../sdkwork-specs/RELEASE_SPEC.md)
 - App media and publication: [`../../../sdkwork-specs/APP_MANIFEST_SPEC.md`](../../../sdkwork-specs/APP_MANIFEST_SPEC.md)
 
+Latest full-client alignment regression: [parity/REGRESSION_2026-12-28.md](parity/REGRESSION_2026-12-28.md).
+
 ## Client Evidence
 
 | Client | Build evidence | Screenshot evidence | Manifest state |

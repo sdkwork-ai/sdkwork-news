@@ -26,8 +26,24 @@ class NewsAccountSettingsStore implements SdkworkSettingsStore {
       'privacy.analytics': preferences.analytics,
       'news.privacy.agent-learning': preferences.agentLearning,
       'news.storage.wifi-only': preferences.offlineWifiOnly,
+      ...preferences.extraSettings,
     };
   }
+
+  static const _knownSettingIds = <String>{
+    'appearance.theme',
+    'appearance.accent',
+    'language.locale',
+    'news.reading.auto-summary',
+    'notifications.enabled',
+    'news.notifications.breaking',
+    'news.notifications.agent-digests',
+    'news.notifications.quiet-hours',
+    'privacy.personalization',
+    'privacy.analytics',
+    'news.privacy.agent-learning',
+    'news.storage.wifi-only',
+  };
 
   @override
   Future<void> save(
@@ -72,6 +88,12 @@ class NewsAccountSettingsStore implements SdkworkSettingsStore {
           values['news.storage.wifi-only'],
           current.offlineWifiOnly,
         ),
+        extraSettings: <String, Object?>{
+          for (final entry in values.entries)
+            if (!_knownSettingIds.contains(entry.key) &&
+                entry.value != null)
+              entry.key: entry.value!,
+        },
       );
     });
   }
@@ -94,6 +116,7 @@ class NewsAccountSettingsStore implements SdkworkSettingsStore {
         analytics: false,
         agentLearning: true,
         offlineWifiOnly: true,
+        extraSettings: const <String, Object?>{},
       );
     });
   }

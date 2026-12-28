@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart'; // ignore: deprecated_member_use
 
 /// Accent palettes shared with the H5 baseline (`data-news-accent`).
 enum NewsAccent { blue, cyan, violet, emerald, amber }
