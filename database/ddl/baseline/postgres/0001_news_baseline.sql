@@ -1210,7 +1210,7 @@ ALTER TABLE news_story ALTER COLUMN organization_id SET NOT NULL;
 
 COMMIT;
 
--- folded migration: 0008_news_entity_linking.sql
+-- baseline legacy block: 0008_news_entity_linking.sql
 -- News entity linking foundation.
 --
 -- The news archive is the system of record for content; the company / market
@@ -1307,7 +1307,7 @@ CREATE INDEX IF NOT EXISTS idx_news_entity_extraction_run_status
   ON news_entity_extraction_run (tenant_id, status, started_at DESC);
 
 
--- folded migration: 0009_news_event_linking.sql
+-- baseline legacy block: 0009_news_event_linking.sql
 -- News event linking and extraction-run event counters.
 --
 -- An item can describe a corporate event (earnings, M&A, IPO, regulatory,
