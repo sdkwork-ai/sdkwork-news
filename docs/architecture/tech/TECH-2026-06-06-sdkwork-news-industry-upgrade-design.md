@@ -3,6 +3,8 @@
 
 # SDKWork News Industry Upgrade Design
 
+> Historical design note: the feed/recommendation tables named below (`news_feed_stream`, `news_feed_cursor`, `news_recommendation_event`, `news_feed_candidate`, `news_item_metric_snapshot`) were never provisioned in the active PostgreSQL contract. The current schema is defined by `database/contract/schema.yaml` and migration `0000_news_folded_entity_schema`, whose `news_entity*` / `news_event_link` tables own the live entity-linking surface.
+
 ## Purpose
 
 `sdkwork-news` must move from a basic publishing module to a news product platform that can support app experiences comparable to modern news products. The current schema and API cover categories, articles, bodies, tags, publication events, read state, and editorial audit. They do not yet cover the product loops expected in an advanced news application: channel feeds, topic discovery, multimedia stories, personalized recommendation signals, search/trending, engagement, comments, feedback, moderation, and operational experiments.

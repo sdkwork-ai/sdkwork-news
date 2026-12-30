@@ -118,8 +118,6 @@ CREATE INDEX idx_news_publication_event_item ON news_publication_event (tenant_i
 CREATE INDEX idx_news_read_state_user_item ON news_read_state (tenant_id, user_id, item_id);
 CREATE INDEX idx_news_editorial_audit_item ON news_editorial_audit (tenant_id, item_id, created_at DESC);
 
-
-
 -- legacy: 0002_news_industry_foundation.sql
 CREATE TABLE news_source (
   id TEXT PRIMARY KEY,
@@ -267,45 +265,6 @@ CREATE TABLE news_channel_item (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   UNIQUE (tenant_id, channel_id, item_id)
-);
-
-CREATE TABLE news_feed_stream (
-  id TEXT PRIMARY KEY,
-  tenant_id TEXT NOT NULL,
-  organization_id TEXT NOT NULL DEFAULT '',
-  stream_key TEXT NOT NULL,
-  stream_type TEXT NOT NULL,
-  title TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'active',
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  version INTEGER NOT NULL DEFAULT 0,
-  UNIQUE (tenant_id, stream_key)
-);
-
-CREATE TABLE news_feed_cursor (
-  id TEXT PRIMARY KEY,
-  tenant_id TEXT NOT NULL,
-  user_id TEXT NOT NULL,
-  stream_key TEXT NOT NULL,
-  cursor_value TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  UNIQUE (tenant_id, user_id, stream_key)
-);
-
-CREATE TABLE news_recommendation_event (
-  id TEXT PRIMARY KEY,
-  tenant_id TEXT NOT NULL,
-  user_id TEXT,
-  item_id TEXT NOT NULL,
-  channel_id TEXT,
-  event_type TEXT NOT NULL,
-  dwell_ms INTEGER,
-  trace_id TEXT,
-  occurred_at TEXT NOT NULL,
-  idempotency_key TEXT,
-  payload_hash TEXT,
-  UNIQUE (tenant_id, idempotency_key)
 );
 
 CREATE TABLE news_user_feedback (
@@ -504,10 +463,6 @@ CREATE INDEX idx_news_topic_tenant_status_priority ON news_topic (tenant_id, sta
 CREATE INDEX idx_news_item_topic_topic ON news_item_topic (tenant_id, topic_id, item_id);
 CREATE INDEX idx_news_channel_tenant_status_priority ON news_channel (tenant_id, status, priority);
 CREATE INDEX idx_news_channel_item_channel_rank ON news_channel_item (tenant_id, channel_id, status, rank, updated_at DESC);
-CREATE INDEX idx_news_feed_stream_tenant_type ON news_feed_stream (tenant_id, stream_type, status);
-CREATE INDEX idx_news_feed_cursor_user_stream ON news_feed_cursor (tenant_id, user_id, stream_key);
-CREATE INDEX idx_news_recommendation_event_user_time ON news_recommendation_event (tenant_id, user_id, occurred_at DESC);
-CREATE INDEX idx_news_recommendation_event_item_type ON news_recommendation_event (tenant_id, item_id, event_type, occurred_at DESC);
 CREATE INDEX idx_news_user_feedback_user_target ON news_user_feedback (tenant_id, user_id, target_type, target_id);
 CREATE INDEX idx_news_trending_metric_window_rank ON news_trending_metric (tenant_id, metric_window, rank, score DESC);
 CREATE INDEX idx_news_search_projection_status ON news_search_projection (tenant_id, status, rebuilt_at DESC);
@@ -525,7 +480,6 @@ CREATE INDEX idx_news_moderation_case_status_priority ON news_moderation_case (t
 CREATE INDEX idx_news_content_risk_signal_target ON news_content_risk_signal (tenant_id, target_type, target_id, severity);
 CREATE INDEX idx_news_takedown_event_item_time ON news_takedown_event (tenant_id, item_id, occurred_at DESC);
 
-
 -- legacy: 0003_news_personalization_foundation.sql
 CREATE TABLE news_user_interest_signal (
   id TEXT PRIMARY KEY,
@@ -542,39 +496,6 @@ CREATE TABLE news_user_interest_signal (
   version INTEGER NOT NULL DEFAULT 0,
   deleted_at TEXT,
   UNIQUE (tenant_id, user_id, target_type, target_id)
-);
-
-CREATE TABLE news_feed_candidate (
-  id TEXT PRIMARY KEY,
-  tenant_id TEXT NOT NULL,
-  user_id TEXT,
-  stream_key TEXT NOT NULL,
-  item_id TEXT NOT NULL,
-  score INTEGER NOT NULL DEFAULT 0,
-  reason_code TEXT NOT NULL,
-  trace_id TEXT,
-  status TEXT NOT NULL DEFAULT 'active',
-  generated_at TEXT NOT NULL,
-  expires_at TEXT,
-  updated_at TEXT NOT NULL,
-  UNIQUE (tenant_id, user_id, stream_key, item_id)
-);
-
-CREATE TABLE news_item_metric_snapshot (
-  id TEXT PRIMARY KEY,
-  tenant_id TEXT NOT NULL,
-  item_id TEXT NOT NULL,
-  impression_count INTEGER NOT NULL DEFAULT 0,
-  click_count INTEGER NOT NULL DEFAULT 0,
-  share_count INTEGER NOT NULL DEFAULT 0,
-  comment_count INTEGER NOT NULL DEFAULT 0,
-  favorite_count INTEGER NOT NULL DEFAULT 0,
-  reaction_count INTEGER NOT NULL DEFAULT 0,
-  report_count INTEGER NOT NULL DEFAULT 0,
-  hot_score INTEGER NOT NULL DEFAULT 0,
-  computed_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  UNIQUE (tenant_id, item_id)
 );
 
 CREATE TABLE news_search_suggestion (
@@ -607,13 +528,9 @@ CREATE TABLE news_search_event (
 );
 
 CREATE INDEX idx_news_user_interest_signal_user_target ON news_user_interest_signal (tenant_id, user_id, status, affinity_score DESC, updated_at DESC);
-CREATE INDEX idx_news_feed_candidate_stream_score ON news_feed_candidate (tenant_id, stream_key, status, score DESC, generated_at DESC);
-CREATE INDEX idx_news_feed_candidate_user_stream_score ON news_feed_candidate (tenant_id, user_id, stream_key, status, score DESC);
-CREATE INDEX idx_news_item_metric_snapshot_hot ON news_item_metric_snapshot (tenant_id, hot_score DESC, computed_at DESC);
 CREATE INDEX idx_news_search_suggestion_query_rank ON news_search_suggestion (tenant_id, status, normalized_query, rank, score DESC);
 CREATE INDEX idx_news_search_event_query_time ON news_search_event (tenant_id, normalized_query, occurred_at DESC);
 CREATE INDEX idx_news_search_event_user_time ON news_search_event (tenant_id, user_id, occurred_at DESC);
-
 
 -- legacy: 0004_news_alert_digest_foundation.sql
 CREATE TABLE news_notification_subscription (
@@ -695,7 +612,6 @@ CREATE INDEX idx_news_breaking_alert_target ON news_breaking_alert (tenant_id, t
 CREATE INDEX idx_news_digest_issue_status_time ON news_digest_issue (tenant_id, status, published_at DESC, digest_key DESC);
 CREATE INDEX idx_news_digest_item_digest_rank ON news_digest_item (tenant_id, digest_id, rank);
 
-
 -- legacy: 0005_news_trust_correction_foundation.sql
 CREATE TABLE news_source_trust_profile (
   id TEXT PRIMARY KEY,
@@ -768,7 +684,6 @@ CREATE INDEX idx_news_fact_check_verdict_status ON news_fact_check (tenant_id, v
 CREATE INDEX idx_news_correction_notice_item_status ON news_correction_notice (tenant_id, item_id, status, published_at DESC);
 CREATE INDEX idx_news_item_trust_snapshot_risk ON news_item_trust_snapshot (tenant_id, risk_level, trust_score DESC, computed_at DESC);
 
-
 -- legacy: 0006_news_live_coverage_foundation.sql
 CREATE TABLE news_live_event (
   id TEXT PRIMARY KEY,
@@ -826,7 +741,6 @@ CREATE INDEX idx_news_live_event_slug ON news_live_event (tenant_id, slug);
 CREATE INDEX idx_news_live_update_event_status_time ON news_live_update (tenant_id, live_event_id, status, published_at DESC, importance DESC);
 CREATE INDEX idx_news_live_update_item ON news_live_update (tenant_id, item_id, status, published_at DESC);
 CREATE INDEX idx_news_live_event_item_event_rank ON news_live_event_item (tenant_id, live_event_id, rank, item_id);
-
 
 -- legacy: 0007_news_professional_newsroom_foundation.sql
 -- Professional Newsroom Foundation Migration
@@ -1209,3 +1123,136 @@ CREATE INDEX idx_news_newsletter_status ON news_newsletter(tenant_id, status);
 CREATE INDEX idx_news_metered_access_event_user ON news_metered_access_event(tenant_id, user_id, occurred_at);
 CREATE INDEX idx_news_syndication_delivery_status ON news_syndication_delivery(tenant_id, status);
 CREATE INDEX idx_news_cdn_invalidation_status ON news_cdn_invalidation(tenant_id, status);
+
+CREATE TABLE IF NOT EXISTS news_entity (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  organization_id TEXT NOT NULL DEFAULT '0',
+  entity_type TEXT NOT NULL,
+  entity_key TEXT NOT NULL,
+  symbol TEXT,
+  display_name TEXT NOT NULL,
+  market_code TEXT,
+  locale TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  metadata_text TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (tenant_id, entity_type, entity_key)
+);
+
+CREATE TABLE IF NOT EXISTS news_entity_link (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  organization_id TEXT NOT NULL DEFAULT '0',
+  item_id TEXT NOT NULL REFERENCES news_item(id) ON DELETE CASCADE,
+  entity_id TEXT NOT NULL REFERENCES news_entity(id) ON DELETE CASCADE,
+  role TEXT NOT NULL DEFAULT 'mention',
+  relevance_bps INTEGER,
+  sentiment TEXT,
+  confidence_bps INTEGER,
+  extractor_version TEXT NOT NULL,
+  source_checksum TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (tenant_id, item_id, entity_id, role)
+);
+
+CREATE TABLE IF NOT EXISTS news_entity_feed (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  organization_id TEXT NOT NULL DEFAULT '0',
+  entity_id TEXT NOT NULL REFERENCES news_entity(id) ON DELETE CASCADE,
+  item_id TEXT NOT NULL,
+  score_bps INTEGER NOT NULL DEFAULT 0,
+  materiality TEXT NOT NULL DEFAULT 'medium',
+  published_at TEXT,
+  computed_at TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (tenant_id, entity_id, item_id)
+);
+
+CREATE TABLE IF NOT EXISTS news_entity_extraction_run (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  organization_id TEXT NOT NULL DEFAULT '0',
+  extractor_version TEXT NOT NULL,
+  scope TEXT NOT NULL DEFAULT 'all',
+  status TEXT NOT NULL DEFAULT 'running',
+  items_scanned INTEGER NOT NULL DEFAULT 0,
+  links_written INTEGER NOT NULL DEFAULT 0,
+  feeds_written INTEGER NOT NULL DEFAULT 0,
+  started_at TEXT NOT NULL,
+  finished_at TEXT,
+  error_message TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS news_event_link (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  organization_id TEXT NOT NULL DEFAULT '0',
+  item_id TEXT NOT NULL REFERENCES news_item(id) ON DELETE CASCADE,
+  entity_id TEXT NOT NULL REFERENCES news_entity(id) ON DELETE CASCADE,
+  event_type TEXT NOT NULL,
+  event_date TEXT NOT NULL,
+  materiality TEXT NOT NULL DEFAULT 'medium',
+  confidence_bps INTEGER,
+  extractor_version TEXT NOT NULL,
+  source_checksum TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (tenant_id, item_id, entity_id, event_type, event_date)
+);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_type_symbol
+  ON news_entity (tenant_id, entity_type, symbol);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_type_status_name
+  ON news_entity (tenant_id, entity_type, status, display_name);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_link_entity_status
+  ON news_entity_link (tenant_id, entity_id, status, item_id);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_link_item_status
+  ON news_entity_link (tenant_id, item_id, status);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_link_extractor
+  ON news_entity_link (tenant_id, extractor_version);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_feed_entity_score
+  ON news_entity_feed (tenant_id, entity_id, score_bps DESC, published_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_feed_item
+  ON news_entity_feed (tenant_id, item_id);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_extraction_run_status
+  ON news_entity_extraction_run (tenant_id, status, started_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_news_event_link_entity_date
+  ON news_event_link (tenant_id, entity_id, event_date DESC);
+
+CREATE INDEX IF NOT EXISTS idx_news_event_link_item
+  ON news_event_link (tenant_id, item_id);
+
+CREATE INDEX IF NOT EXISTS idx_news_event_link_type_date
+  ON news_event_link (tenant_id, event_type, event_date DESC);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_link_item_id
+    ON news_entity_link (item_id);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_link_entity_id
+    ON news_entity_link (entity_id);
+
+CREATE INDEX IF NOT EXISTS idx_news_entity_feed_entity_id
+    ON news_entity_feed (entity_id);
+
+CREATE INDEX IF NOT EXISTS idx_news_event_link_item_id
+    ON news_event_link (item_id);
+
+CREATE INDEX IF NOT EXISTS idx_news_event_link_entity_id
+    ON news_event_link (entity_id);
