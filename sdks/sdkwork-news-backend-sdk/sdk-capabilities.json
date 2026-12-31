@@ -1,0 +1,1190 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.sdk.capabilities",
+  "templateVersion": "1",
+  "sourceFingerprint": "sha256:c98583660d4700dd483a81b9e4be522d0cb76c46cb3afc7998189b151862ec06",
+  "generatedBy": "sdkwork-specs/tools/sync-sdk-docs.mjs",
+  "sdkFamily": "sdkwork-news-backend-sdk",
+  "sdkName": "sdkwork-news-backend-sdk",
+  "title": "SDKWork News Backend API SDK",
+  "sdkOwner": "sdkwork-news",
+  "apiAuthority": "sdkwork-news.backend",
+  "apiPrefix": "/backend/v3/api",
+  "surface": "backend-api",
+  "protocol": "http-openapi",
+  "authModes": [
+    "dual-token"
+  ],
+  "primaryClient": null,
+  "packageName": "@sdkwork/news-backend-sdk",
+  "languages": [
+    {
+      "language": "typescript",
+      "packageName": "@sdkwork/news-backend-sdk",
+      "transportPackageName": "sdkwork-news-backend-sdk-generated-typescript",
+      "workspace": "sdkwork-news-backend-sdk-typescript",
+      "generatedOutput": "sdkwork-news-backend-sdk-typescript/generated/server-openapi",
+      "generatedReadme": "sdkwork-news-backend-sdk-typescript/generated/server-openapi/README.md",
+      "install": "npm install @sdkwork/news-backend-sdk",
+      "status": "materialized",
+      "version": null
+    }
+  ],
+  "resources": [
+    {
+      "name": "news.alerts.breaking",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "alerts.breaking.create",
+          "callPath": "news.alerts.breaking.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/alerts/breaking",
+          "auth": "dual-token",
+          "summary": "News alerts.breaking.create"
+        },
+        {
+          "operationId": "alerts.breaking.update",
+          "callPath": "news.alerts.breaking.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/alerts/breaking/{alertId}",
+          "auth": "dual-token",
+          "summary": "News alerts.breaking.update"
+        },
+        {
+          "operationId": "alerts.breaking.publish",
+          "callPath": "news.alerts.breaking.publish",
+          "action": "publish",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/alerts/breaking/{alertId}/publish",
+          "auth": "dual-token",
+          "summary": "News alerts.breaking.publish"
+        },
+        {
+          "operationId": "alerts.breaking.cancel",
+          "callPath": "news.alerts.breaking.cancel",
+          "action": "cancel",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/alerts/breaking/{alertId}/cancel",
+          "auth": "dual-token",
+          "summary": "News alerts.breaking.cancel"
+        }
+      ]
+    },
+    {
+      "name": "news.alerts.breaking.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "alerts.breaking.management.list",
+          "callPath": "news.alerts.breaking.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/alerts/breaking",
+          "auth": "dual-token",
+          "summary": "News alerts.breaking.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.authors",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "authors.create",
+          "callPath": "news.authors.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/authors",
+          "auth": "dual-token",
+          "summary": "News authors.create"
+        },
+        {
+          "operationId": "authors.update",
+          "callPath": "news.authors.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/authors/{authorId}",
+          "auth": "dual-token",
+          "summary": "News authors.update"
+        },
+        {
+          "operationId": "authors.delete",
+          "callPath": "news.authors.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/authors/{authorId}",
+          "auth": "dual-token",
+          "summary": "News authors.delete"
+        }
+      ]
+    },
+    {
+      "name": "news.authors.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "authors.management.list",
+          "callPath": "news.authors.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/authors",
+          "auth": "dual-token",
+          "summary": "News authors.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.categories",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "categories.create",
+          "callPath": "news.categories.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/categories",
+          "auth": "dual-token",
+          "summary": "News categories.create"
+        },
+        {
+          "operationId": "categories.update",
+          "callPath": "news.categories.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/categories/{categoryId}",
+          "auth": "dual-token",
+          "summary": "News categories.update"
+        },
+        {
+          "operationId": "categories.delete",
+          "callPath": "news.categories.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/categories/{categoryId}",
+          "auth": "dual-token",
+          "summary": "News categories.delete"
+        }
+      ]
+    },
+    {
+      "name": "news.categories.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "categories.management.list",
+          "callPath": "news.categories.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/categories",
+          "auth": "dual-token",
+          "summary": "News categories.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.channels",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "channels.create",
+          "callPath": "news.channels.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/channels",
+          "auth": "dual-token",
+          "summary": "News channels.create"
+        },
+        {
+          "operationId": "channels.update",
+          "callPath": "news.channels.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/channels/{channelId}",
+          "auth": "dual-token",
+          "summary": "News channels.update"
+        },
+        {
+          "operationId": "channels.delete",
+          "callPath": "news.channels.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/channels/{channelId}",
+          "auth": "dual-token",
+          "summary": "News channels.delete"
+        }
+      ]
+    },
+    {
+      "name": "news.channels.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "channels.management.list",
+          "callPath": "news.channels.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/channels",
+          "auth": "dual-token",
+          "summary": "News channels.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.comments.moderation",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "comments.moderation.list",
+          "callPath": "news.comments.moderation.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/comments/moderation",
+          "auth": "dual-token",
+          "summary": "News comments.moderation.list"
+        },
+        {
+          "operationId": "comments.moderation.update",
+          "callPath": "news.comments.moderation.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/comments/{commentId}/moderation",
+          "auth": "dual-token",
+          "summary": "News comments.moderation.update"
+        }
+      ]
+    },
+    {
+      "name": "news.corrections",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "corrections.create",
+          "callPath": "news.corrections.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/corrections",
+          "auth": "dual-token",
+          "summary": "News corrections.create"
+        },
+        {
+          "operationId": "corrections.publish",
+          "callPath": "news.corrections.publish",
+          "action": "publish",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/corrections/{correctionId}/publish",
+          "auth": "dual-token",
+          "summary": "News corrections.publish"
+        },
+        {
+          "operationId": "corrections.archive",
+          "callPath": "news.corrections.archive",
+          "action": "archive",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/corrections/{correctionId}/archive",
+          "auth": "dual-token",
+          "summary": "News corrections.archive"
+        }
+      ]
+    },
+    {
+      "name": "news.corrections.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "corrections.management.list",
+          "callPath": "news.corrections.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/corrections",
+          "auth": "dual-token",
+          "summary": "News corrections.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.digests",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "digests.create",
+          "callPath": "news.digests.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/digests",
+          "auth": "dual-token",
+          "summary": "News digests.create"
+        },
+        {
+          "operationId": "digests.publish",
+          "callPath": "news.digests.publish",
+          "action": "publish",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/digests/{digestId}/publish",
+          "auth": "dual-token",
+          "summary": "News digests.publish"
+        }
+      ]
+    },
+    {
+      "name": "news.digests.items",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "digests.items.create",
+          "callPath": "news.digests.items.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/digests/{digestId}/items",
+          "auth": "dual-token",
+          "summary": "News digests.items.attach"
+        }
+      ]
+    },
+    {
+      "name": "news.digests.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "digests.management.list",
+          "callPath": "news.digests.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/digests",
+          "auth": "dual-token",
+          "summary": "News digests.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.experiments",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "experiments.create",
+          "callPath": "news.experiments.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/experiments",
+          "auth": "dual-token",
+          "summary": "News experiments.create"
+        },
+        {
+          "operationId": "experiments.update",
+          "callPath": "news.experiments.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/experiments/{experimentId}",
+          "auth": "dual-token",
+          "summary": "News experiments.update"
+        },
+        {
+          "operationId": "experiments.archive",
+          "callPath": "news.experiments.archive",
+          "action": "archive",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/experiments/{experimentId}/archive",
+          "auth": "dual-token",
+          "summary": "News experiments.archive"
+        }
+      ]
+    },
+    {
+      "name": "news.experiments.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "experiments.management.list",
+          "callPath": "news.experiments.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/experiments",
+          "auth": "dual-token",
+          "summary": "News experiments.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.factChecks",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "factChecks.create",
+          "callPath": "news.factChecks.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/fact_checks",
+          "auth": "dual-token",
+          "summary": "News factChecks.create"
+        },
+        {
+          "operationId": "factChecks.publish",
+          "callPath": "news.factChecks.publish",
+          "action": "publish",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/fact_checks/{factCheckId}/publish",
+          "auth": "dual-token",
+          "summary": "News factChecks.publish"
+        },
+        {
+          "operationId": "factChecks.archive",
+          "callPath": "news.factChecks.archive",
+          "action": "archive",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/fact_checks/{factCheckId}/archive",
+          "auth": "dual-token",
+          "summary": "News factChecks.archive"
+        }
+      ]
+    },
+    {
+      "name": "news.factChecks.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "factChecks.management.list",
+          "callPath": "news.factChecks.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/fact_checks",
+          "auth": "dual-token",
+          "summary": "News factChecks.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.feed.candidates",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "feed.candidates.list",
+          "callPath": "news.feed.candidates.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/feed/candidates",
+          "auth": "dual-token",
+          "summary": "News feed.candidates.list"
+        },
+        {
+          "operationId": "feed.candidates.update",
+          "callPath": "news.feed.candidates.update",
+          "action": "update",
+          "httpMethod": "PUT",
+          "path": "/backend/v3/api/news/feed/candidates",
+          "auth": "dual-token",
+          "summary": "News feed.candidates.upsert"
+        },
+        {
+          "operationId": "feed.candidates.delete",
+          "callPath": "news.feed.candidates.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/feed/candidates/{candidateId}",
+          "auth": "dual-token",
+          "summary": "News feed.candidates.delete"
+        }
+      ]
+    },
+    {
+      "name": "news.interests",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "interests.rebuild",
+          "callPath": "news.interests.rebuild",
+          "action": "rebuild",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/interests/rebuild",
+          "auth": "dual-token",
+          "summary": "News interests.rebuild"
+        },
+        {
+          "operationId": "interests.delete",
+          "callPath": "news.interests.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/interests/{interestId}",
+          "auth": "dual-token",
+          "summary": "News interests.delete"
+        }
+      ]
+    },
+    {
+      "name": "news.interests.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "interests.management.list",
+          "callPath": "news.interests.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/interests",
+          "auth": "dual-token",
+          "summary": "News interests.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.items",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "items.create",
+          "callPath": "news.items.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/items",
+          "auth": "dual-token",
+          "summary": "News items.create"
+        },
+        {
+          "operationId": "items.update",
+          "callPath": "news.items.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/items/{itemId}",
+          "auth": "dual-token",
+          "summary": "News items.update"
+        },
+        {
+          "operationId": "items.delete",
+          "callPath": "news.items.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/items/{itemId}",
+          "auth": "dual-token",
+          "summary": "News items.delete"
+        },
+        {
+          "operationId": "items.publish",
+          "callPath": "news.items.publish",
+          "action": "publish",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/items/{itemId}/publish",
+          "auth": "dual-token",
+          "summary": "News items.publish"
+        },
+        {
+          "operationId": "items.schedule",
+          "callPath": "news.items.schedule",
+          "action": "schedule",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/items/{itemId}/schedule",
+          "auth": "dual-token",
+          "summary": "News items.schedule"
+        },
+        {
+          "operationId": "items.archive",
+          "callPath": "news.items.archive",
+          "action": "archive",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/items/{itemId}/archive",
+          "auth": "dual-token",
+          "summary": "News items.archive"
+        },
+        {
+          "operationId": "items.feature",
+          "callPath": "news.items.feature",
+          "action": "feature",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/items/{itemId}/feature",
+          "auth": "dual-token",
+          "summary": "News items.feature"
+        }
+      ]
+    },
+    {
+      "name": "news.items.editorialReadiness",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "items.editorialReadiness.retrieve",
+          "callPath": "news.items.editorialReadiness.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/items/{itemId}/editorial_readiness",
+          "auth": "dual-token",
+          "summary": "News items.editorialReadiness.retrieve"
+        }
+      ]
+    },
+    {
+      "name": "news.items.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "items.management.list",
+          "callPath": "news.items.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/items",
+          "auth": "dual-token",
+          "summary": "News items.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.items.media",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "items.media.list",
+          "callPath": "news.items.media.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/items/{itemId}/media",
+          "auth": "dual-token",
+          "summary": "News items.media.list"
+        },
+        {
+          "operationId": "items.media.create",
+          "callPath": "news.items.media.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/items/{itemId}/media",
+          "auth": "dual-token",
+          "summary": "News items.media.attach"
+        },
+        {
+          "operationId": "items.media.delete",
+          "callPath": "news.items.media.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/items/{itemId}/media/{mediaId}",
+          "auth": "dual-token",
+          "summary": "News items.media.delete"
+        }
+      ]
+    },
+    {
+      "name": "news.items.metrics",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "items.metrics.list",
+          "callPath": "news.items.metrics.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/items/metrics",
+          "auth": "dual-token",
+          "summary": "News items.metrics.list"
+        },
+        {
+          "operationId": "items.metrics.retrieve",
+          "callPath": "news.items.metrics.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/items/{itemId}/metrics",
+          "auth": "dual-token",
+          "summary": "News items.metrics.retrieve"
+        },
+        {
+          "operationId": "items.metrics.rebuild",
+          "callPath": "news.items.metrics.rebuild",
+          "action": "rebuild",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/items/metrics/rebuild",
+          "auth": "dual-token",
+          "summary": "News items.metrics.rebuild"
+        }
+      ]
+    },
+    {
+      "name": "news.items.versions",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "items.versions.list",
+          "callPath": "news.items.versions.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/items/{itemId}/versions",
+          "auth": "dual-token",
+          "summary": "News items.versions.list"
+        },
+        {
+          "operationId": "items.versions.create",
+          "callPath": "news.items.versions.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/items/{itemId}/versions",
+          "auth": "dual-token",
+          "summary": "News items.versions.create"
+        }
+      ]
+    },
+    {
+      "name": "news.live.events",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "live.events.create",
+          "callPath": "news.live.events.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/live/events",
+          "auth": "dual-token",
+          "summary": "News live.events.create"
+        },
+        {
+          "operationId": "live.events.update",
+          "callPath": "news.live.events.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/live/events/{eventId}",
+          "auth": "dual-token",
+          "summary": "News live.events.update"
+        },
+        {
+          "operationId": "live.events.publish",
+          "callPath": "news.live.events.publish",
+          "action": "publish",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/live/events/{eventId}/publish",
+          "auth": "dual-token",
+          "summary": "News live.events.publish"
+        },
+        {
+          "operationId": "live.events.close",
+          "callPath": "news.live.events.close",
+          "action": "close",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/live/events/{eventId}/close",
+          "auth": "dual-token",
+          "summary": "News live.events.close"
+        }
+      ]
+    },
+    {
+      "name": "news.live.events.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "live.events.management.list",
+          "callPath": "news.live.events.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/live/events",
+          "auth": "dual-token",
+          "summary": "News live.events.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.live.items",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "live.items.create",
+          "callPath": "news.live.items.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/live/events/{eventId}/items",
+          "auth": "dual-token",
+          "summary": "News live.items.attach"
+        }
+      ]
+    },
+    {
+      "name": "news.live.updates",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "live.updates.create",
+          "callPath": "news.live.updates.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/live/events/{eventId}/updates",
+          "auth": "dual-token",
+          "summary": "News live.updates.create"
+        },
+        {
+          "operationId": "live.updates.update",
+          "callPath": "news.live.updates.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/live/events/{eventId}/updates/{updateId}",
+          "auth": "dual-token",
+          "summary": "News live.updates.update"
+        },
+        {
+          "operationId": "live.updates.publish",
+          "callPath": "news.live.updates.publish",
+          "action": "publish",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/live/events/{eventId}/updates/{updateId}/publish",
+          "auth": "dual-token",
+          "summary": "News live.updates.publish"
+        }
+      ]
+    },
+    {
+      "name": "news.moderation.cases",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "moderation.cases.list",
+          "callPath": "news.moderation.cases.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/moderation/cases",
+          "auth": "dual-token",
+          "summary": "News moderation.cases.list"
+        },
+        {
+          "operationId": "moderation.cases.retrieve",
+          "callPath": "news.moderation.cases.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/moderation/cases/{caseId}",
+          "auth": "dual-token",
+          "summary": "News moderation.cases.retrieve"
+        },
+        {
+          "operationId": "moderation.cases.update",
+          "callPath": "news.moderation.cases.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/moderation/cases/{caseId}",
+          "auth": "dual-token",
+          "summary": "News moderation.cases.update"
+        }
+      ]
+    },
+    {
+      "name": "news.notification.subscriptions",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "notification.subscriptions.delete",
+          "callPath": "news.notification.subscriptions.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/notification/subscriptions/{subscriptionId}",
+          "auth": "dual-token",
+          "summary": "News notification.subscriptions.delete"
+        }
+      ]
+    },
+    {
+      "name": "news.notification.subscriptions.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "notification.subscriptions.management.list",
+          "callPath": "news.notification.subscriptions.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/notification/subscriptions",
+          "auth": "dual-token",
+          "summary": "News notification.subscriptions.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.reports",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "reports.update",
+          "callPath": "news.reports.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/reports/{reportId}",
+          "auth": "dual-token",
+          "summary": "News reports.update"
+        }
+      ]
+    },
+    {
+      "name": "news.reports.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "reports.management.list",
+          "callPath": "news.reports.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/reports",
+          "auth": "dual-token",
+          "summary": "News reports.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.search.events",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "search.events.list",
+          "callPath": "news.search.events.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/search/events",
+          "auth": "dual-token",
+          "summary": "News search.events.list"
+        }
+      ]
+    },
+    {
+      "name": "news.search.projections",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "search.projections.rebuild",
+          "callPath": "news.search.projections.rebuild",
+          "action": "rebuild",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/search/projections/rebuild",
+          "auth": "dual-token",
+          "summary": "News search.projections.rebuild"
+        }
+      ]
+    },
+    {
+      "name": "news.search.suggestions",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "search.suggestions.update",
+          "callPath": "news.search.suggestions.update",
+          "action": "update",
+          "httpMethod": "PUT",
+          "path": "/backend/v3/api/news/search/suggestions",
+          "auth": "dual-token",
+          "summary": "News search.suggestions.upsert"
+        },
+        {
+          "operationId": "search.suggestions.delete",
+          "callPath": "news.search.suggestions.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/search/suggestions/{suggestionId}",
+          "auth": "dual-token",
+          "summary": "News search.suggestions.delete"
+        }
+      ]
+    },
+    {
+      "name": "news.search.suggestions.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "search.suggestions.management.list",
+          "callPath": "news.search.suggestions.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/search/suggestions",
+          "auth": "dual-token",
+          "summary": "News search.suggestions.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.sources",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "sources.create",
+          "callPath": "news.sources.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/sources",
+          "auth": "dual-token",
+          "summary": "News sources.create"
+        },
+        {
+          "operationId": "sources.update",
+          "callPath": "news.sources.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/sources/{sourceId}",
+          "auth": "dual-token",
+          "summary": "News sources.update"
+        },
+        {
+          "operationId": "sources.delete",
+          "callPath": "news.sources.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/sources/{sourceId}",
+          "auth": "dual-token",
+          "summary": "News sources.delete"
+        }
+      ]
+    },
+    {
+      "name": "news.sources.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "sources.management.list",
+          "callPath": "news.sources.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/sources",
+          "auth": "dual-token",
+          "summary": "News sources.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.topics",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "topics.create",
+          "callPath": "news.topics.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/news/topics",
+          "auth": "dual-token",
+          "summary": "News topics.create"
+        },
+        {
+          "operationId": "topics.update",
+          "callPath": "news.topics.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/news/topics/{topicId}",
+          "auth": "dual-token",
+          "summary": "News topics.update"
+        },
+        {
+          "operationId": "topics.delete",
+          "callPath": "news.topics.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/news/topics/{topicId}",
+          "auth": "dual-token",
+          "summary": "News topics.delete"
+        }
+      ]
+    },
+    {
+      "name": "news.topics.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "topics.management.list",
+          "callPath": "news.topics.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/topics",
+          "auth": "dual-token",
+          "summary": "News topics.management.list"
+        }
+      ]
+    },
+    {
+      "name": "news.trending.metrics",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "trending.metrics.list",
+          "callPath": "news.trending.metrics.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/trending/metrics",
+          "auth": "dual-token",
+          "summary": "News trending.metrics.list"
+        },
+        {
+          "operationId": "trending.metrics.update",
+          "callPath": "news.trending.metrics.update",
+          "action": "update",
+          "httpMethod": "PUT",
+          "path": "/backend/v3/api/news/trending/metrics",
+          "auth": "dual-token",
+          "summary": "News trending.metrics.upsert"
+        }
+      ]
+    },
+    {
+      "name": "news.trust.items",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "trust.items.retrieve",
+          "callPath": "news.trust.items.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/trust/items/{itemId}",
+          "auth": "dual-token",
+          "summary": "News trust.items.retrieve"
+        },
+        {
+          "operationId": "trust.items.update",
+          "callPath": "news.trust.items.update",
+          "action": "update",
+          "httpMethod": "PUT",
+          "path": "/backend/v3/api/news/trust/items/{itemId}",
+          "auth": "dual-token",
+          "summary": "News trust.items.upsert"
+        }
+      ]
+    },
+    {
+      "name": "news.trust.sources",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "trust.sources.update",
+          "callPath": "news.trust.sources.update",
+          "action": "update",
+          "httpMethod": "PUT",
+          "path": "/backend/v3/api/news/trust/sources",
+          "auth": "dual-token",
+          "summary": "News trust.sources.upsert"
+        }
+      ]
+    },
+    {
+      "name": "news.trust.sources.management",
+      "tag": "news",
+      "operations": [
+        {
+          "operationId": "trust.sources.management.list",
+          "callPath": "news.trust.sources.management.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/news/trust/sources",
+          "auth": "dual-token",
+          "summary": "News trust.sources.management.list"
+        }
+      ]
+    }
+  ],
+  "dependencies": [],
+  "docs": {
+    "readme": "README.md",
+    "agents": "AGENTS.md",
+    "capabilities": "sdk-capabilities.json",
+    "skill": "skills/news-backend-sdk-integration/SKILL.md",
+    "repoIndex": "sdks/README.md",
+    "generatedReadmes": [
+      "sdkwork-news-backend-sdk-typescript/generated/server-openapi/README.md"
+    ]
+  },
+  "regenerate": {
+    "generate": "node sdks/sdkwork-news-backend-sdk/bin/generate-sdk.mjs",
+    "syncDocs": "node ../sdkwork-specs/tools/sync-sdk-docs.mjs --repo .",
+    "checkDocs": "node ../sdkwork-specs/tools/check-sdk-docs-standard.mjs --repo .",
+    "verify": [
+      "powershell -NoProfile -Command \"Get-Content specs/component.spec.json -Raw | ConvertFrom-Json | Out-Null\""
+    ]
+  },
+  "constraints": [
+    "no-raw-http-for-missing-methods",
+    "no-generated-output-edits",
+    "no-local-dto-forks",
+    "no-manual-auth-headers",
+    "no-tenant-selector-parameters",
+    "no-client-generated-trace-id",
+    "no-dependency-api-regeneration",
+    "no-backend-sdk-outside-backend-admin",
+    "no-hardcoded-credentials"
+  ]
+}

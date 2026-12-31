@@ -38,3 +38,101 @@ Extension points are limited to public exports, runtime entrypoints, SDK clients
 ## Owner And Status
 
 Owner and lifecycle status are tracked in `specs/component.spec.json`. Update that contract before changing public integration behavior.
+
+<!-- sdkwork:sdk-docs:start -->
+<!-- sdkwork-docs:hash=f29397f9d8c51e7b018555322c8d031a31f691543ef0f6847986ea6ef05b2f3a template=1 -->
+## SDK Capability Reference (Generated)
+
+> Generated from `sdk-manifest.json`, `specs/component.spec.json`, and the family OpenAPI contract by `sdkwork-specs/tools/sync-sdk-docs.mjs`. Do not edit this block by hand; run the sync command after regenerating the SDK.
+
+### Contract
+
+| Fact | Value |
+| --- | --- |
+| Title | SDKWork News App API SDK |
+| SDK family | `sdkwork-news-app-sdk` |
+| SDK owner | `sdkwork-news` |
+| API authority | `sdkwork-news.app` |
+| Surface | `app-api` |
+| API prefix | `/app/v3/api` |
+| Protocol | `http-openapi` |
+| Auth | dual-token |
+| Primary client | `see generated README` |
+| License | `AGPL-3.0-or-later` |
+
+### Resource Operations
+
+| Resource | Action | HTTP | Auth | Call path | Summary |
+| --- | --- | --- | --- | --- | --- |
+| `news.categories` | `list` | `GET /app/v3/api/news/categories` | dual-token | `news.categories.list` | News categories.list |
+| `news.items` | `list` | `GET /app/v3/api/news/items` | dual-token | `news.items.list` | News items.list |
+| `news.items` | `retrieve` | `GET /app/v3/api/news/items/{itemId}` | dual-token | `news.items.retrieve` | News items.retrieve |
+| `news.items.bySlug` | `retrieve` | `GET /app/v3/api/news/items/by_slug/{slug}` | dual-token | `news.items.bySlug.retrieve` | News items.bySlug.retrieve |
+| `news.overview` | `retrieve` | `GET /app/v3/api/news/overview` | dual-token | `news.overview.retrieve` | News overview.retrieve |
+| `news.channels` | `list` | `GET /app/v3/api/news/channels` | dual-token | `news.channels.list` | News channels.list |
+| `news.channels.feed` | `list` | `GET /app/v3/api/news/channels/{channelId}/feed` | dual-token | `news.channels.feed.list` | News channels.feed.list |
+| `news.topics` | `list` | `GET /app/v3/api/news/topics` | dual-token | `news.topics.list` | News topics.list |
+| `news.topics.items` | `list` | `GET /app/v3/api/news/topics/{topicId}/items` | dual-token | `news.topics.items.list` | News topics.items.list |
+| `news.feed.personalized` | `list` | `GET /app/v3/api/news/feed/personalized` | dual-token | `news.feed.personalized.list` | News feed.personalized.list |
+| `news.items.related` | `list` | `GET /app/v3/api/news/items/{itemId}/related` | dual-token | `news.items.related.list` | News items.related.list |
+| `news.trending` | `list` | `GET /app/v3/api/news/trending` | dual-token | `news.trending.list` | News trending.list |
+| `news.search` | `list` | `GET /app/v3/api/news/search` | dual-token | `news.search.list` | News search.list |
+| `news.search.suggestions` | `list` | `GET /app/v3/api/news/search/suggestions` | dual-token | `news.search.suggestions.list` | News search.suggestions.list |
+| `news.events` | `create` | `POST /app/v3/api/news/events` | dual-token | `news.events.create` | News events.create |
+| `news.favorites` | `list` | `GET /app/v3/api/news/favorites` | dual-token | `news.favorites.list` | News favorites.list |
+| `news.favorites` | `create` | `POST /app/v3/api/news/items/{itemId}/favorites` | dual-token | `news.favorites.create` | News favorites.create |
+| `news.favorites` | `delete` | `DELETE /app/v3/api/news/items/{itemId}/favorites` | dual-token | `news.favorites.delete` | News favorites.delete |
+| `news.reactions` | `update` | `PUT /app/v3/api/news/items/{itemId}/reactions` | dual-token | `news.reactions.update` | News reactions.upsert |
+| `news.comments` | `list` | `GET /app/v3/api/news/items/{itemId}/comments` | dual-token | `news.comments.list` | News comments.list |
+| `news.comments` | `create` | `POST /app/v3/api/news/items/{itemId}/comments` | dual-token | `news.comments.create` | News comments.create |
+| `news.reports` | `create` | `POST /app/v3/api/news/reports` | dual-token | `news.reports.create` | News reports.create |
+| `news.feedback` | `create` | `POST /app/v3/api/news/feedback` | dual-token | `news.feedback.create` | News feedback.create |
+| `news.history` | `list` | `GET /app/v3/api/news/history` | dual-token | `news.history.list` | News history.list |
+| `news.follows` | `list` | `GET /app/v3/api/news/follows` | dual-token | `news.follows.list` | News follows.list |
+| `news.follows` | `create` | `POST /app/v3/api/news/follows` | dual-token | `news.follows.create` | News follows.create |
+| `news.follows` | `delete` | `DELETE /app/v3/api/news/follows/{followId}` | dual-token | `news.follows.delete` | News follows.delete |
+| `news.interests` | `list` | `GET /app/v3/api/news/interests` | dual-token | `news.interests.list` | News interests.list |
+| `news.interests` | `update` | `PUT /app/v3/api/news/interests` | dual-token | `news.interests.update` | News interests.upsert |
+| `news.notification.subscriptions` | `list` | `GET /app/v3/api/news/notification/subscriptions` | dual-token | `news.notification.subscriptions.list` | News notification.subscriptions.list |
+| `news.notification.subscriptions` | `update` | `PUT /app/v3/api/news/notification/subscriptions` | dual-token | `news.notification.subscriptions.update` | News notification.subscriptions.upsert |
+| `news.notification.subscriptions` | `delete` | `DELETE /app/v3/api/news/notification/subscriptions/{subscriptionId}` | dual-token | `news.notification.subscriptions.delete` | News notification.subscriptions.delete |
+| `news.alerts.breaking` | `list` | `GET /app/v3/api/news/alerts/breaking` | dual-token | `news.alerts.breaking.list` | News alerts.breaking.list |
+| `news.digests` | `list` | `GET /app/v3/api/news/digests` | dual-token | `news.digests.list` | News digests.list |
+| `news.trust.item` | `retrieve` | `GET /app/v3/api/news/items/{itemId}/trust` | dual-token | `news.trust.item.retrieve` | News trust.item.retrieve |
+| `news.factChecks` | `list` | `GET /app/v3/api/news/fact_checks` | dual-token | `news.factChecks.list` | News factChecks.list |
+| `news.corrections` | `list` | `GET /app/v3/api/news/corrections` | dual-token | `news.corrections.list` | News corrections.list |
+| `news.live.events` | `list` | `GET /app/v3/api/news/live/events` | dual-token | `news.live.events.list` | News live.events.list |
+| `news.live.events` | `retrieve` | `GET /app/v3/api/news/live/events/{eventId}` | dual-token | `news.live.events.retrieve` | News live.events.retrieve |
+| `news.live.updates` | `list` | `GET /app/v3/api/news/live/events/{eventId}/updates` | dual-token | `news.live.updates.list` | News live.updates.list |
+
+### Language Packages
+
+| Language | Package | Install | Workspace | Status |
+| --- | --- | --- | --- | --- |
+| TypeScript | `@sdkwork/news-app-sdk` | `npm install @sdkwork/news-app-sdk` | `sdkwork-news-app-sdk-typescript` | materialized |
+
+### Dependency SDKs
+
+No dependency SDKs declared (`sdkDependencies: []`).
+
+### Agent And Machine Entrypoints
+
+- [AGENTS.md](AGENTS.md) — agent integration guide
+- [sdk-capabilities.json](sdk-capabilities.json) — machine-readable capability index
+- [news-app-sdk-integration/SKILL.md](skills/news-app-sdk-integration/SKILL.md) — integration skill (declared in [skills/README.md](skills/README.md))
+- Generated language READMEs: `sdkwork-news-app-sdk-typescript/generated/server-openapi/README.md`
+
+### Regenerate And Verify
+
+Run from the repository root:
+
+```bash
+node sdks/sdkwork-news-app-sdk/bin/generate-sdk.mjs
+node ../sdkwork-specs/tools/sync-sdk-docs.mjs --repo .
+node ../sdkwork-specs/tools/check-sdk-docs-standard.mjs --repo .
+```
+
+### License
+
+`AGPL-3.0-or-later` — see repository [LICENSE](../../LICENSE).
+<!-- sdkwork:sdk-docs:end -->
