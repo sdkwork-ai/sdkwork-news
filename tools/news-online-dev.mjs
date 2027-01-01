@@ -37,6 +37,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -45,11 +46,31 @@ import { parseArgs } from 'node:util';
 import {
   canonicalRepositoryRoot,
   createTopologyRuntime,
+  loadEnvFile,
   loadTopologySpec,
   removeRuntimeStateFile,
   resolveRepositoryRuntimeStateDirectory,
+  startAdaptiveWebDelivery,
   writePrivateJsonAtomically,
 } from '@sdkwork/app-topology';
+
+import {
+  assertApplicationAccessToken,
+  isApplicationAccessTokenPendingAppId,
+} from '../../sdkwork-specs/tools/app-access-token.mjs';
+import {
+  oemBindingEnvironmentValues,
+  readMaterialization,
+  readTopologySpec,
+  resolveSelectedOem,
+} from '../../sdkwork-specs/tools/oem-binding.mjs';
+import { assertOemSurfaceConfigFile } from '../../sdkwork-specs/tools/oem-surface-config.mjs';
+
+import {
+  NEWS_OEM_DEV_PROFILE_ID_ENV,
+  NEWS_OEM_DEV_SURFACE_CONFIG_DIR_ENV,
+  OEM_DOMAIN_ENV,
+} from './lib/oem-dev-surface-env.mjs';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -67,6 +88,11 @@ export const DEV_API_PROXY_TARGET_ENV = 'SDKWORK_DEV_API_PROXY_TARGET';
 
 /** Flutter device fallback when `--device` is not passed. */
 export const FLUTTER_DEVICE_ENV = 'SDKWORK_NEWS_FLUTTER_DEVICE';
+
+const PC_SURFACE_ID = 'sdkwork-news-pc';
+const H5_SURFACE_ID = 'sdkwork-news-h5';
+const OEM_BROWSER_SURFACES = Object.freeze([PC_SURFACE_ID, H5_SURFACE_ID]);
+const OEM_BROWSER_API_ORIGIN_ENV = 'SDKWORK_BROWSER_API_ORIGIN';
 
 const SESSION_HEARTBEAT_MS = 2_000;
 const SESSION_STALE_MS = 15_000;
@@ -517,6 +543,7 @@ export function parseProdArgs(argv) {
     options: {
       architecture: { type: 'string' },
       'client-architecture': { type: 'string' },
+      'oem-domain': { type: 'string' },
       'api-origin': { type: 'string' },
       'browser-api-origin': { type: 'string' },
       'same-origin-fanout': { type: 'boolean', default: false },
@@ -550,6 +577,7 @@ export function parseProdArgs(argv) {
   }
   return {
     architecture,
+    'oem-domain': values['oem-domain'],
     'api-origin': values['api-origin'],
     'browser-api-origin': values['browser-api-origin'],
     'same-origin-fanout': values['same-origin-fanout'],
@@ -647,6 +675,401 @@ export function readOnlineProfileEnv(repoRoot = REPO_ROOT) {
   const spec = loadTopologySpec(specPath);
   const runtime = createTopologyRuntime(spec, repoRoot, specPath);
   return runtime.loadProfile(ONLINE_PROFILE_ID);
+}
+
+function relativeToRoot(filePath, rootDir = REPO_ROOT) {
+  return path.relative(rootDir, filePath).replaceAll('\\', '/');
+}
+
+function trimmed(value) {
+  return String(value ?? '').trim();
+}
+
+function expectedOemSurfaceEnv({ selectedOem, domain, edge, applicationOrigin, surfaceId }) {
+  return {
+    VITE_SDKWORK_OEM: selectedOem.key,
+    VITE_SDKWORK_PRIMARY_DOMAIN: domain,
+    VITE_SDKWORK_PROFILE_ID: ONLINE_PROFILE_ID,
+    VITE_SDKWORK_DEPLOYMENT_PROFILE: ONLINE_DEPLOYMENT_PROFILE,
+    VITE_SDKWORK_ENVIRONMENT: ONLINE_ENVIRONMENT,
+    VITE_SDKWORK_SURFACE: surfaceId === PC_SURFACE_ID ? 'pc' : 'h5',
+    VITE_SDKWORK_NEWS_PLATFORM_API_GATEWAY_HTTP_URL: edge,
+    VITE_SDKWORK_NEWS_APPLICATION_PUBLIC_HTTP_URL: applicationOrigin,
+  };
+}
+
+function validateOemSurfaceEnv({
+  values,
+  selectedOem,
+  domain,
+  environmentBinding,
+  edge,
+  applicationOrigin,
+  surfaceId,
+  appId,
+  filePath,
+  rootDir,
+}) {
+  for (const [key, expected] of Object.entries(expectedOemSurfaceEnv({
+    selectedOem,
+    domain,
+    edge,
+    applicationOrigin,
+    surfaceId,
+  }))) {
+    if (values[key] !== expected) {
+      throw new Error(
+        `OEM online-dev surface config ${relativeToRoot(filePath, rootDir)} declares `
+        + `${key}=${values[key] ?? '<missing>'}, expected ${expected}.`,
+      );
+    }
+  }
+  const token = trimmed(values.SDKWORK_ACCESS_TOKEN);
+  if (!token) {
+    throw new Error(`OEM online-dev surface config ${relativeToRoot(filePath, rootDir)} is missing SDKWORK_ACCESS_TOKEN.`);
+  }
+  const organizationId = trimmed(environmentBinding.organizationId ?? '0') || '0';
+  assertApplicationAccessToken(token, {
+    appId,
+    tenantId: trimmed(environmentBinding.tenantId),
+    organizationId,
+    environment: ONLINE_ENVIRONMENT,
+    deploymentProfile: ONLINE_DEPLOYMENT_PROFILE,
+    runtimeTarget: 'browser',
+    loginScope: organizationId === '0' ? 'TENANT' : 'ORGANIZATION',
+    ownershipScope: trimmed(selectedOem.binding.tokens?.ownershipScope) || 'TENANT',
+  });
+}
+
+/**
+ * Resolve and verify one explicit OEM domain for `cloud.production` PC/H5
+ * online dev. This reads carriers only; it never materializes or deploys.
+ */
+export function resolveNewsOemOnlineDevContext({ rootDir = REPO_ROOT, domain, env = process.env } = {}) {
+  const requestedDomain = trimmed(domain);
+  if (!requestedDomain) {
+    throw new Error('OEM online dev requires --oem-domain <domain> or SDKWORK_OEM_DOMAIN.');
+  }
+  const selectedOem = resolveSelectedOem({ rootDir, domain: requestedDomain, env: {} });
+  if (!selectedOem) {
+    throw new Error(`OEM domain ${requestedDomain} does not resolve to a declared binding.`);
+  }
+  if (selectedOem.binding.release?.enabled === false) {
+    throw new Error(
+      `OEM binding ${selectedOem.key} is staged (release.enabled=false); `
+      + 'complete registration before starting an online dev session.',
+    );
+  }
+  const domainName = trimmed(selectedOem.binding.brand?.primaryDomain);
+  const environmentBinding = selectedOem.binding.environments?.[ONLINE_ENVIRONMENT];
+  if (!environmentBinding) {
+    throw new Error(`OEM binding ${selectedOem.key} declares no ${ONLINE_ENVIRONMENT} environment.`);
+  }
+  const edge = normalizeOnlineEdgeOrigin(
+    environmentBinding.apiBaseUrl,
+    `OEM ${selectedOem.key} ${ONLINE_ENVIRONMENT}.apiBaseUrl`,
+  );
+  const applicationBaseUrl = trimmed(environmentBinding.applicationBaseUrl)
+    || trimmed(environmentBinding.applicationOrigin)
+    || (domainName ? `https://${domainName}` : '');
+  const applicationOrigin = normalizeOnlineEdgeOrigin(
+    applicationBaseUrl,
+    `OEM ${selectedOem.key} ${ONLINE_ENVIRONMENT}.applicationBaseUrl`,
+  );
+
+  const specPath = path.join(rootDir, 'specs', 'topology.spec.json');
+  const runtime = createTopologyRuntime(loadTopologySpec(specPath), rootDir, specPath);
+  const profileEnv = runtime.loadProfile(ONLINE_PROFILE_ID);
+  const oemLayer = oemBindingEnvironmentValues(selectedOem.binding, ONLINE_PROFILE_ID, {
+    topologySpec: readTopologySpec(rootDir),
+    materialization: readMaterialization(rootDir),
+  });
+
+  const surfaceEnvs = {};
+  const surfaceFiles = {};
+  for (const surfaceId of OEM_BROWSER_SURFACES) {
+    const appId = trimmed(selectedOem.binding.surfaces?.[surfaceId]?.deployApplicationId);
+    if (!appId || isApplicationAccessTokenPendingAppId(appId)) {
+      throw new Error(`OEM binding ${selectedOem.key} has no provisioned deploy application anchor for ${surfaceId}.`);
+    }
+    const verified = assertOemSurfaceConfigFile({
+      rootDir,
+      domain: domainName,
+      surfaceId,
+      profileId: ONLINE_PROFILE_ID,
+      format: 'vite',
+    });
+    const values = loadEnvFile(verified.filePath);
+    validateOemSurfaceEnv({
+      values,
+      selectedOem,
+      domain: domainName,
+      environmentBinding,
+      edge,
+      applicationOrigin,
+      surfaceId,
+      appId,
+      filePath: verified.filePath,
+      rootDir,
+    });
+    surfaceEnvs[surfaceId] = values;
+    surfaceFiles[surfaceId] = verified.filePath;
+  }
+
+  const pcSurfaceEnv = surfaceEnvs[PC_SURFACE_ID];
+  const effectiveEnv = {
+    ...env,
+    ...profileEnv,
+    ...oemLayer,
+    ...pcSurfaceEnv,
+  };
+  effectiveEnv[NEWS_OEM_DEV_SURFACE_CONFIG_DIR_ENV] = path.dirname(surfaceFiles[PC_SURFACE_ID]);
+  effectiveEnv[NEWS_OEM_DEV_PROFILE_ID_ENV] = ONLINE_PROFILE_ID;
+  effectiveEnv[OEM_DOMAIN_ENV] = domainName;
+  effectiveEnv[OEM_BROWSER_API_ORIGIN_ENV] = edge;
+
+  const plan = runtime.resolvePlan(ONLINE_PROFILE_ID, 'browser', undefined, { profileEnv: effectiveEnv });
+  const delivery = (plan.browserDeliveries ?? []).find((candidate) => (
+    candidate.deliveryMode === 'dev-server-proxy'
+    && Array.isArray(candidate.renderers)
+    && candidate.renderers.length > 0
+  ));
+  if (!delivery) {
+    throw new Error(`${ONLINE_PROFILE_ID} declares no adaptive browser development delivery.`);
+  }
+  if (delivery.apiTargetOrigin !== edge) {
+    throw new Error(
+      `${ONLINE_PROFILE_ID} browser delivery targets ${delivery.apiTargetOrigin}, expected the selected OEM edge ${edge}.`,
+    );
+  }
+  return {
+    rootDir,
+    selectedOem,
+    key: selectedOem.key,
+    domain: domainName,
+    profileId: ONLINE_PROFILE_ID,
+    environmentBinding,
+    edge,
+    applicationOrigin,
+    runtime,
+    plan,
+    delivery,
+    profileEnv,
+    oemLayer,
+    surfaceEnvs,
+    surfaceFiles,
+    effectiveEnv,
+  };
+}
+
+function formatOemPlan(context) {
+  const renderers = context.delivery.renderers
+    .map((renderer) => `${renderer.architecture}@${renderer.host}:${renderer.port} (${renderer.applicationRoot})`)
+    .join(', ');
+  return [
+    'OEM online dev plan (dry run; no process or network access)',
+    `  OEM: ${context.key} (${context.domain})`,
+    `  profile: ${context.profileId}`,
+    `  edge: ${context.edge} (browser API base: direct cross-origin)`,
+    `  application origin: ${context.applicationOrigin}`,
+    `  surface config (verified): ${relativeToRoot(context.surfaceFiles[PC_SURFACE_ID], context.rootDir)}`,
+    `  surface config (verified): ${relativeToRoot(context.surfaceFiles[H5_SURFACE_ID], context.rootDir)}`,
+    `  entry: ${context.delivery.browserVisibleOrigin}`,
+    `  renderers: ${renderers}`,
+  ];
+}
+
+function probeLoopbackPort(host, port) {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+    server.once('error', () => resolve(false));
+    server.listen({ host, port, exclusive: true }, () => {
+      server.close(() => resolve(true));
+    });
+  });
+}
+
+async function assertOemAdaptiveBindingsAvailable(delivery) {
+  const ingress = new URL(delivery.browserVisibleOrigin);
+  const targets = [
+    { label: 'adaptive web ingress', host: ingress.hostname, port: Number.parseInt(ingress.port, 10) },
+    ...delivery.renderers.map((renderer) => ({
+      label: `${renderer.architecture} renderer`,
+      host: renderer.host,
+      port: renderer.port,
+    })),
+  ];
+  for (const target of targets) {
+    if (!Number.isInteger(target.port) || target.port <= 0) continue;
+    if (!(await probeLoopbackPort(target.host, target.port))) {
+      throw new Error(
+        `OEM online dev cannot start: ${target.label} port ${target.host}:${target.port} is already in use. `
+        + 'Stop the conflicting local process (for example `pnpm stop`) and retry so PC/mobile selection never falls back.',
+      );
+    }
+  }
+}
+
+async function runOemAdaptiveSession(context, options, env = process.env) {
+  await assertEdgeReachable(context.edge, {
+    allowUnreachable: options['allow-unreachable'],
+  });
+  const cors = await probeCloudStyleCors({
+    edgeOrigin: context.edge,
+    rendererOrigins: [context.delivery.browserVisibleOrigin],
+  });
+  for (const result of cors) {
+    if (!result.allowed) {
+      console.warn(
+        `[news-prod] warning: ${context.edge} does not answer a CORS preflight for ${result.origin} (${result.detail}). `
+        + 'The deployed production allow-list is not widened.',
+      );
+    }
+  }
+  assertNoLiveSession();
+  await assertOemAdaptiveBindingsAvailable(context.delivery);
+
+  const report = {
+    stdout: (message) => process.stdout.write(`[news-prod] ${message}\n`),
+    stderr: (message) => process.stderr.write(`[news-prod] ${message}\n`),
+  };
+  let handle;
+  try {
+    handle = await startAdaptiveWebDelivery({
+      runtime: context.runtime,
+      plan: context.plan,
+      delivery: context.delivery,
+      env: context.effectiveEnv,
+      report,
+    });
+  } catch (error) {
+    handle?.close?.();
+    throw error;
+  }
+  const unavailable = context.delivery.renderers
+    .filter((renderer) => {
+      const started = [...handle.renderers.values()]
+        .find((candidate) => candidate.architecture === renderer.architecture);
+      return !started?.ready;
+    })
+    .map((renderer) => `${renderer.architecture} (${renderer.applicationRoot})`);
+  if (unavailable.length > 0) {
+    handle.close();
+    throw new Error(
+      `OEM online dev renderer(s) did not become ready: ${unavailable.join(', ')}. `
+      + 'Refusing to serve one device class from the wrong renderer.',
+    );
+  }
+
+  const childPids = [...handle.renderers.values()]
+    .map((renderer) => renderer.child?.pid)
+    .filter((pid) => Number.isSafeInteger(pid) && pid > 0);
+  const sessionRecord = () => ({
+    owner: 'sdkwork-news-prod',
+    repoRoot: canonicalRepositoryRoot(context.rootDir),
+    supervisorPid: process.pid,
+    childPids,
+    profileId: context.profileId,
+    runtimeTarget: 'browser',
+    ownedBindings: [],
+    oem: context.key,
+    domain: context.domain,
+    edgeOrigin: context.edge,
+    surfaces: ['pc', 'h5'],
+    mode: 'oem-cloud-edge-direct',
+  });
+  writeRecordedSession(context.rootDir, sessionRecord());
+  const heartbeat = setInterval(() => {
+    try {
+      writeRecordedSession(context.rootDir, sessionRecord());
+    } catch {
+      // The child pids remain authoritative for `pnpm stop` if heartbeat I/O fails.
+    }
+  }, SESSION_HEARTBEAT_MS);
+  heartbeat.unref();
+
+  let stopping = false;
+  const cleanup = () => {
+    if (stopping) return;
+    stopping = true;
+    clearInterval(heartbeat);
+    try {
+      handle.close();
+    } catch {
+      // Renderer children may already have exited.
+    }
+    clearRecordedSession(context.rootDir);
+  };
+  const signalExit = new Promise((resolve) => {
+    const onSignal = () => {
+      cleanup();
+      resolve(0);
+    };
+    process.once('SIGINT', onSignal);
+    process.once('SIGTERM', onSignal);
+  });
+  let resolveRendererExit;
+  const rendererExit = new Promise((resolve) => {
+    resolveRendererExit = resolve;
+  });
+  for (const [architecture, renderer] of handle.renderers) {
+    const onRendererExit = (code, signal) => {
+      if (stopping) return;
+      report.stderr(
+        `renderer ${architecture} exited unexpectedly (${signal ?? code ?? 'unknown'}); `
+        + 'stopping the OEM session instead of serving a request from the wrong renderer.',
+      );
+      resolveRendererExit(1);
+    };
+    if (renderer.child.exitCode !== null || renderer.child.signalCode !== null) {
+      onRendererExit(renderer.child.exitCode, renderer.child.signalCode);
+    } else {
+      renderer.child.once('exit', onRendererExit);
+    }
+  }
+
+  report.stdout(
+    `OEM online dev session ${context.key} (${context.domain}); ${context.profileId}; `
+    + `edge ${context.edge}; entry ${context.delivery.browserVisibleOrigin} (client-only development surface)`,
+  );
+  report.stdout(
+    `verified surface configs: ${relativeToRoot(context.surfaceFiles[PC_SURFACE_ID], context.rootDir)}, `
+    + `${relativeToRoot(context.surfaceFiles[H5_SURFACE_ID], context.rootDir)}`,
+  );
+  report.stdout(`application origin: ${context.applicationOrigin}`);
+  report.stdout(`browser API mode: direct cross-origin bases on ${context.edge}; production CORS is not widened`);
+  try {
+    return await Promise.race([signalExit, rendererExit]);
+  } finally {
+    cleanup();
+  }
+}
+
+async function runOemOnlineDev(options, domain, env = process.env) {
+  const incompatible = [
+    ['--architecture', options.architecture],
+    ['--client-architecture', options['client-architecture']],
+    ['--api-origin', options['api-origin']],
+    ['--browser-api-origin', options['browser-api-origin']],
+    ['--same-origin-fanout', options['same-origin-fanout'] ? 'set' : undefined],
+    ['--port', options.port],
+    ['--device', options.device],
+  ].filter(([, value]) => value !== undefined && value !== false && value !== '');
+  if (incompatible.length > 0) {
+    throw new Error(
+      `OEM online dev starts the verified PC/H5 adaptive pair directly against the binding edge; `
+      + `do not combine --oem-domain with ${incompatible.map(([flag]) => flag).join(', ')}.`,
+    );
+  }
+  const context = resolveNewsOemOnlineDevContext({ rootDir: REPO_ROOT, domain, env });
+  if (options['dry-run']) {
+    console.log('[news-prod] resolved OEM plan (dry run, nothing started)');
+    for (const line of formatOemPlan(context)) {
+      console.log(`[news-prod] ${line}`);
+    }
+    return 0;
+  }
+  return runOemAdaptiveSession(context, options, env);
 }
 
 /** Format the resolved plan; this text is the verification artifact of the spec. */
@@ -826,6 +1249,9 @@ Usage:
   pnpm prod [options]
 
 Options:
+  --oem-domain <domain>        start the verified OEM PC/H5 adaptive pair
+                               directly against that binding's production edge
+                               (or ${OEM_DOMAIN_ENV})
   --architecture <id>          pc | h5 | mini-program | flutter | browser | all,
                                or a comma-separated list (default: pc)
   --client-architecture <id>   alias of --architecture
@@ -841,6 +1267,12 @@ Options:
   --dry-run                    print the resolved plan and start nothing
   --allow-unreachable          warn instead of failing when <edge>/healthz is down
   -h, --help                   show this help
+
+OEM mode resolves only the explicit domain (never the catalog default), verifies
+both domain-named surface configs and their separate public application tokens,
+and starts PC + H5 behind the adaptive ingress. It does not combine with
+--architecture, --port, --device, --api-origin, --browser-api-origin, or
+--same-origin-fanout. --dry-run prints the verified OEM plan.
 
 The session is pinned to deploymentProfile=cloud and environment=production;
 the edge is declared by ${EDGE_ORIGIN_ENV} in etc/topology/cloud.production.env.
@@ -860,6 +1292,15 @@ function terminateChildren(children) {
 }
 
 async function main(argv) {
+  const parsedOptions = parseProdArgs(argv);
+  if (parsedOptions.help) {
+    console.log(HELP_TEXT);
+    return 0;
+  }
+  const oemDomain = trimmed(parsedOptions['oem-domain'] ?? process.env[OEM_DOMAIN_ENV]);
+  if (oemDomain) {
+    return runOemOnlineDev(parsedOptions, oemDomain, process.env);
+  }
   const session = resolveProdSession({ argv, profileEnv: readOnlineProfileEnv() });
   if (session.help) {
     console.log(HELP_TEXT);

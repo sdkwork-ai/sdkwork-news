@@ -1,8 +1,16 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { vi } from "vitest";
+import { afterEach, vi } from "vitest";
 import type { NewsFeedService } from "@sdkwork/news-feed-service";
 import { createDemoNewsCommentsService } from "@sdkwork/news-comments-service";
 import { NewsH5News } from "../src/index.js";
+
+afterEach(() => {
+  window.history.replaceState(
+    null,
+    "",
+    `${window.location.pathname}${window.location.search}`,
+  );
+});
 
 function createService(): NewsFeedService {
   return {
@@ -40,6 +48,8 @@ describe("NewsH5News production state", () => {
   it("fails closed without an injected service", () => {
     render(<NewsH5News demoMode={false} />);
     expect(screen.getByText("新闻服务未连接")).toBeInTheDocument();
+    expect(screen.getByText("新闻服务暂时无法连接，请稍后重试。"))
+      .toBeInTheDocument();
     expect(screen.queryByText("从信息流到智能体：新闻阅读正在发生结构性变化")).not.toBeInTheDocument();
   });
 
@@ -82,10 +92,21 @@ describe("NewsH5News production state", () => {
     expect(screen.queryByText("从信息流到智能体：新闻阅读正在发生结构性变化")).not.toBeInTheDocument();
   });
 
-  it("opens and submits showcase search", () => {
-    render(<NewsH5News demoMode />);
+  it("opens search on its own route, submits, and restores the showcase feed", () => {
+    const onSecondaryPageChange = vi.fn();
+    render(
+      <NewsH5News
+        demoMode
+        onSecondaryPageChange={onSecondaryPageChange}
+      />,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "搜索新闻" }));
+    expect(screen.getByRole("heading", { name: "热门话题" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "新闻分类" }))
+      .not.toBeInTheDocument();
+    expect(onSecondaryPageChange).toHaveBeenCalledWith(true);
+
     fireEvent.change(screen.getByRole("textbox", { name: "搜索新闻" }), {
       target: { value: "供应链" },
     });
@@ -94,6 +115,50 @@ describe("NewsH5News production state", () => {
     expect(screen.getByText("“供应链”的结果")).toBeInTheDocument();
     expect(screen.getByText("全球供应链继续区域化，制造企业重新校准库存策略")).toBeInTheDocument();
     expect(screen.queryByText("AI Agent 开始进入企业核心工作流，评估标准正在改变")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "阅读 全球供应链继续区域化，制造企业重新校准库存策略",
+    }));
+    expect(screen.getByRole("heading", {
+      level: 1,
+      name: "全球供应链继续区域化，制造企业重新校准库存策略",
+    })).toBeInTheDocument();
+    expect(onSecondaryPageChange).toHaveBeenLastCalledWith(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "返回新闻列表" }));
+    expect(screen.getByText("“供应链”的结果")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "清除搜索" })).toBeInTheDocument();
+    expect(onSecondaryPageChange).toHaveBeenLastCalledWith(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "返回新闻列表" }));
+    expect(screen.getByRole("navigation", { name: "新闻分类" })).toBeInTheDocument();
+    expect(onSecondaryPageChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("queries the injected service from the dedicated route without changing the home feed", async () => {
+    const service = createService();
+    render(<NewsH5News service={service} />);
+    expect(await screen.findByText("真实 SDK 新闻")).toBeInTheDocument();
+    expect(service.listFeed).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "搜索新闻" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索新闻" }), {
+      target: { value: "  真实 SDK  " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "搜索" }));
+
+    expect(await screen.findByText("“真实 SDK”的结果")).toBeInTheDocument();
+    expect(service.listFeed).toHaveBeenLastCalledWith({
+      pageSize: 20,
+      q: "真实 SDK",
+    });
+    expect(service.listFeed).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "返回新闻列表" }));
+    expect(await screen.findByRole("heading", {
+      level: 3,
+      name: "真实 SDK 新闻",
+    })).toBeInTheDocument();
   });
 
   it("opens a showcase story detail and restores the tab bar state", () => {

@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { applyNewsOemDevSurfaceEnv } from '../../tools/lib/oem-dev-surface-env.mjs';
 import { resolveViteEnvironment } from '../../../sdkwork-specs/tools/vite-runtime-profile.mjs';
 import { resolveBrowserDistOutDir } from '../../../sdkwork-specs/tools/browser-dist-layout.mjs';
 import { DEV_SERVER_WATCH_IGNORED, createDevApiProxy } from '../../tools/dev-server-config.mjs';
@@ -18,7 +19,13 @@ import react from "@vitejs/plugin-react";
 
 const PROFILE_MODE_PATTERN = /^(standalone|cloud)\.(development|test|staging|demo|production)$/u;
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
+  // OEM online dev keeps the committed default-brand carrier untouched and
+  // gives this renderer only its own verified domain-named public token and
+  // brand/edge values. Normal dev/build lifecycles have no OEM markers here.
+  if (command === 'serve') {
+    applyNewsOemDevSurfaceEnv({ configDir: __dirname });
+  }
   const environment = resolveViteEnvironment(mode, process.env);
   // `''` so the committed non-`VITE_` `SDKWORK_ACCESS_TOKEN` carrier is readable.
   const env = loadEnv(mode, __dirname, '');
@@ -29,8 +36,13 @@ export default defineConfig(({ mode }) => {
   const publicApplicationAccessToken =
     process.env.SDKWORK_ACCESS_TOKEN ?? env.SDKWORK_ACCESS_TOKEN;
   const outDir = resolveBrowserDistOutDir(resolveViteEnvironment(undefined, process.env));
+  // Adaptive Web requires dependency-cache URLs to name their owning renderer;
+  // an unlabeled node_modules/.vite cache is rejected with HTTP 410 at the
+  // shared ingress, even though the direct renderer port appears healthy.
+  const adaptiveRendererCacheLabel = path.basename(__dirname);
 
   return {
+    cacheDir: path.resolve(__dirname, 'node_modules/.vite', adaptiveRendererCacheLabel),
     plugins: [
       // Every lifecycle, production included, must carry the public application
       // access token: the first credential-entry request is `accessTokenOnly` and

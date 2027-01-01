@@ -1,7 +1,7 @@
 import { appApiPath } from './paths';
 import type { ApiRequestOptions, HttpClient } from '../http/client';
 
-import type { NewsCategory, NewsChannel, NewsComment, NewsCommentCommand, NewsFavorite, NewsFeedItem, NewsFollow, NewsFollowCommand, NewsItem, NewsItemTrustSnapshot, NewsLiveEvent, NewsNotificationSubscription, NewsNotificationSubscriptionCommand, NewsOverview, NewsReaction, NewsReactionCommand, NewsRecommendationEventCommand, NewsReportCommand, NewsSearchResult, NewsTopic, NewsTrendingMetric, NewsUserFeedbackCommand, NewsUserInterestCommand, NewsUserInterestSignal, PageInfo, SdkWorkPageData } from '../types';
+import type { NewsCategory, NewsChannel, NewsComment, NewsCommentCommand, NewsFavorite, NewsFeedItem, NewsFollow, NewsFollowCommand, NewsItem, NewsItemTrustSnapshot, NewsLiveEvent, NewsNotificationSubscription, NewsNotificationSubscriptionCommand, NewsOverview, NewsReaction, NewsReactionCommand, NewsRecommendationEventCommand, NewsReportCommand, NewsSearchResult, NewsTopic, NewsUserFeedbackCommand, NewsUserInterestCommand, NewsUserInterestSignal, PageInfo, SdkWorkPageData } from '../types';
 
 
 export interface NewsLiveUpdatesListParams {
@@ -521,7 +521,7 @@ export class NewsSearchApi {
       { name: 'cursor', value: params?.cursor, style: 'form', explode: true, allowReserved: false },
       { name: 'page_size', value: params?.pageSize, style: 'form', explode: true, allowReserved: false },
     ]);
-    return this.client.request<{ items: NewsSearchResult[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/search`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'page' });
+    return this.client.request<{ items: NewsSearchResult[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/search`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'page' });
   }
 }
 
@@ -539,12 +539,12 @@ export class NewsTrendingApi {
 
 
 /** News trending.list */
-  async list(params?: NewsTrendingListParams, requestOptions?: ApiRequestOptions): Promise<{ items: NewsTrendingMetric[]; pageInfo: PageInfo; }> {
+  async list(params?: NewsTrendingListParams, requestOptions?: ApiRequestOptions): Promise<{ items: NewsItem[]; pageInfo: PageInfo; }> {
     const query = buildQueryString([
       { name: 'cursor', value: params?.cursor, style: 'form', explode: true, allowReserved: false },
       { name: 'page_size', value: params?.pageSize, style: 'form', explode: true, allowReserved: false },
     ]);
-    return this.client.request<{ items: NewsTrendingMetric[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/trending`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'page' });
+    return this.client.request<{ items: NewsItem[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/trending`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'page' });
   }
 }
 
@@ -653,7 +653,7 @@ export class NewsChannelsFeedApi {
       { name: 'page_size', value: params?.pageSize, style: 'form', explode: true, allowReserved: false },
       { name: 'trace_id', value: params?.traceId, style: 'form', explode: true, allowReserved: false },
     ]);
-    return this.client.request<{ items: NewsFeedItem[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/channels/${serializePathParameter(channelId, { name: 'channelId', style: 'simple', explode: false })}/feed`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'page' });
+    return this.client.request<{ items: NewsFeedItem[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/channels/${serializePathParameter(channelId, { name: 'channelId', style: 'simple', explode: false })}/feed`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'page' });
   }
 }
 
@@ -678,7 +678,7 @@ export class NewsChannelsApi {
       { name: 'cursor', value: params?.cursor, style: 'form', explode: true, allowReserved: false },
       { name: 'page_size', value: params?.pageSize, style: 'form', explode: true, allowReserved: false },
     ]);
-    return this.client.request<{ items: NewsChannel[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/channels`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'page' });
+    return this.client.request<{ items: NewsChannel[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/channels`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'page' });
   }
 }
 
@@ -715,7 +715,7 @@ export class NewsItemsRelatedApi {
       { name: 'cursor', value: params?.cursor, style: 'form', explode: true, allowReserved: false },
       { name: 'page_size', value: params?.pageSize, style: 'form', explode: true, allowReserved: false },
     ]);
-    return this.client.request<{ items: NewsItem[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/items/${serializePathParameter(itemId, { name: 'itemId', style: 'simple', explode: false })}/related`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'page' });
+    return this.client.request<{ items: NewsItem[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/items/${serializePathParameter(itemId, { name: 'itemId', style: 'simple', explode: false })}/related`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'page' });
   }
 }
 
@@ -729,7 +729,7 @@ export class NewsItemsBySlugApi {
 
 /** News items.bySlug.retrieve */
   async retrieve(slug: string, requestOptions?: ApiRequestOptions): Promise<NewsItem> {
-    return this.client.request<NewsItem>(appApiPath(`/news/items/by_slug/${serializePathParameter(slug, { name: 'slug', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'item' });
+    return this.client.request<NewsItem>(appApiPath(`/news/items/by_slug/${serializePathParameter(slug, { name: 'slug', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'item' });
   }
 }
 
@@ -737,6 +737,8 @@ export interface NewsItemsListParams {
   categoryId?: string;
   q?: string;
   status?: string;
+  cursor?: string;
+  pageSize?: number;
 }
 
 export class NewsItemsApi {
@@ -757,13 +759,15 @@ export class NewsItemsApi {
       { name: 'category_id', value: params?.categoryId, style: 'form', explode: true, allowReserved: false },
       { name: 'q', value: params?.q, style: 'form', explode: true, allowReserved: false },
       { name: 'status', value: params?.status, style: 'form', explode: true, allowReserved: false },
+      { name: 'cursor', value: params?.cursor, style: 'form', explode: true, allowReserved: false },
+      { name: 'page_size', value: params?.pageSize, style: 'form', explode: true, allowReserved: false },
     ]);
-    return this.client.request<{ items: NewsItem[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/items`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'page' });
+    return this.client.request<{ items: NewsItem[]; pageInfo: PageInfo; }>(appendQueryString(appApiPath(`/news/items`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'page' });
   }
 
 /** News items.retrieve */
   async retrieve(itemId: string, requestOptions?: ApiRequestOptions): Promise<NewsItem> {
-    return this.client.request<NewsItem>(appApiPath(`/news/items/${serializePathParameter(itemId, { name: 'itemId', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'item' });
+    return this.client.request<NewsItem>(appApiPath(`/news/items/${serializePathParameter(itemId, { name: 'itemId', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'item' });
   }
 }
 
@@ -777,7 +781,7 @@ export class NewsCategoriesApi {
 
 /** News categories.list */
   async list(requestOptions?: ApiRequestOptions): Promise<{ items: NewsCategory[]; pageInfo: PageInfo; }> {
-    return this.client.request<{ items: NewsCategory[]; pageInfo: PageInfo; }>(appApiPath(`/news/categories`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'page' });
+    return this.client.request<{ items: NewsCategory[]; pageInfo: PageInfo; }>(appApiPath(`/news/categories`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, skipAuth: true, sdkworkUnwrapKind: 'page' });
   }
 }
 

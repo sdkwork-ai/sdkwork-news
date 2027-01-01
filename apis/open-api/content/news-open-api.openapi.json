@@ -50,6 +50,25 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 20
+            }
           }
         ],
         "responses": {
@@ -116,6 +135,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -196,6 +216,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -276,6 +297,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -375,6 +397,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -490,6 +513,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -589,6 +613,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -704,6 +729,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -811,6 +837,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -910,6 +937,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1017,6 +1045,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1101,6 +1130,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1193,6 +1223,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1277,6 +1308,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1357,6 +1389,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1449,6 +1482,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1541,6 +1575,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1641,6 +1676,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1721,6 +1757,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1797,6 +1834,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -1912,6 +1950,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",
@@ -2027,6 +2066,7 @@
           }
         },
         "security": [],
+        "x-sdkwork-auth-mode": "anonymous",
         "x-sdkwork-owner": "sdkwork-news",
         "x-sdkwork-api-authority": "sdkwork-news.open",
         "x-sdkwork-domain": "news",

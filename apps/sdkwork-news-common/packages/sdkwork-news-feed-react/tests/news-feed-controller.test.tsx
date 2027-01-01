@@ -6,8 +6,14 @@ import {
   useNewsFeedController,
 } from "../src/index.js";
 
-function Harness({ service }: { service?: NewsFeedService }) {
-  const controller = useNewsFeedController(service);
+function Harness({
+  initialQuery,
+  service,
+}: {
+  initialQuery?: string;
+  service?: NewsFeedService;
+}) {
+  const controller = useNewsFeedController(service, initialQuery);
   return <div>
     <span>{controller.status}</span>
     {controller.items.map((item) => <span key={item.id}>{item.title}</span>)}
@@ -106,6 +112,17 @@ describe("useNewsFeedController", () => {
       pageSize: 20,
       q: "agent",
     }));
+  });
+
+  it("loads a dedicated search controller from its initial query", async () => {
+    const service = createService();
+    render(<Harness initialQuery="  supply chain  " service={service} />);
+
+    await waitFor(() => expect(service.listFeed).toHaveBeenCalledWith({
+      pageSize: 20,
+      q: "supply chain",
+    }));
+    expect(screen.getByText("First page")).toBeInTheDocument();
   });
 });
 

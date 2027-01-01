@@ -17,10 +17,16 @@ class NewsFeedController extends ChangeNotifier {
   bool isLoading = false;
   bool isLoadingMore = false;
   String? errorMessage;
+
   /// `unavailable` when the news service is not connected, `error` otherwise.
   String? errorCode;
 
   Future<void> initialize() => refresh();
+
+  /// Creates a controller for a secondary search route that shares the same
+  /// repository port without changing this controller's query or pagination.
+  NewsFeedController createSearchController() =>
+      NewsFeedController(_repository);
 
   Future<void> selectCategory(String value) async {
     if (category == value && query == null) {

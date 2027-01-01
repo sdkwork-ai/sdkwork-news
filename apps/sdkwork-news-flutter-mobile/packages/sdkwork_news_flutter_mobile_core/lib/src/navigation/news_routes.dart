@@ -58,6 +58,11 @@ abstract final class NewsRoutes {
     titleKey: 'news.detail',
     location: '/news/article',
   );
+  static const search = NewsRoute<void, void>(
+    id: 'app.news.search.results',
+    titleKey: 'news.search',
+    location: '/news/search',
+  );
   static const store = NewsRoute<void, void>(
     id: 'app.news.store.home',
     titleKey: 'nav.store',
@@ -84,6 +89,7 @@ abstract final class NewsRoutes {
     conversation,
     news,
     article,
+    search,
     store,
     storeEntry,
     account,

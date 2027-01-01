@@ -8,14 +8,10 @@ import 'package:sdkwork_news_flutter_mobile_commons/sdkwork_news_flutter_mobile_
 import '../controllers/news_feed_controller.dart';
 import '../models/news_article.dart';
 
+part 'news_search_page.dart';
+
 /// Topic suggestions from the H5 baseline (§3.6).
-const _topicKeys = <String>[
-  'news.topic.aiAgent',
-  'news.topic.lowAltitude',
-  'news.topic.fed',
-  'news.topic.supplyChain',
-  'news.topic.newEnergy',
-];
+const _topicKeys = newsSearchTopicKeys;
 
 /// Fallback channels from the H5 baseline (§3.4).
 const _channels = <(String, String)>[
@@ -45,12 +41,9 @@ class NewsFeedPage extends StatefulWidget {
 
 class _NewsFeedPageState extends State<NewsFeedPage> {
   final _scrollController = ScrollController();
-  final _searchController = TextEditingController();
-  final _searchFocus = FocusNode();
   NewsArticle? _selectedArticle;
   NewsCommentsController? _commentsController;
   NewsEngagementController? _engagementController;
-  bool _searchOpen = false;
   bool _ranking = false;
 
   @override
@@ -98,44 +91,26 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
   void dispose() {
     _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
-    _searchController.dispose();
-    _searchFocus.dispose();
     _commentsController?.dispose();
     _engagementController?.dispose();
     widget.onSecondaryPageChanged?.call(false);
     super.dispose();
   }
 
-  void _toggleSearch() {
-    setState(() => _searchOpen = !_searchOpen);
-    if (_searchOpen) {
-      _searchController.text = widget.controller.query ?? '';
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _searchFocus.requestFocus();
-      });
-    } else {
-      _searchFocus.unfocus();
-    }
-  }
-
-  Future<void> _submitSearch() async {
-    final value = _searchController.text.trim();
-    // §6.4: H5 leaves the form open after submitting; Flutter closes it so the
-    // result state is explicit and the list is not covered by the keyboard.
-    setState(() {
-      _ranking = false;
-      _searchOpen = false;
-    });
-    _searchFocus.unfocus();
-    await widget.controller.search(value.isEmpty ? null : value);
+  Future<void> _openSearch() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: NewsSearchPage.routeName),
+        builder: (context) => NewsSearchPage(
+          sourceController: widget.controller,
+          commentsRepository: widget.commentsRepository,
+        ),
+      ),
+    );
   }
 
   Future<void> _selectTopic(String topic) async {
-    _searchController.text = topic;
-    setState(() {
-      _ranking = false;
-      _searchOpen = false;
-    });
+    setState(() => _ranking = false);
     await widget.controller.search(topic);
   }
 
@@ -150,10 +125,7 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
   }
 
   void _showRanking() {
-    setState(() {
-      _ranking = true;
-      _searchOpen = false;
-    });
+    setState(() => _ranking = true);
   }
 
   @override
@@ -196,17 +168,7 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
           bottom: false,
           child: Column(
             children: [
-              _NewsAppBar(
-                searchOpen: _searchOpen,
-                onToggleSearch: _toggleSearch,
-              ),
-              if (_searchOpen)
-                _SearchForm(
-                  controller: _searchController,
-                  focusNode: _searchFocus,
-                  onSubmit: _submitSearch,
-                  strings: strings,
-                ),
+              _NewsAppBar(onOpenSearch: _openSearch),
               _ChannelBar(
                 activeCategory:
                     hasQuery || _ranking ? null : controller.category,
@@ -395,12 +357,11 @@ String _categoryLabel(NewsStrings strings, String category) =>
       _ => category,
     };
 
-/// 58px sticky app bar with the brand mark, date and the search toggle (§3.2).
+/// 58px sticky app bar with the brand mark, date and the search action (§3.2).
 class _NewsAppBar extends StatelessWidget {
-  const _NewsAppBar({required this.searchOpen, required this.onToggleSearch});
+  const _NewsAppBar({required this.onOpenSearch});
 
-  final bool searchOpen;
-  final VoidCallback onToggleSearch;
+  final VoidCallback onOpenSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -466,113 +427,21 @@ class _NewsAppBar extends StatelessWidget {
             ),
           ),
           Semantics(
-            expanded: searchOpen,
             button: true,
-            label: searchOpen
-                ? strings.text('news.searchClose')
-                : strings.text('news.search'),
+            label: strings.text('news.search'),
             child: SizedBox(
               width: 36,
               height: 36,
               child: IconButton(
                 key: const ValueKey('news.search.open'),
                 padding: EdgeInsets.zero,
-                onPressed: onToggleSearch,
+                onPressed: onOpenSearch,
                 icon: Icon(
-                  searchOpen ? Icons.close_rounded : Icons.search_rounded,
+                  Icons.search_rounded,
                   size: 20,
                   color: NewsPalette.ink,
                 ),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Inline search form under the app bar (§3.3). It is not pinned in H5; this
-/// client renders it inside the fixed header area and closes it on submit.
-class _SearchForm extends StatelessWidget {
-  const _SearchForm({
-    required this.controller,
-    required this.focusNode,
-    required this.onSubmit,
-    required this.strings,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final Future<void> Function() onSubmit;
-  final NewsStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: BoxDecoration(
-        color: NewsPalette.surface,
-        border: Border(bottom: BorderSide(color: NewsPalette.line)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.search_rounded, size: 17, color: NewsPalette.muted),
-          const SizedBox(width: 8),
-          Expanded(
-            child: SizedBox(
-              height: 36,
-              child: TextField(
-                key: const ValueKey('news.search.input'),
-                controller: controller,
-                focusNode: focusNode,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => onSubmit(),
-                style: TextStyle(color: NewsPalette.ink, fontSize: 13),
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: true,
-                  fillColor: NewsPalette.bg,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                  hintText: strings.text('news.searchHint'),
-                  hintStyle: TextStyle(color: NewsPalette.faint, fontSize: 13),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(NewsRadii.search),
-                    borderSide: BorderSide(color: NewsPalette.line),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(NewsRadii.search),
-                    borderSide: BorderSide(color: NewsPalette.line),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(NewsRadii.search),
-                    borderSide: BorderSide(color: NewsPalette.accent),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(
-            height: 34,
-            child: TextButton(
-              key: const ValueKey('news.search.submit'),
-              onPressed: onSubmit,
-              style: TextButton.styleFrom(
-                backgroundColor: NewsPalette.accentSolid,
-                foregroundColor: NewsPalette.onAccent,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                minimumSize: const Size(0, 34),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(NewsRadii.pillButton),
-                ),
-                textStyle: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: NewsPalette.onAccent,
-                ),
-              ),
-              child: Text(strings.text('news.searchAction')),
             ),
           ),
         ],

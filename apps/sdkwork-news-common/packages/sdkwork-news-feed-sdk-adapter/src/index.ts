@@ -12,7 +12,15 @@ import type {
   NewsFeedPort,
 } from "@sdkwork/news-feed-service";
 
-export function createSdkworkNewsFeedPort(client: SdkworkAppClient): NewsFeedPort {
+export interface SdkworkNewsFeedPortOptions {
+  /** Account-bound feed selection; published reads remain available when false. */
+  hasAuthenticatedSession?: () => boolean;
+}
+
+export function createSdkworkNewsFeedPort(
+  client: SdkworkAppClient,
+  options: SdkworkNewsFeedPortOptions = {},
+): NewsFeedPort {
   return {
     async createEvent(input) {
       await client.news.events.create(input);
@@ -44,6 +52,7 @@ export function createSdkworkNewsFeedPort(client: SdkworkAppClient): NewsFeedPor
     },
     async listFeed(input) {
       const pageSize = input.pageSize ?? 20;
+      const hasAuthenticatedSession = options.hasAuthenticatedSession?.() === true;
       const response = input.q
         ? await client.news.search.list({
             cursor: input.cursor,
@@ -55,10 +64,15 @@ export function createSdkworkNewsFeedPort(client: SdkworkAppClient): NewsFeedPor
               cursor: input.cursor,
               pageSize,
             })
-          : await client.news.feed.personalized.list({
-              cursor: input.cursor,
-              pageSize,
-            });
+          : hasAuthenticatedSession
+            ? await client.news.feed.personalized.list({
+                cursor: input.cursor,
+                pageSize,
+              })
+            : await client.news.items.list({
+                cursor: input.cursor,
+                pageSize,
+              });
       return mapFeedPage(response, "news feed");
     },
     async listRelated(itemId, pageSize) {

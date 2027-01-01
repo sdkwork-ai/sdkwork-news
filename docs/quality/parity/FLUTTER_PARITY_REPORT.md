@@ -50,8 +50,8 @@
 | §2.4 | 安全区矩阵 | 各页 `SafeArea` + 底栏/操作条内部 safe | ✅ 导航 58+safe、操作条 54+safe、详情 70+safe、头部随 SafeArea |
 | §3.0 | 圆角 9 档 / 1px 描边 / 5 个阴影 / 触控 | `NewsRadii` / `NewsShadows` / 各组件 | ✅（触控尺寸见偏差 15） |
 | §3.1 | 底部 Tab 栏 | `news_mobile_shell.dart` | 🟡 用定制 `NavigationBar`；玻璃底 + 16px 模糊、1px 上边、10px 标签、faint/accent、填充图标 + 5px 光点、无 indicator 胶囊 |
-| §3.2 | 首页顶栏 | `_NewsAppBar` | ✅ 58px、32px 圆角 8 品牌 mark、17/800 品牌名、10px 日期（`12月8日周一`）、唯一搜索动作、`expanded` 语义 |
-| §3.3 | 搜索表单 | `_SearchForm` | 🟡 内联表单、18px 圆角、36px 输入、34px 提交；固定于头部、提交后收起（登记） |
+| §3.2 | 首页顶栏 | `_NewsAppBar` | ✅ 58px、32px 圆角 8 品牌 mark、17/800 品牌名、10px 日期（`12月8日周一`）、唯一搜索入口 |
+| §3.3 | 搜索页 | `NewsSearchPage` | ✅ 与 H5 独立搜索页对齐；18px 圆角输入、返回/提交、热门话题，搜索结果与详情留在搜索页 |
 | §3.4 | 频道条 | `_ChannelBar` | ✅ 推荐/热榜/要闻/科技/财经/商业/国际/政策，44px、选中 15/800 + 3px 指示条、`selected` 语义（推荐也带） |
 | §3.5 | Hero 大图卡 | `_HeroStory` | ✅ 12px 外边距、圆角 10、1.55 比例、deep 底、0.72 图透明 + 双层蒙层、kicker、21/800 标题、12px 摘要 2 行、10px 来源/时间、整卡可点 |
 | §3.6 | 话题 chips | `_TopicStrip` | ✅ 12px 间距、28px 高、1px 边、14 圆角、11px、Hash 前置、5 个固定词 |
@@ -75,7 +75,7 @@
 | §3.24 | 我的二级页 | `account_detail_page.dart` | 🟡 11 个标题逐字一致、面板/表单/危险/空态令牌化；头部标题左对齐（基准为居中，偏差 13） |
 | §3.25 | 设置中心 | `news_settings_page.dart`（共享中心） | 🟡 共享中心读取 `Theme.of`，随令牌即时生效；新增 `appearance.accent`；未加 `appearance.font-size`（偏差 14） |
 | §4.1 | 主导航交互 | `news_mobile_shell.dart`、各页 `onSecondaryPageChanged` | ✅ 二级页隐藏导航、返回恢复、切 tab 清二级页 |
-| §4.2 | 首页交互 | `_NewsFeedPageState` | 🟡 搜索/频道/热榜/话题/清除/收藏均可用；滚到底自动加载（H5 无分页，本端补齐，偏差 2） |
+| §4.2 | 首页交互 | `_NewsFeedPageState` / `NewsSearchPage` | 🟡 搜索进入独立路由并保持首页状态，频道/热榜/话题/清除/收藏均可用；滚到底自动加载（H5 无分页，本端补齐，偏差 2） |
 | §4.3 | 详情交互 | `_NewsArticleDetailPageState` | 🟡 点赞/收藏/字号/反馈/相关替换可用；分享改为复制链接（偏差 4） |
 | §4.4 | 评论交互 | `news_comments_section.dart` | ✅ 输入计数、发布清空、回复/取消、点赞切换、删除、加载更多 |
 | §4.5 | 助手交互 | `assistant_page.dart` | 🟡 会话/发送/失败提示/全部已读/创建/保存/时段增删/星期多选/月度 1–28 可用；校验文案不全（偏差 9） |
@@ -138,7 +138,7 @@
 ### 4.1 平台差异（允许且已保留等价信号）
 
 1. **底部导航实现**：H5 自绘 `nav`，本端用定制 `NavigationBar`（保留 `tab` 语义、`selected`、标签）。指示胶囊设为透明以去掉 Material 默认形态；选中态为「色 + 填充图标 + 5px 光点」三重信号，与基准一致。
-2. **顶栏/搜索表单停靠**：H5 搜索表单不吸顶（随内容滚动），本端表单位于固定头部，提交后自动收起（§6.4 明确要求各端提交后收起并登记）。
+2. **搜索承载**：按产品要求，H5 `#/news/search` 与 Flutter `/news/search` 均使用独立搜索页（route id 对齐小程序的 `app.news.search.results`）。搜索页独立加载、分页、空/错态和详情，返回后恢复原首页状态。
 3. **实时更新脉冲光点**：H5 为 1.8s 脉冲，本端降级为静态 accent 光点 + 3px glow 环。原因：无限重复动画会让 `pumpAndSettle` 永不收敛（破坏现有 UI 测试），且属 §3.0 允许降级的装饰。
 4. **分享**：未引入 `share_plus`，改为写入剪贴板（`title\ntext\nsdkwork://news/{id}`），成功提示「已复制新闻链接」、失败「分享失败，请重试」；无 `recordShare()` 计数上报。
 5. **反馈按钮**：三态（idle/pending/成功/失败样式）齐备，但推荐反馈命令未接 SDK 端口（现有仓储无该命令），提交结果为本地成功态；未伪造失败路径。

@@ -39,9 +39,13 @@ const PAGE_SIZE = 20;
 
 export function useNewsFeedController(
   service?: NewsFeedService,
+  initialQuery?: string,
 ): NewsFeedController {
+  const normalizedInitialQuery = initialQuery?.trim() || undefined;
   const [activeChannelId, setActiveChannelId] = useState<string>();
-  const [query, setQuery] = useState<string>();
+  const [query, setQuery] = useState<string | undefined>(
+    () => normalizedInitialQuery,
+  );
   const [channels, setChannels] = useState<readonly NewsFeedChannel[]>([]);
   const [channelsError, setChannelsError] = useState<string>();
   const [trendingItems, setTrendingItems] = useState<readonly NewsFeedItem[]>([]);

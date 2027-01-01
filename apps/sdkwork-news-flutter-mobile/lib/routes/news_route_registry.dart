@@ -9,7 +9,9 @@ class NewsRouteRegistry {
         routeId == NewsRoutes.conversation.id) {
       return NewsShellTab.assistant;
     }
-    if (routeId == NewsRoutes.news.id || routeId == NewsRoutes.article.id) {
+    if (routeId == NewsRoutes.news.id ||
+        routeId == NewsRoutes.article.id ||
+        routeId == NewsRoutes.search.id) {
       return NewsShellTab.news;
     }
     if (routeId == NewsRoutes.store.id || routeId == NewsRoutes.storeEntry.id) {

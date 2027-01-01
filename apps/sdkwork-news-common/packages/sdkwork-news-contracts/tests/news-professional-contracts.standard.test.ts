@@ -97,9 +97,26 @@ describe("sdkwork-news professional contract blueprint", () => {
     );
 
     const openOperations = NEWS_PROFESSIONAL_API_OPERATIONS.filter((operation) => operation.surface === "open-api");
-    const protectedOperations = NEWS_PROFESSIONAL_API_OPERATIONS.filter((operation) => operation.surface !== "open-api");
+    const publicAppOperations = NEWS_PROFESSIONAL_API_OPERATIONS.filter(
+      (operation) => operation.surface === "app-api" && operation.public,
+    );
+    const protectedOperations = NEWS_PROFESSIONAL_API_OPERATIONS.filter(
+      (operation) => operation.surface === "backend-api" || (operation.surface === "app-api" && !operation.public),
+    );
 
     expect(openOperations.every((operation) => operation.authMode === "anonymous" && operation.public)).toBe(true);
+    expect(publicAppOperations.map((operation) => operation.operationId)).toEqual([
+      "categories.list",
+      "items.list",
+      "items.retrieve",
+      "items.bySlug.retrieve",
+      "channels.list",
+      "channels.feed.list",
+      "items.related.list",
+      "trending.list",
+      "search.list",
+    ]);
+    expect(publicAppOperations.every((operation) => operation.authMode === "anonymous")).toBe(true);
     expect(protectedOperations.every((operation) => operation.authMode === "dual-token" && !operation.public)).toBe(true);
 
     const createStory = NEWS_PROFESSIONAL_API_OPERATIONS.find((operation) => operation.operationId === "stories.create");

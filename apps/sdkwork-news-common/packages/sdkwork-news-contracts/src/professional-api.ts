@@ -255,24 +255,39 @@ function auditEventFor(resource: string, operationId: string): string {
 function operation(surface: NewsApiSurface, seed: OperationSeed): NewsApiOperationDefinition {
   const [method, path, operationId, resource, responseSchema, summary, requestSchema, idempotent = false] = seed;
   const isOpen = surface === "open-api";
+  const isPublic = isOpen || (surface === "app-api" && isPublicAppRead(operationId));
   return {
-    authMode: isOpen ? "anonymous" : "dual-token",
-    dataScope: isOpen ? undefined : "organization",
+    authMode: isPublic ? "anonymous" : "dual-token",
+    dataScope: isPublic ? undefined : "organization",
     idempotent,
     method,
     operationId,
     path,
-    permission: isOpen ? undefined : permissionFor(resource, method, operationId),
-    public: isOpen,
+    permission: isPublic ? undefined : permissionFor(resource, method, operationId),
+    public: isPublic,
     requestSchema,
     resource,
     responseSchema,
     summary,
     surface,
-    tenantScope: isOpen ? undefined : "tenant",
-    auditEvent: isOpen ? undefined : auditEventFor(resource, operationId),
+    tenantScope: isPublic ? undefined : "tenant",
+    auditEvent: isPublic ? undefined : auditEventFor(resource, operationId),
     todo: `TODO(news-api): materialize ${operationId} into OpenAPI, route manifests, SDK generation, service validation, and problem-detail tests.`,
   };
+}
+
+function isPublicAppRead(operationId: string): boolean {
+  return [
+    "categories.list",
+    "items.list",
+    "items.retrieve",
+    "items.bySlug.retrieve",
+    "channels.list",
+    "channels.feed.list",
+    "items.related.list",
+    "trending.list",
+    "search.list",
+  ].includes(operationId);
 }
 
 export const NEWS_PROFESSIONAL_API_OPERATIONS: readonly NewsApiOperationDefinition[] = [

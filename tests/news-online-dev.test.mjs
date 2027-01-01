@@ -23,10 +23,17 @@ import {
   parseProdArgs,
   readOnlineProfileEnv,
   resolveDeclaredDevEdges,
+  resolveNewsOemOnlineDevContext,
   resolveProdSession,
   resolveSelectedSurfaces,
   selectDeclaredDevEdge,
 } from "../tools/news-online-dev.mjs";
+import {
+  NEWS_OEM_DEV_PROFILE_ID_ENV,
+  NEWS_OEM_DEV_SURFACE_CONFIG_DIR_ENV,
+  OEM_DOMAIN_ENV,
+  readNewsOemDevSurfaceEnv,
+} from "../tools/lib/oem-dev-surface-env.mjs";
 
 const DECLARED_EDGE = "https://api.sdkwork.com";
 const ALTERNATE_EDGE = "https://api.birdcoder.com";
@@ -301,6 +308,122 @@ test("an undeclared edge fails before any surface starts", async () => {
   assert.equal(result.code, 1);
   assert.match(result.stderr, /is not declared by cloud\.production/u);
   assert.doesNotMatch(result.stdout, /surface\s+pc/u);
+});
+
+test("OEM online dev resolves birdcoder.com to the selected production edge and both verified surfaces", () => {
+  const context = resolveNewsOemOnlineDevContext({
+    rootDir: REPO_ROOT,
+    domain: "birdcoder.com",
+    env: {},
+  });
+  assert.equal(context.key, "birdcoder");
+  assert.equal(context.domain, "birdcoder.com");
+  assert.equal(context.profileId, "cloud.production");
+  assert.equal(context.edge, "https://api.birdcoder.com");
+  assert.equal(context.applicationOrigin, "https://birdcoder.com");
+  assert.equal(context.delivery.apiTargetOrigin, context.edge);
+  assert.equal(context.delivery.browserVisibleOrigin, "http://127.0.0.1:5575");
+  assert.deepEqual(
+    context.delivery.renderers.map((renderer) => renderer.architecture).sort(),
+    ["h5", "pc-web"],
+  );
+  assert.equal(
+    path.basename(context.surfaceFiles["sdkwork-news-pc"]),
+    "birdcoder.com.sdkwork-news-pc.cloud.production.env",
+  );
+  assert.equal(
+    path.basename(context.surfaceFiles["sdkwork-news-h5"]),
+    "birdcoder.com.sdkwork-news-h5.cloud.production.env",
+  );
+  assert.equal(context.effectiveEnv.VITE_SDKWORK_OEM, "birdcoder");
+  assert.equal(context.effectiveEnv.VITE_SDKWORK_PRIMARY_DOMAIN, "birdcoder.com");
+  assert.equal(context.effectiveEnv[OEM_DOMAIN_ENV], "birdcoder.com");
+  assert.equal(context.effectiveEnv[NEWS_OEM_DEV_PROFILE_ID_ENV], "cloud.production");
+  assert.equal(
+    context.effectiveEnv[NEWS_OEM_DEV_SURFACE_CONFIG_DIR_ENV],
+    path.dirname(context.surfaceFiles["sdkwork-news-pc"]),
+  );
+
+  const binding = JSON.parse(fs.readFileSync(repositoryPath("etc/oem/birdcoder/oem.json"), "utf8"));
+  const claims = (surfaceId) => JSON.parse(Buffer.from(
+    context.surfaceEnvs[surfaceId].SDKWORK_ACCESS_TOKEN.split(".")[1],
+    "base64url",
+  ).toString("utf8"));
+  const pcClaims = claims("sdkwork-news-pc");
+  const h5Claims = claims("sdkwork-news-h5");
+  assert.equal(pcClaims.app_id, binding.surfaces["sdkwork-news-pc"].deployApplicationId);
+  assert.equal(h5Claims.app_id, binding.surfaces["sdkwork-news-h5"].deployApplicationId);
+  assert.notEqual(pcClaims.app_id, h5Claims.app_id);
+  for (const value of [pcClaims, h5Claims]) {
+    assert.equal(value.environment, "production");
+    assert.equal(value.deployment_profile, "cloud");
+    assert.equal(value.runtime_target, "browser");
+  }
+
+  const markerEnv = {
+    [NEWS_OEM_DEV_SURFACE_CONFIG_DIR_ENV]: path.dirname(context.surfaceFiles["sdkwork-news-h5"]),
+    [NEWS_OEM_DEV_PROFILE_ID_ENV]: "cloud.production",
+    [OEM_DOMAIN_ENV]: "birdcoder.com",
+  };
+  const h5RendererEnv = readNewsOemDevSurfaceEnv({
+    configDir: repositoryPath("apps/sdkwork-news-h5"),
+    env: markerEnv,
+  });
+  assert.equal(h5RendererEnv.VITE_SDKWORK_SURFACE, "h5");
+  assert.equal(
+    JSON.parse(Buffer.from(h5RendererEnv.SDKWORK_ACCESS_TOKEN.split(".")[1], "base64url").toString("utf8")).app_id,
+    binding.surfaces["sdkwork-news-h5"].deployApplicationId,
+  );
+});
+
+test("OEM online dev rejects unknown domains and surface-selection overrides before startup", async () => {
+  assert.throws(
+    () => resolveNewsOemOnlineDevContext({
+      rootDir: REPO_ROOT,
+      domain: "missing-oem.example",
+      env: {},
+    }),
+    /does not resolve|not declared|no OEM binding/u,
+  );
+  const result = await new Promise((resolve, reject) => {
+    const child = spawn(
+      process.execPath,
+      ["tools/news-online-dev.mjs", "--oem-domain", "birdcoder.com", "--architecture", "h5", "--dry-run"],
+      { cwd: REPO_ROOT, stdio: ["ignore", "pipe", "pipe"], windowsHide: true },
+    );
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    child.on("error", reject);
+    child.on("exit", (code) => resolve({ code, stdout, stderr }));
+  });
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /do not combine --oem-domain/u);
+  assert.doesNotMatch(result.stdout, /renderers:/u);
+});
+
+test("the OEM dry-run prints the verified binding, edge, entry, and both renderers", async () => {
+  const result = await new Promise((resolve, reject) => {
+    const child = spawn(
+      process.execPath,
+      ["tools/news-online-dev.mjs", "--oem-domain", "birdcoder.com", "--dry-run"],
+      { cwd: REPO_ROOT, stdio: ["ignore", "pipe", "pipe"], windowsHide: true },
+    );
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    child.on("error", reject);
+    child.on("exit", (code) => resolve({ code, stdout, stderr }));
+  });
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(result.stdout, /OEM: birdcoder \(birdcoder\.com\)/u);
+  assert.match(result.stdout, /edge: https:\/\/api\.birdcoder\.com/u);
+  assert.match(result.stdout, /entry: http:\/\/127\.0\.0\.1:5575/u);
+  assert.match(result.stdout, /pc-web@127\.0\.0\.1:5577/u);
+  assert.match(result.stdout, /h5@127\.0\.0\.1:5578/u);
+  assert.doesNotMatch(result.stdout, /SDKWORK_ACCESS_TOKEN/u);
 });
 
 test("the session registry path is the shared development-session record", () => {

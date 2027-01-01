@@ -2,7 +2,7 @@
 
 Status: active
 Owner: SDKWork News
-Updated: 2026-07-31
+Updated: 2027-01-01
 Specs: ARCHITECTURE_DECISION_SPEC.md, DOCUMENTATION_SPEC.md, COMPOSABLE_ARCHITECTURE_SPEC.md,
 APP_CLIENT_ARCHITECTURE_ALIGNMENT_SPEC.md
 
@@ -65,6 +65,13 @@ apps/sdkwork-news-flutter-mobile/packages/sdkwork_news_flutter_mobile_<capabilit
 - UI packages never import generated transports or construct auth headers.
 - Feed, store, inbox, and history lists use server pagination and preserve `pageInfo` semantics.
 - News stores only the agent-to-conversation reference; IM remains the message and conversation authority.
+- Published reader operations in app-api are anonymous: item lists and details, categories, channels,
+  channel feeds, related reading, trending, and search declare `security: []`,
+  `x-sdkwork-auth-mode: anonymous`, and `x-sdkwork-public: true`.
+- These public SDK operations do not attach stored credentials. Without a signed-in session, the H5
+  runtime reads the published item list; after both session tokens exist, the default home feed uses
+  the personalized endpoint. Personalized feeds, favorites, feedback, comments, history, and reading
+  events remain dual-token protected.
 
 ## 6. Security, Privacy, And Observability
 

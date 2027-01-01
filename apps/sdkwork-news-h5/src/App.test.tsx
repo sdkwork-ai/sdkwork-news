@@ -1,7 +1,21 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import App from "./App";
+
+afterEach(() => {
+  window.history.replaceState(
+    null,
+    "",
+    `${window.location.pathname}${window.location.search}`,
+  );
+});
 
 function renderApp() {
   return render(
@@ -55,6 +69,45 @@ describe("News H5 shell navigation", () => {
     await waitFor(() => {
       expect(screen.getByRole("navigation", { name: "主导航" })).toBeTruthy();
     });
+  });
+
+  it("opens news search as a secondary route and restores the tab bar on back", async () => {
+    renderApp();
+
+    fireEvent.click(await screen.findByRole("button", { name: "搜索新闻" }));
+    expect(await screen.findByRole("heading", { name: "热门话题" })).toBeTruthy();
+    expect(screen.queryByRole("navigation", { name: "主导航" })).toBeNull();
+
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索新闻" }), {
+      target: { value: "供应链" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "搜索" }));
+    expect(screen.getByText("“供应链”的结果")).toBeTruthy();
+    expect(screen.queryByRole("navigation", { name: "主导航" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "返回新闻列表" }));
+    await waitFor(() => {
+      expect(screen.getByRole("navigation", { name: "主导航" })).toBeTruthy();
+      expect(screen.getByRole("navigation", { name: "新闻分类" })).toBeTruthy();
+    });
+  });
+
+  it("restores news search through browser history", async () => {
+    renderApp();
+
+    fireEvent.click(await screen.findByRole("button", { name: "搜索新闻" }));
+    expect(await screen.findByRole("heading", { name: "热门话题" })).toBeTruthy();
+    expect(window.location.hash).toBe("#/news/search");
+
+    act(() => window.history.back());
+    await waitFor(() => {
+      expect(screen.getByRole("navigation", { name: "主导航" })).toBeTruthy();
+      expect(screen.getByRole("navigation", { name: "新闻分类" })).toBeTruthy();
+    });
+
+    act(() => window.history.forward());
+    expect(await screen.findByRole("heading", { name: "热门话题" })).toBeTruthy();
+    expect(screen.queryByRole("navigation", { name: "主导航" })).toBeNull();
   });
 
   it("hides the tab bar on account secondary pages and restores it on back", async () => {

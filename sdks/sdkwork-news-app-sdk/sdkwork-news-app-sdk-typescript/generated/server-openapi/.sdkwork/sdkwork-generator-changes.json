@@ -9,15 +9,10 @@
     "protocol": "http",
     "packageName": "sdkwork-news-app-sdk-generated-typescript"
   },
-  "changeFingerprint": "4cee20f7ddcaae91e9327532e7004c3009c113a70d7fc8e393a011250d5ca8c5",
+  "changeFingerprint": "97855e3c2e17d57946cba276c04c8d19f7c709e8a491f37254d85805c7b6cb6c",
   "changes": {
-    "createdGeneratedFiles": [
-      "src/types/news-entity-event-page.ts",
-      "src/types/news-entity-event.ts"
-    ],
-    "updatedGeneratedFiles": [
-      "src/types/index.ts"
-    ],
+    "createdGeneratedFiles": [],
+    "updatedGeneratedFiles": [],
     "unchangedGeneratedFiles": [
       "bin/publish-core.mjs",
       "bin/publish.ps1",
@@ -51,6 +46,7 @@
       "src/types/follows-create-response201.ts",
       "src/types/follows-list-response.ts",
       "src/types/history-list-response.ts",
+      "src/types/index.ts",
       "src/types/interests-update-response.ts",
       "src/types/items-by-slug-retrieve-response.ts",
       "src/types/items-list-response.ts",
@@ -76,6 +72,8 @@
       "src/types/news-digest-issue.ts",
       "src/types/news-digest-item-command.ts",
       "src/types/news-editorial-readiness.ts",
+      "src/types/news-entity-event-page.ts",
+      "src/types/news-entity-event.ts",
       "src/types/news-experiment.ts",
       "src/types/news-fact-check-command.ts",
       "src/types/news-fact-check-list-response.ts",
@@ -161,74 +159,26 @@
   },
   "impact": {
     "schemaVersion": 1,
-    "areas": [
-      "models"
-    ],
-    "details": [
-      {
-        "area": "models",
-        "paths": [
-          "src/types/index.ts",
-          "src/types/news-entity-event-page.ts",
-          "src/types/news-entity-event.ts"
-        ]
-      }
-    ],
-    "requiresVerification": true,
-    "summary": "Detected impact areas: models. Verification is required."
+    "areas": [],
+    "details": [],
+    "requiresVerification": false,
+    "summary": "No generated, scaffold, or backup changes detected. Verification can be skipped."
   },
   "verificationPlan": {
-    "shouldRun": true,
-    "runPhase": "now",
-    "summary": "Detected impact areas: models. Verification is required. Run the required verification commands now against the generated SDK output.",
-    "steps": [
-      {
-        "id": "check",
-        "title": "Unified package check",
-        "required": true,
-        "rationale": "Validate the generated package with the unified publish helper. Triggered by: models.",
-        "workingDirectory": "D:\\sdkwork-space\\sdkwork-news\\sdks\\sdkwork-news-app-sdk\\sdkwork-news-app-sdk-typescript\\generated\\server-openapi",
-        "command": "node",
-        "args": [
-          "./bin/publish-core.mjs",
-          "--language",
-          "typescript",
-          "--project-dir",
-          ".",
-          "--action",
-          "check"
-        ],
-        "displayCommand": "node ./bin/publish-core.mjs --language typescript --project-dir . --action check"
-      },
-      {
-        "id": "build",
-        "title": "Unified package build",
-        "required": true,
-        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models.",
-        "workingDirectory": "D:\\sdkwork-space\\sdkwork-news\\sdks\\sdkwork-news-app-sdk\\sdkwork-news-app-sdk-typescript\\generated\\server-openapi",
-        "command": "node",
-        "args": [
-          "./bin/publish-core.mjs",
-          "--language",
-          "typescript",
-          "--project-dir",
-          ".",
-          "--action",
-          "build"
-        ],
-        "displayCommand": "node ./bin/publish-core.mjs --language typescript --project-dir . --action build"
-      }
-    ]
+    "shouldRun": false,
+    "runPhase": "skip",
+    "summary": "No generated, scaffold, or backup changes detected. Verification can be skipped.",
+    "steps": []
   },
   "executionDecision": {
     "schemaVersion": 1,
-    "riskLevel": "medium",
-    "nextAction": "verify",
+    "riskLevel": "low",
+    "nextAction": "skip",
     "requiresManualReview": false,
     "applyRequiresExpectedFingerprint": false,
-    "summary": "Changes have been applied. Run the required verification plan now.",
+    "summary": "No actionable changes were detected. No apply or verification step is required.",
     "reasons": [
-      "verification-required"
+      "no-actionable-changes"
     ]
   },
   "preservedLegacyFiles": false

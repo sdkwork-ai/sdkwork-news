@@ -407,11 +407,77 @@
             "binary": "sdkwork-api-news-standalone-gateway",
             "required": true,
             "role": "api-standalone-gateway"
+          },
+          {
+            "id": "news-browser",
+            "role": "client",
+            "applicationRoot": "apps/sdkwork-news-pc",
+            "bindEnv": "SDKWORK_NEWS_WEB_DEV_INGRESS_BIND",
+            "runtimeTargets": [
+              "browser"
+            ],
+            "clientArchitectures": [
+              "pc-web",
+              "h5"
+            ],
+            "required": true
           }
         ],
         "healthSurfaces": [
           "application.public-ingress",
           "platform.api-gateway"
+        ],
+        "browserDeliveries": [
+          {
+            "id": "news-adaptive-web",
+            "applicationRoot": "apps/sdkwork-news-pc",
+            "clientArchitectures": [
+              "pc-web",
+              "h5"
+            ],
+            "originMode": "same-origin",
+            "deliveryMode": "dev-server-proxy",
+            "clientProcessId": "news-browser",
+            "apiSurfaceId": "platform.api-gateway",
+            "preserveCanonicalPaths": true,
+            "tabletArchitecture": "pc-web",
+            "renderers": {
+              "pc-web": {
+                "applicationRoot": "apps/sdkwork-news-pc",
+                "command": "node",
+                "args": [
+                  "./node_modules/vite/bin/vite.js",
+                  "--host",
+                  "{host}",
+                  "--port",
+                  "{port}",
+                  "--strictPort",
+                  "--mode",
+                  "cloud.production"
+                ],
+                "defaultPort": 5577,
+                "portEnv": "SDKWORK_NEWS_PC_INTERNAL_DEV_PORT",
+                "env": {}
+              },
+              "h5": {
+                "applicationRoot": "apps/sdkwork-news-h5",
+                "command": "node",
+                "args": [
+                  "./node_modules/vite/bin/vite.js",
+                  "--host",
+                  "{host}",
+                  "--port",
+                  "{port}",
+                  "--strictPort",
+                  "--mode",
+                  "cloud.production"
+                ],
+                "defaultPort": 5578,
+                "portEnv": "SDKWORK_NEWS_H5_INTERNAL_DEV_PORT",
+                "env": {}
+              }
+            }
+          }
         ]
       },
       "standalone.production": {

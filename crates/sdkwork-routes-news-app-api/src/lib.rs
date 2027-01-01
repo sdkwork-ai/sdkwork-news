@@ -217,16 +217,44 @@ pub fn required_dual_token_headers() -> [&'static str; 2] {
     ["Authorization", "Access-Token"]
 }
 
+/// Published reader operations that are identical for signed-in and anonymous
+/// visitors. Account-bound operations (personalized feed, favorites, feedback,
+/// comments, history and reading events) remain protected.
+pub fn is_public_read_operation(operation_id: &str) -> bool {
+    matches!(
+        operation_id,
+        "categories.list"
+            | "items.list"
+            | "items.retrieve"
+            | "items.bySlug.retrieve"
+            | "channels.list"
+            | "channels.feed.list"
+            | "items.related.list"
+            | "trending.list"
+            | "search.list"
+    )
+}
+
 pub fn gateway_route_manifest() -> sdkwork_web_core::HttpRouteManifest {
     let routes = app_routes()
         .into_iter()
         .map(|route| {
-            sdkwork_web_core::HttpRoute::dual_token(
-                framework_method(route.method),
-                route.path,
-                route.tag,
-                route.operation_id,
-            )
+            let method = framework_method(route.method);
+            if is_public_read_operation(route.operation_id) {
+                sdkwork_web_core::HttpRoute::public(
+                    method,
+                    route.path,
+                    route.tag,
+                    route.operation_id,
+                )
+            } else {
+                sdkwork_web_core::HttpRoute::dual_token(
+                    method,
+                    route.path,
+                    route.tag,
+                    route.operation_id,
+                )
+            }
         })
         .collect();
     sdkwork_web_core::HttpRouteManifest::from_owned_routes(routes)

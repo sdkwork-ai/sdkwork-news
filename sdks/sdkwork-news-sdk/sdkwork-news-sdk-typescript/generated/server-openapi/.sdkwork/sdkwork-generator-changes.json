@@ -9,17 +9,10 @@
     "protocol": "http",
     "packageName": "sdkwork-news-sdk-generated-typescript"
   },
-  "changeFingerprint": "82debea3d1e05de4c67bd166d27d6782577c458ac13246a291ce1fa51496bca0",
+  "changeFingerprint": "3940653fcbf4f10d21223810919a82868c1a64ba6c3c0578564f6ac482868fe2",
   "changes": {
-    "createdGeneratedFiles": [
-      "src/types/entities-events-list-response.ts",
-      "src/types/news-entity-event-page.ts",
-      "src/types/news-entity-event.ts"
-    ],
-    "updatedGeneratedFiles": [
-      "src/api/news.ts",
-      "src/types/index.ts"
-    ],
+    "createdGeneratedFiles": [],
+    "updatedGeneratedFiles": [],
     "unchangedGeneratedFiles": [
       "bin/publish-core.mjs",
       "bin/publish.ps1",
@@ -33,6 +26,7 @@
       "sdkwork-sdk.json",
       "src/api/base.ts",
       "src/api/index.ts",
+      "src/api/news.ts",
       "src/api/paths.ts",
       "src/auth/index.ts",
       "src/http/client.ts",
@@ -42,8 +36,10 @@
       "src/types/channels-feed-list-response.ts",
       "src/types/channels-list-response.ts",
       "src/types/common.ts",
+      "src/types/entities-events-list-response.ts",
       "src/types/entities-items-list-response.ts",
       "src/types/field-error.ts",
+      "src/types/index.ts",
       "src/types/items-by-slug-retrieve-response.ts",
       "src/types/items-list-response.ts",
       "src/types/items-related-list-response.ts",
@@ -68,6 +64,8 @@
       "src/types/news-digest-issue.ts",
       "src/types/news-digest-item-command.ts",
       "src/types/news-editorial-readiness.ts",
+      "src/types/news-entity-event-page.ts",
+      "src/types/news-entity-event.ts",
       "src/types/news-experiment.ts",
       "src/types/news-fact-check-command.ts",
       "src/types/news-fact-check-list-response.ts",
@@ -150,82 +148,26 @@
   },
   "impact": {
     "schemaVersion": 1,
-    "areas": [
-      "api-surface",
-      "models"
-    ],
-    "details": [
-      {
-        "area": "api-surface",
-        "paths": [
-          "src/api/news.ts"
-        ]
-      },
-      {
-        "area": "models",
-        "paths": [
-          "src/types/entities-events-list-response.ts",
-          "src/types/index.ts",
-          "src/types/news-entity-event-page.ts",
-          "src/types/news-entity-event.ts"
-        ]
-      }
-    ],
-    "requiresVerification": true,
-    "summary": "Detected impact areas: api-surface, models. Verification is required."
+    "areas": [],
+    "details": [],
+    "requiresVerification": false,
+    "summary": "No generated, scaffold, or backup changes detected. Verification can be skipped."
   },
   "verificationPlan": {
-    "shouldRun": true,
-    "runPhase": "now",
-    "summary": "Detected impact areas: api-surface, models. Verification is required. Run the required verification commands now against the generated SDK output.",
-    "steps": [
-      {
-        "id": "check",
-        "title": "Unified package check",
-        "required": true,
-        "rationale": "Validate the generated package with the unified publish helper. Triggered by: api-surface, models.",
-        "workingDirectory": "D:\\sdkwork-space\\sdkwork-news\\sdks\\sdkwork-news-sdk\\sdkwork-news-sdk-typescript\\generated\\server-openapi",
-        "command": "node",
-        "args": [
-          "./bin/publish-core.mjs",
-          "--language",
-          "typescript",
-          "--project-dir",
-          ".",
-          "--action",
-          "check"
-        ],
-        "displayCommand": "node ./bin/publish-core.mjs --language typescript --project-dir . --action check"
-      },
-      {
-        "id": "build",
-        "title": "Unified package build",
-        "required": true,
-        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: api-surface, models.",
-        "workingDirectory": "D:\\sdkwork-space\\sdkwork-news\\sdks\\sdkwork-news-sdk\\sdkwork-news-sdk-typescript\\generated\\server-openapi",
-        "command": "node",
-        "args": [
-          "./bin/publish-core.mjs",
-          "--language",
-          "typescript",
-          "--project-dir",
-          ".",
-          "--action",
-          "build"
-        ],
-        "displayCommand": "node ./bin/publish-core.mjs --language typescript --project-dir . --action build"
-      }
-    ]
+    "shouldRun": false,
+    "runPhase": "skip",
+    "summary": "No generated, scaffold, or backup changes detected. Verification can be skipped.",
+    "steps": []
   },
   "executionDecision": {
     "schemaVersion": 1,
-    "riskLevel": "medium",
-    "nextAction": "verify",
+    "riskLevel": "low",
+    "nextAction": "skip",
     "requiresManualReview": false,
     "applyRequiresExpectedFingerprint": false,
-    "summary": "Changes have been applied. Run the required verification plan now.",
+    "summary": "No actionable changes were detected. No apply or verification step is required.",
     "reasons": [
-      "verification-required"
+      "no-actionable-changes"
     ]
   },
   "preservedLegacyFiles": false

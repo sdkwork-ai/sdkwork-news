@@ -27,7 +27,12 @@ export function createNewsFeedRuntime(
     baseUrl: input.newsApplicationPublicHttpUrl,
     tokenManager: input.tokenManager,
   });
-  const port = createSdkworkNewsFeedPort(client);
+  const port = createSdkworkNewsFeedPort(client, {
+    hasAuthenticatedSession: () => Boolean(
+      input.tokenManager.getAccessToken()?.trim()
+      && input.tokenManager.getAuthToken()?.trim()
+    ),
+  });
   return {
     client,
     service: createNewsFeedService(port),

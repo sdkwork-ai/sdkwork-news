@@ -58,6 +58,7 @@ void main() {
           NewsShellTab.assistant);
       expect(registry.resolveTab(NewsRoutes.news.id), NewsShellTab.news);
       expect(registry.resolveTab(NewsRoutes.article.id), NewsShellTab.news);
+      expect(registry.resolveTab(NewsRoutes.search.id), NewsShellTab.news);
       expect(registry.resolveTab(NewsRoutes.store.id), NewsShellTab.store);
       expect(registry.resolveTab(NewsRoutes.storeEntry.id), NewsShellTab.store);
       expect(registry.resolveTab(NewsRoutes.account.id), NewsShellTab.account);

@@ -106,7 +106,17 @@ describe("sdkwork-news contracts", () => {
       "live.events.retrieve",
       "live.updates.list",
     ]);
-    expect(NEWS_APP_API_ROUTES.every((route) => route.public === false)).toBe(true);
+    expect(NEWS_APP_API_ROUTES.filter((route) => route.public).map((route) => route.operationId)).toEqual([
+      "categories.list",
+      "items.list",
+      "items.retrieve",
+      "items.bySlug.retrieve",
+      "channels.list",
+      "channels.feed.list",
+      "items.related.list",
+      "trending.list",
+      "search.list",
+    ]);
     expect(NEWS_OPEN_API_ROUTES.map((route) => route.operationId)).toEqual([
       "items.list",
       "items.retrieve",

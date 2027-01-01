@@ -202,11 +202,11 @@ H5 样式中**实际未被引用**的令牌：`accent-solid-hover`、`on-accent`
 ### 3.2 App 顶栏（首页）
 
 `header.news-h5-appbar`（sticky `top:0; z-index:12`，`min-height: 58px`，`padding: 7px 14px`，≥700px 左右 18px，底 `--nw-surface`，下边 1px）> `div.news-h5-brand`（`span.news-h5-brand__mark` 32×32 圆角 8 底 `accent-solid` 白字 17/800「头」+ `div > strong + small`）+ `div.news-h5-appbar__actions > button.news-h5-icon-button`。
-品牌名 17/800/1.15/-0.3px「SDKWork 头条」；副行 10px `--nw-muted`，内容 `Intl.DateTimeFormat("zh-CN",{month:"long",day:"numeric",weekday:"short"})`（如「12月8日周一」）。图标按钮 36×36 圆形、色 `--nw-ink`、`:active` 底 `--nw-surface-sunken`；图标未展开 `Search 20`、展开 `X 20`；`aria-label`「搜索新闻」/「关闭搜索」+ `aria-expanded`。顶栏**只有搜索一个动作**。
+品牌名 17/800/1.15/-0.3px「SDKWork 头条」；副行 10px `--nw-muted`，内容 `Intl.DateTimeFormat("zh-CN",{month:"long",day:"numeric",weekday:"short"})`（如「12月8日周一」）。图标按钮 36×36 圆形、色 `--nw-ink`、`:active` 底 `--nw-surface-sunken`；图标为 `Search 20`，`aria-label="搜索新闻"`，点击进入独立搜索路由。顶栏**只有搜索一个动作**。
 
-### 3.3 搜索表单（首页）
+### 3.3 搜索页
 
-`form.news-h5-search[role=search]`：`padding: 9px 12px; gap: 8px`，底 `--nw-surface`，下边 1px；`Search 17`（`aria-hidden`，`--nw-muted`）+ 输入框（高 36、`padding: 0 12px`、圆角 18、边 1px `--nw-line`、底 `--nw-bg`、13px；聚焦换边 `--nw-accent` + 底 `--nw-surface` + `0 0 0 3px accent-glow-soft`）+ 提交按钮（高 34、`padding: 0 14px`、圆角 17、`accent-solid`、白 12/700，「搜索」）。占位「搜索新闻、话题或来源」，`aria-label="搜索新闻"`，`autoFocus`。该行**不吸顶**；频道条固定 `top: 58px` 只对齐顶栏。
+`div.news-h5-search-page` 是独立二级页，hash 为 `#/news/search`，隐藏底部 tab。顶部 `header.news-h5-search-page__header` 含返回按钮与 `form.news-h5-search[role=search]`；表单保留 `Search 17`、36px/18px 圆角输入框、34px/17px 圆角提交按钮、占位「搜索新闻、话题或来源」、`aria-label="搜索新闻"` 和 `autoFocus`。未搜索时展示「热门话题」；提交后同一页面展示查询条、加载/空/错误/结果态和分页。清除搜索回到话题建议，返回恢复进入前的首页、频道与列表。
 精选页搜索是另一套：`form` 高 48、`padding: 6px 14px`；输入框透明无边框、12px；按钮高 32、圆角 4（`store.css:47-77`）。
 
 ### 3.4 频道条
@@ -250,7 +250,7 @@ meta 行 10px `--nw-faint`，`gap 7`，首项分类 `--nw-accent`/700，`feature
 
 同位状态（形态一致、尺寸各自不同）：详情 `正在加载新闻详情`/`新闻详情加载失败`+重试；评论（`min-height:150; padding:26px 12px`）`正在加载评论`/`评论服务未连接`/`评论加载失败`+重试/`还没有评论`；助手列表（`min-height:118`）`正在同步助手`/`助手列表暂不可用`+重试/`尚未创建阅读助手`/`未找到匹配的助手`；助手会话（`min-height:180`）`正在同步消息`/`消息暂不可用`+重试/`暂无消息`；精选（`min-height:310; padding:42px 22px`）`正在加载目录`/`AI Store 服务未连接`/`AI Store 暂不可用`+重试/`暂无匹配条目`；我的（`min-height:410`）`正在读取账号`/`账号服务未连接`/`账号信息暂不可用`+重试；我的二级页（`min-height:340`）按页定制；启动失败全屏「服务暂不可用」+「连接配置未就绪，请稍后重试或联系管理员。」。
 
-搜索结果条 `div.news-h5-query`：`padding: 11px 14px`，底 `--nw-surface`，下边 1px，12px；左 `“{query}”的搜索结果`，右「清除」12px `--nw-accent` 无边框；仅"有 query 且非热榜"时出现在 `main` 顶部。
+搜索结果条 `div.news-h5-query`：`padding: 11px 14px`，底 `--nw-surface`，下边 1px，12px；左 `“{query}”的搜索结果`，右「清除」12px `--nw-accent` 无边框；出现在独立搜索页的结果区域顶部。
 
 ### 3.12 详情页头
 
@@ -384,15 +384,15 @@ News 目录（决定分组与顺序）：**账户(10)** 个人资料(10)/账户�
 
 | 动作 | H5 行为 |
 | --- | --- |
-| 点搜索 | 顶栏图标切 `X`、`aria-expanded=true`，下方插入表单并 `autoFocus` |
-| 点关闭搜索 | 表单移除、图标回 `Search`；输入内容保留在 state |
-| 提交搜索 | 回车或「搜索」→ 清频道、写 query；分区标题 `“{query}”的结果`，顶部出现 `“{query}”的搜索结果` +「清除」。**表单不会自动收起**（`news.tsx:174`、`295` 的 `submitSearch` 是死代码，表单用的是 `410` 那个只调 `onSearch` 的实现），只有顶栏 X 能收起 |
-| 提交空搜索 | query 置空（等价清除），回到「最新动态」 |
-| 点「清除」 | 清空 query 与频道 → 推荐 +「最新动态」，同时退出热榜 |
+| 点搜索 | 写入 `#/news/search` 历史并推入独立搜索页；底部 tab 隐藏，输入框自动聚焦 |
+| 点返回 | 浏览器历史回退并恢复进入前的首页、频道、热榜与列表状态，底部 tab 恢复 |
+| 提交搜索 | 回车或「搜索」→ 搜索页使用独立控制器请求 `q`，留在搜索页展示 `“{query}”的结果`、查询条、空/错态与分页；首页控制器不变 |
+| 提交空搜索 | 清除已提交关键词，回到热门话题建议；不会清空首页频道 |
+| 点「清除」 | 清空搜索输入与结果，回到热门话题建议；首页状态不变 |
 | 点频道 | 清 query、切 channel、重拉第一页；退出热榜；标题 `{频道}频道` |
 | 点「推荐」 | 清空频道与 query |
 | 点「热榜」 | `showRanking=true`，主体换热榜卡，频道条「热榜」高亮 |
-| 点话题 chip | 以该词直接搜索（不打开表单） |
+| 点话题 chip | 以该词进入独立搜索页并立即查询 |
 | 点 Hero/卡片 | 打开详情并隐藏 tab 栏；`Enter`/`Space` 等价 |
 | 点收藏 | `stopPropagation`，乐观切换 `aria-pressed`；pending 换旋转环并禁用；失败静默 |
 | 滚到底 | **无分页**：只展示第一页（`PAGE_SIZE=20`），`canLoadMore` 未挂载 UI |
@@ -491,12 +491,13 @@ News 目录（决定分组与顺序）：**账户(10)** 个人资料(10)/账户�
 
 ## 5. 屏幕清单与路由
 
-H5 无 URL 路由，是状态机：`tab`（4）× `secondaryPage`（bool）+ 各包内部状态。
+H5 的 tab 与二级页由状态组合；新闻搜索额外写入 `#/news/search` 浏览器历史，支持返回/前进和隐藏底部 tab。
 
 | 屏幕 | tab | 层级 | 标题 | tab 栏 |
 | --- | --- | --- | --- | --- |
 | 首页信息流 | 首页 | 一级 | 顶栏「SDKWork 头条」+ 日期 | 显示 |
-| 搜索态 / 搜索结果 / 热榜 | 首页 | 一级变体 | 同上；分区「“{query}”的结果」/「今日热榜」 | 显示 |
+| 搜索页（建议 / 搜索中 / 结果 / 空错态） | 新闻 | 二级 | 返回按钮 + 搜索输入；结果标题「“{query}”的结果」 | 隐藏 |
+| 热榜 | 首页 | 一级变体 | 同上；分区「今日热榜」 | 显示 |
 | 资讯详情（含加载/失败） | 首页 | 二级 | 「资讯详情」 | 隐藏 |
 | 助手会话列表 | 助手 | 一级 | 「阅读助手」 | 显示 |
 | 助手会话 | 助手 | 二级 | 智能体名称（如「市场雷达」） | 隐藏 |
@@ -510,7 +511,7 @@ H5 无 URL 路由，是状态机：`tab`（4）× `secondaryPage`（bool）+ 各
 | 设置中心（列表 / 分组详情） | 我的 | 二级 / 三级（视图内） | 「设置」/ 分组名（如「外观」） | 隐藏 |
 | 设置选择弹层 | 我的 | 弹层 | 该设置项标题 | 隐藏（继承） |
 
-二级页 5 类入口：资讯详情、助手会话、精选条目详情、我的 11 页、设置中心。`tab` 归属只决定"返回后回到哪个 tab"，不决定标题。弹层 5 个（创建智能体、助手设置、Skill 版本、设置选择、评论内嵌）。没有独立页面承载搜索、热榜、评论——全部内联。
+二级页 6 类入口：新闻搜索、资讯详情、助手会话、精选条目详情、我的 11 页、设置中心。`tab` 归属只决定"返回后回到哪个 tab"，不决定标题。弹层 5 个（创建智能体、助手设置、Skill 版本、设置选择、评论内嵌）。热榜与评论仍在首页/详情内联。
 
 ## 6. 与其它端的对齐要求
 

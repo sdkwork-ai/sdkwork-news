@@ -12,7 +12,7 @@
   "generatedFiles": [
     {
       "path": "bin/publish-core.mjs",
-      "sha256": "a47e95119bf3eafcbcb2102f7024c147f967924e4e3f343d1a29effb4b6765df"
+      "sha256": "6c2553df857f332f1a19e552f24b3320632d898eea5bd7a75fa5dc13a84b141b"
     },
     {
       "path": "bin/publish.ps1",
@@ -60,7 +60,7 @@
     },
     {
       "path": "src/api/news.ts",
-      "sha256": "40fd7ccb3749874230a89c0b7fe3ee668f57f30b49fa13663b880d058f558816"
+      "sha256": "c9a5bab138d50f1539880e4344cf77ef358bbabebfc927baca5b1456122268a0"
     },
     {
       "path": "src/api/paths.ts",
@@ -72,7 +72,7 @@
     },
     {
       "path": "src/http/client.ts",
-      "sha256": "f0e93f51af678aadaf96d3e4b26e2224cb5f551b3f4651980630bbe1c7f1ceac"
+      "sha256": "6c57a21ccb6093c5ed07b49bbe7f7bfef29dc23bbaef6f0c7430b00391227e56"
     },
     {
       "path": "src/http/index.ts",
@@ -536,7 +536,7 @@
     },
     {
       "path": "src/types/trending-list-response.ts",
-      "sha256": "ddd7d69b61a9b34e7b90624f7a8e6a5ef2354b442e9cab8decf47cdfd6d5df77"
+      "sha256": "bb0ba672380c94e3eb09fe4a32639955051624ec6f3b0c9ec8ef1faae85d7463"
     },
     {
       "path": "src/types/trust-item-retrieve-response.ts",

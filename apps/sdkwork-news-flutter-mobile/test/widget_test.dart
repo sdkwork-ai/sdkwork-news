@@ -179,6 +179,8 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('news.search.open')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('news.search.page')), findsOneWidget);
+    expect(find.byKey(const ValueKey('news.search.back')), findsOneWidget);
     await tester.enterText(
       find.byKey(const ValueKey('news.search.input')),
       '供应链',
@@ -186,10 +188,48 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('news.search.submit')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey('news.search.page')), findsOneWidget);
     expect(find.text('“供应链”的搜索结果'), findsOneWidget);
     expect(find.text('全球供应链继续区域化，制造企业重新校准库存策略'), findsOneWidget);
     expect(find.text('AI Agent 开始进入企业核心工作流，评估标准正在改变'), findsNothing);
     expect(find.byKey(const ValueKey('news.search.clear')), findsOneWidget);
+    expect(controller.query, isNull);
+    expect(
+      controller.articles.any(
+        (article) => article.title == 'AI Agent 开始进入企业核心工作流，评估标准正在改变',
+      ),
+      isTrue,
+    );
+
+    await tester.tap(find.text('全球供应链继续区域化，制造企业重新校准库存策略'));
+    await tester.pumpAndSettle();
+    expect(find.text('资讯详情'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('news.detail.back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('news.search.page')), findsOneWidget);
+    expect(find.byKey(const ValueKey('news.search.clear')), findsOneWidget);
+  });
+
+  testWidgets('opens news search as a separate route and restores the feed',
+      (tester) async {
+    final runtime = NewsRuntime.demo();
+    await tester.pumpWidget(NewsApp(runtime: runtime));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('news.search.open')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('news.search.page')), findsOneWidget);
+    expect(find.text('SDKWork 头条'), findsNothing);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('news.search.back')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('news.search.page')), findsNothing);
+    expect(find.text('SDKWork 头条'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 
   testWidgets('opens a news detail and hides the mobile tab bar',

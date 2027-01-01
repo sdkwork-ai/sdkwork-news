@@ -1,4 +1,10 @@
-import { type FormEvent, useState } from "react";
+import {
+  type FormEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowLeft,
   Bookmark,
@@ -15,7 +21,6 @@ import {
   ThumbsUp,
   TrendingUp,
   WifiOff,
-  X,
 } from "lucide-react";
 import {
   useNewsArticleController,
@@ -85,6 +90,85 @@ const TOPIC_SUGGESTIONS = [
   "新能源",
 ] as const;
 
+const NEWS_SEARCH_HASH = "#/news/search";
+const EMPTY_PENDING_IDS: ReadonlySet<string> = new Set();
+
+interface NewsSearchRoute {
+  close(): void;
+  initialQuery: string;
+  isOpen: boolean;
+  open(initialQuery?: string): void;
+  rememberQuery(value: string): void;
+}
+
+function useNewsSearchRoute(
+  onSecondaryPageChange?: (value: boolean) => void,
+): NewsSearchRoute {
+  const [isOpen, setIsOpen] = useState(
+    () => window.location.hash === NEWS_SEARCH_HASH,
+  );
+  const [initialQuery, setInitialQuery] = useState("");
+  const openedHistoryEntry = useRef(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      onSecondaryPageChange?.(true);
+    }
+  }, [isOpen, onSecondaryPageChange]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const nextOpen = window.location.hash === NEWS_SEARCH_HASH;
+      setIsOpen(nextOpen);
+      if (!nextOpen) {
+        setInitialQuery("");
+      }
+      onSecondaryPageChange?.(nextOpen);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [onSecondaryPageChange]);
+
+  return {
+    close() {
+      setIsOpen(false);
+      setInitialQuery("");
+      onSecondaryPageChange?.(false);
+      if (window.location.hash !== NEWS_SEARCH_HASH) {
+        return;
+      }
+      if (openedHistoryEntry.current) {
+        openedHistoryEntry.current = false;
+        window.history.back();
+        return;
+      }
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${window.location.pathname}${window.location.search}`,
+      );
+    },
+    initialQuery,
+    isOpen,
+    open(nextInitialQuery = "") {
+      setInitialQuery(nextInitialQuery.trim());
+      if (window.location.hash !== NEWS_SEARCH_HASH) {
+        openedHistoryEntry.current = true;
+        window.history.pushState(
+          { sdkworkNewsSearch: true },
+          "",
+          NEWS_SEARCH_HASH,
+        );
+      }
+      setIsOpen(true);
+      onSecondaryPageChange?.(true);
+    },
+    rememberQuery(value) {
+      setInitialQuery(value.trim());
+    },
+  };
+}
+
 export function NewsH5News({
   commentsService,
   demoMode = false,
@@ -118,15 +202,26 @@ function NewsH5Live({
   shareArticle,
 }: Omit<NewsH5NewsProps, "demoMode">) {
   const controller = useNewsFeedController(service);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchText, setSearchText] = useState("");
+  const searchRoute = useNewsSearchRoute(onSecondaryPageChange);
   const [selectedItemId, setSelectedItemId] = useState<string>();
   const [showRanking, setShowRanking] = useState(false);
   const articleController = useNewsArticleController(service, selectedItemId);
+  const previousSearchOpen = useRef(searchRoute.isOpen);
+
+  useEffect(() => {
+    if (previousSearchOpen.current && !searchRoute.isOpen) {
+      setSelectedItemId(undefined);
+    }
+    previousSearchOpen.current = searchRoute.isOpen;
+  }, [searchRoute.isOpen]);
 
   const closeDetail = () => {
     setSelectedItemId(undefined);
-    onSecondaryPageChange?.(false);
+    onSecondaryPageChange?.(searchRoute.isOpen);
+  };
+  const openArticle = (itemId: string) => {
+    setSelectedItemId(itemId);
+    onSecondaryPageChange?.(true);
   };
 
   if (selectedItemId) {
@@ -168,18 +263,24 @@ function NewsH5Live({
     );
   }
 
+  if (searchRoute.isOpen) {
+    return (
+      <NewsH5LiveSearch
+        favoriteItemIds={controller.favoriteItemIds}
+        favoritePendingItemIds={controller.favoritePendingItemIds}
+        initialQuery={searchRoute.initialQuery}
+        onBack={searchRoute.close}
+        onOpenArticle={openArticle}
+        onQueryChange={searchRoute.rememberQuery}
+        onToggleFavorite={(itemId) => void controller.toggleFavorite(itemId)}
+        service={service}
+      />
+    );
+  }
+
   const channels = controller.channels.length > 0
     ? controller.channels
     : FALLBACK_CHANNELS;
-  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    controller.search(searchText);
-    setSearchOpen(false);
-  };
-  const openArticle = (itemId: string) => {
-    setSelectedItemId(itemId);
-    onSecondaryPageChange?.(true);
-  };
 
   return (
     <NewsHome
@@ -197,20 +298,12 @@ function NewsH5Live({
         setShowRanking(false);
         controller.selectChannel(channelId);
       }}
-      onCloseSearch={() => setSearchOpen(false)}
       onOpenArticle={openArticle}
+      onOpenSearch={() => searchRoute.open()}
       onRetry={controller.retry}
-      onSearch={(value) => {
-        setShowRanking(false);
-        controller.search(value);
-      }}
-      onSearchChange={setSearchText}
-      onSearchOpen={() => setSearchOpen(true)}
+      onSearch={(value) => searchRoute.open(value)}
       onShowRanking={() => setShowRanking(true)}
       onToggleFavorite={(itemId) => void controller.toggleFavorite(itemId)}
-      query={controller.query}
-      searchOpen={searchOpen}
-      searchText={searchText}
       showRanking={showRanking}
       status={controller.status}
       trending={controller.trendingItems.map((item, index) =>
@@ -231,30 +324,29 @@ function NewsH5Demo({
 >) {
   const [category, setCategory] = useState("推荐");
   const [feedbackMessage, setFeedbackMessage] = useState<string>();
-  const [query, setQuery] = useState("");
   const [saved, setSaved] = useState<ReadonlySet<string>>(() => new Set());
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchText, setSearchText] = useState("");
+  const searchRoute = useNewsSearchRoute(onSecondaryPageChange);
   const [selectedItem, setSelectedItem] = useState<ViewNewsItem | null>(null);
   const [showRanking, setShowRanking] = useState(false);
+  const previousSearchOpen = useRef(searchRoute.isOpen);
 
-  const normalizedQuery = query.toLocaleLowerCase("zh-CN");
+  useEffect(() => {
+    if (previousSearchOpen.current && !searchRoute.isOpen) {
+      setSelectedItem(null);
+      setFeedbackMessage(undefined);
+    }
+    previousSearchOpen.current = searchRoute.isOpen;
+  }, [searchRoute.isOpen]);
+
   const visibleItems = DEMO_ITEMS.filter(
-    (item) =>
-      (category === "推荐" || item.categoryId === category)
-      && (!normalizedQuery
-        || [item.source, item.categoryId, item.summary, item.title]
-          .filter((value): value is string => Boolean(value))
-          .some((value) =>
-            value.toLocaleLowerCase("zh-CN").includes(normalizedQuery)
-          )),
+    (item) => category === "推荐" || item.categoryId === category,
   );
-  const showLead = !query && (category === "推荐" || category === "要闻");
+  const showLead = category === "推荐" || category === "要闻";
 
   const closeDetail = () => {
     setSelectedItem(null);
     setFeedbackMessage(undefined);
-    onSecondaryPageChange?.(false);
+    onSecondaryPageChange?.(searchRoute.isOpen);
   };
 
   if (selectedItem) {
@@ -298,19 +390,34 @@ function NewsH5Demo({
     );
   }
 
-  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setCategory("推荐");
-    setQuery(searchText.trim());
-    setSearchOpen(false);
-    setShowRanking(false);
-  };
+  if (searchRoute.isOpen) {
+    return (
+      <NewsH5DemoSearch
+        favoriteItemIds={saved}
+        initialQuery={searchRoute.initialQuery}
+        onBack={searchRoute.close}
+        onOpenArticle={(itemId) => {
+          const item = [DEMO_LEAD, ...DEMO_ITEMS].find(
+            (candidate) => candidate.id === itemId,
+          );
+          if (item) {
+            setSelectedItem(item);
+            setFeedbackMessage(undefined);
+            onSecondaryPageChange?.(true);
+          }
+        }}
+        onQueryChange={searchRoute.rememberQuery}
+        onToggleFavorite={(itemId) =>
+          setSaved((current) => withSetValue(current, itemId))}
+      />
+    );
+  }
 
   return (
     <NewsHome
-      activeChannelId={query
-        ? undefined
-        : DEMO_CHANNELS.find((channel) => channel.title === category)?.id}
+      activeChannelId={DEMO_CHANNELS.find(
+        (channel) => channel.title === category,
+      )?.id}
       channels={DEMO_CHANNELS}
       favoriteItemIds={saved}
       favoritePendingItemIds={new Set()}
@@ -319,10 +426,8 @@ function NewsH5Demo({
       onChannel={(channelId) => {
         const next = DEMO_CHANNELS.find((channel) => channel.id === channelId);
         setCategory(next?.title ?? "推荐");
-        setQuery("");
         setShowRanking(false);
       }}
-      onCloseSearch={() => setSearchOpen(false)}
       onOpenArticle={(itemId) => {
         const item = [DEMO_LEAD, ...DEMO_ITEMS].find(
           (candidate) => candidate.id === itemId,
@@ -333,20 +438,12 @@ function NewsH5Demo({
           onSecondaryPageChange?.(true);
         }
       }}
+      onOpenSearch={() => searchRoute.open()}
       onRetry={() => undefined}
-      onSearch={(value) => {
-        setCategory("推荐");
-        setQuery(value.trim());
-        setShowRanking(false);
-      }}
-      onSearchChange={setSearchText}
-      onSearchOpen={() => setSearchOpen(true)}
+      onSearch={(value) => searchRoute.open(value)}
       onShowRanking={() => setShowRanking(true)}
       onToggleFavorite={(itemId) =>
         setSaved((current) => withSetValue(current, itemId))}
-      query={query}
-      searchOpen={searchOpen}
-      searchText={searchText}
       showRanking={showRanking}
       status="ready"
       trending={DEMO_TRENDING}
@@ -366,18 +463,13 @@ interface NewsHomeProps {
   onChannel(channelId?: string): void;
   loadingMore?: boolean;
   mutationError?: string;
-  onCloseSearch(): void;
   onLoadMore?(): void;
   onOpenArticle(itemId: string): void;
+  onOpenSearch(): void;
   onRetry(): void;
   onSearch(value: string): void;
-  onSearchChange(value: string): void;
-  onSearchOpen(): void;
   onShowRanking(): void;
   onToggleFavorite(itemId: string): void;
-  query?: string;
-  searchOpen: boolean;
-  searchText: string;
   showRanking: boolean;
   status: NewsFeedStatus;
   trending: readonly ViewNewsItem[];
@@ -396,18 +488,13 @@ function NewsHome({
   loadingMore = false,
   mutationError,
   onChannel,
-  onCloseSearch,
   onLoadMore,
   onOpenArticle,
+  onOpenSearch,
   onRetry,
   onSearch,
-  onSearchChange,
-  onSearchOpen,
   onShowRanking,
   onToggleFavorite,
-  query,
-  searchOpen,
-  searchText,
   showRanking,
   status,
   trending,
@@ -420,15 +507,7 @@ function NewsHome({
   const channelTitle = channels.find(
     (channel) => channel.id === activeChannelId,
   )?.title;
-  const sectionTitle = query
-    ? `“${query}”的结果`
-    : channelTitle
-      ? `${channelTitle}频道`
-      : "最新动态";
-  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    onSearch(searchText);
-  };
+  const sectionTitle = channelTitle ? `${channelTitle}频道` : "最新动态";
 
   return (
     <div className="news-h5-home">
@@ -442,35 +521,20 @@ function NewsHome({
         </div>
         <div className="news-h5-appbar__actions">
           <button
-            aria-expanded={searchOpen}
-            aria-label={searchOpen ? "关闭搜索" : "搜索新闻"}
+            aria-label="搜索新闻"
             className="news-h5-icon-button"
-            onClick={searchOpen ? onCloseSearch : onSearchOpen}
+            onClick={onOpenSearch}
             type="button"
           >
-            {searchOpen ? <X size={20} /> : <Search size={20} />}
+            <Search size={20} />
           </button>
         </div>
       </header>
 
-      {searchOpen && (
-        <form className="news-h5-search" onSubmit={submitSearch} role="search">
-          <Search aria-hidden="true" size={17} />
-          <input
-            aria-label="搜索新闻"
-            autoFocus
-            onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="搜索新闻、话题或来源"
-            value={searchText}
-          />
-          <button type="submit">搜索</button>
-        </form>
-      )}
-
       <nav aria-label="新闻分类" className="news-h5-channels">
         <button
-          aria-current={!showRanking && !activeChannelId && !query ? "page" : undefined}
-          className={!showRanking && !activeChannelId && !query ? "is-active" : ""}
+          aria-current={!showRanking && !activeChannelId ? "page" : undefined}
+          className={!showRanking && !activeChannelId ? "is-active" : ""}
           onClick={() => onChannel(undefined)}
           type="button"
         >
@@ -505,14 +569,6 @@ function NewsHome({
         {mutationError && (
           <p className="news-h5-command-error" role="alert">{mutationError}</p>
         )}
-        {query && !showRanking && (
-          <div className="news-h5-query">
-            <span>“{query}”的搜索结果</span>
-            <button onClick={() => onChannel(undefined)} type="button">
-              清除
-            </button>
-          </div>
-        )}
 
         {showRanking ? (
           <>
@@ -525,7 +581,7 @@ function NewsHome({
           <>
             <NewsFeedState onRetry={onRetry} status={status} />
 
-            {status === "ready" && hero && !query && (
+            {status === "ready" && hero && (
               <HeroStory item={hero} onOpen={() => onOpenArticle(hero.id)} />
             )}
 
@@ -579,6 +635,331 @@ function NewsHome({
         )}
       </main>
     </div>
+  );
+}
+
+interface NewsH5SearchFavoriteProps {
+  favoriteItemIds: ReadonlySet<string>;
+  onToggleFavorite(itemId: string): void;
+}
+
+interface NewsH5LiveSearchFavoriteProps
+  extends NewsH5SearchFavoriteProps {
+  favoritePendingItemIds: ReadonlySet<string>;
+}
+
+interface NewsH5LiveSearchProps extends NewsH5LiveSearchFavoriteProps {
+  initialQuery: string;
+  onBack(): void;
+  onOpenArticle(itemId: string): void;
+  onQueryChange(value: string): void;
+  service?: NewsFeedService;
+}
+
+function NewsH5LiveSearch({
+  favoriteItemIds,
+  favoritePendingItemIds,
+  initialQuery,
+  onBack,
+  onOpenArticle,
+  onQueryChange,
+  onToggleFavorite,
+  service,
+}: NewsH5LiveSearchProps) {
+  const [searchText, setSearchText] = useState(initialQuery);
+  const [submittedQuery, setSubmittedQuery] = useState(initialQuery.trim());
+  const submit = () => {
+    const value = searchText.trim();
+    onQueryChange(value);
+    setSubmittedQuery(value);
+  };
+  const clear = () => {
+    onQueryChange("");
+    setSearchText("");
+    setSubmittedQuery("");
+  };
+
+  return (
+    <NewsH5SearchFrame
+      inputValue={searchText}
+      onBack={onBack}
+      onInputChange={setSearchText}
+      onSubmit={submit}
+    >
+      {submittedQuery ? (
+        <NewsH5LiveSearchResults
+          favoriteItemIds={favoriteItemIds}
+          favoritePendingItemIds={favoritePendingItemIds}
+          key={submittedQuery}
+          onClear={clear}
+          onOpenArticle={onOpenArticle}
+          onToggleFavorite={onToggleFavorite}
+          query={submittedQuery}
+          service={service}
+        />
+      ) : (
+        <NewsH5SearchSuggestions
+          onSelect={(topic) => {
+            onQueryChange(topic);
+            setSearchText(topic);
+            setSubmittedQuery(topic);
+          }}
+        />
+      )}
+    </NewsH5SearchFrame>
+  );
+}
+
+interface NewsH5LiveSearchResultsProps
+  extends NewsH5LiveSearchFavoriteProps {
+  onClear(): void;
+  onOpenArticle(itemId: string): void;
+  query: string;
+  service?: NewsFeedService;
+}
+
+function NewsH5LiveSearchResults({
+  favoriteItemIds,
+  favoritePendingItemIds,
+  onClear,
+  onOpenArticle,
+  onToggleFavorite,
+  query,
+  service,
+}: NewsH5LiveSearchResultsProps) {
+  const controller = useNewsFeedController(service, query);
+  return (
+    <NewsH5SearchResults
+      canLoadMore={controller.canLoadMore}
+      favoriteItemIds={favoriteItemIds}
+      favoritePendingItemIds={favoritePendingItemIds}
+      items={controller.items.map((item, index) => toViewItem(item, index))}
+      loadingMore={controller.loadingMore}
+      mutationError={controller.mutationError}
+      onClear={onClear}
+      onLoadMore={() => void controller.loadMore()}
+      onOpenArticle={onOpenArticle}
+      onRetry={controller.retry}
+      onToggleFavorite={onToggleFavorite}
+      query={query}
+      status={controller.status}
+    />
+  );
+}
+
+interface NewsH5DemoSearchProps extends NewsH5SearchFavoriteProps {
+  initialQuery: string;
+  onBack(): void;
+  onOpenArticle(itemId: string): void;
+  onQueryChange(value: string): void;
+}
+
+function NewsH5DemoSearch({
+  favoriteItemIds,
+  initialQuery,
+  onBack,
+  onOpenArticle,
+  onQueryChange,
+  onToggleFavorite,
+}: NewsH5DemoSearchProps) {
+  const [searchText, setSearchText] = useState(initialQuery);
+  const [submittedQuery, setSubmittedQuery] = useState(initialQuery.trim());
+  const normalizedQuery = submittedQuery.toLocaleLowerCase("zh-CN");
+  const results = [DEMO_LEAD, ...DEMO_ITEMS].filter((item) =>
+    [item.source, item.categoryId, item.summary, item.title]
+      .filter((value): value is string => Boolean(value))
+      .some((value) =>
+        value.toLocaleLowerCase("zh-CN").includes(normalizedQuery)
+      )
+  );
+  const clear = () => {
+    onQueryChange("");
+    setSearchText("");
+    setSubmittedQuery("");
+  };
+
+  return (
+    <NewsH5SearchFrame
+      inputValue={searchText}
+      onBack={onBack}
+      onInputChange={setSearchText}
+      onSubmit={() => {
+        const value = searchText.trim();
+        onQueryChange(value);
+        setSubmittedQuery(value);
+      }}
+    >
+      {submittedQuery ? (
+        <NewsH5SearchResults
+          favoriteItemIds={favoriteItemIds}
+          favoritePendingItemIds={EMPTY_PENDING_IDS}
+          items={results}
+          onClear={clear}
+          onOpenArticle={onOpenArticle}
+          onRetry={() => undefined}
+          onToggleFavorite={onToggleFavorite}
+          query={submittedQuery}
+          status={results.length > 0 ? "ready" : "empty"}
+        />
+      ) : (
+        <NewsH5SearchSuggestions
+          onSelect={(topic) => {
+            onQueryChange(topic);
+            setSearchText(topic);
+            setSubmittedQuery(topic);
+          }}
+        />
+      )}
+    </NewsH5SearchFrame>
+  );
+}
+
+function NewsH5SearchFrame({
+  children,
+  inputValue,
+  onBack,
+  onInputChange,
+  onSubmit,
+}: {
+  children: ReactNode;
+  inputValue: string;
+  onBack(): void;
+  onInputChange(value: string): void;
+  onSubmit(): void;
+}) {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    event.currentTarget.querySelector<HTMLInputElement>("input")?.blur();
+    onSubmit();
+  };
+
+  return (
+    <div className="news-h5-search-page">
+      <header className="news-h5-search-page__header">
+        <button
+          aria-label="返回新闻列表"
+          className="news-h5-search-page__back"
+          onClick={onBack}
+          type="button"
+        >
+          <ArrowLeft size={20} />
+        </button>
+        <form className="news-h5-search" onSubmit={submit} role="search">
+          <Search aria-hidden="true" size={17} />
+          <input
+            aria-label="搜索新闻"
+            autoFocus
+            onChange={(event) => onInputChange(event.target.value)}
+            placeholder="搜索新闻、话题或来源"
+            value={inputValue}
+          />
+          <button type="submit">搜索</button>
+        </form>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+function NewsH5SearchSuggestions({
+  onSelect,
+}: {
+  onSelect(value: string): void;
+}) {
+  return (
+    <main className="news-h5-search-suggestions">
+      <h1>热门话题</h1>
+      <section aria-label="热门话题" className="news-h5-topics">
+        {TOPIC_SUGGESTIONS.map((topic) => (
+          <button
+            key={topic}
+            onClick={() => onSelect(topic)}
+            type="button"
+          >
+            <Hash size={12} />{topic}
+          </button>
+        ))}
+      </section>
+    </main>
+  );
+}
+
+interface NewsH5SearchResultsProps extends NewsH5LiveSearchFavoriteProps {
+  canLoadMore?: boolean;
+  items: readonly ViewNewsItem[];
+  loadingMore?: boolean;
+  mutationError?: string;
+  onClear(): void;
+  onLoadMore?(): void;
+  onOpenArticle(itemId: string): void;
+  onRetry(): void;
+  query: string;
+  status: NewsFeedStatus;
+}
+
+function NewsH5SearchResults({
+  canLoadMore = false,
+  favoriteItemIds,
+  favoritePendingItemIds,
+  items,
+  loadingMore = false,
+  mutationError,
+  onClear,
+  onLoadMore,
+  onOpenArticle,
+  onRetry,
+  onToggleFavorite,
+  query,
+  status,
+}: NewsH5SearchResultsProps) {
+  return (
+    <main>
+      <div className="news-h5-query">
+        <span>“{query}”的搜索结果</span>
+        <button aria-label="清除搜索" onClick={onClear} type="button">
+          清除
+        </button>
+      </div>
+      {mutationError && (
+        <p className="news-h5-command-error" role="alert">{mutationError}</p>
+      )}
+      <NewsSearchState onRetry={onRetry} query={query} status={status} />
+      {status === "ready" && (
+        <div className="news-h5-section-heading">
+          <div>
+            <h2>“{query}”的结果</h2>
+            <span><i />实时更新</span>
+          </div>
+          <small>{items.length} 条</small>
+        </div>
+      )}
+      {status === "ready" && (
+        <section className="news-h5-feed">
+          {items.map((item, index) => (
+            <ArticleCard
+              favorite={favoriteItemIds.has(item.id)}
+              favoritePending={favoritePendingItemIds.has(item.id)}
+              imageFirst={index === 0}
+              item={item}
+              key={item.id}
+              onOpen={() => onOpenArticle(item.id)}
+              onToggleFavorite={() => onToggleFavorite(item.id)}
+            />
+          ))}
+        </section>
+      )}
+      {status === "ready" && (canLoadMore || loadingMore) && (
+        <div className="news-h5-load-more">
+          <button
+            disabled={loadingMore}
+            onClick={() => onLoadMore?.()}
+            type="button"
+          >
+            {loadingMore ? "加载中…" : "加载更多"}
+          </button>
+        </div>
+      )}
+    </main>
   );
 }
 
@@ -1081,7 +1462,7 @@ function NewsFeedState({
       <section aria-live="polite" className="news-h5-state">
         <LoaderCircle className="is-spinning" size={22} />
         <h2>正在加载今日资讯</h2>
-        <p>正在连接你的个性化频道。</p>
+        <p>正在加载最新资讯。</p>
       </section>
     );
   }
@@ -1090,7 +1471,7 @@ function NewsFeedState({
       <section className="news-h5-state" role="status">
         <WifiOff size={23} />
         <h2>新闻服务未连接</h2>
-        <p>完成登录并连接新闻服务后即可查看内容。</p>
+        <p>新闻服务暂时无法连接，请稍后重试。</p>
       </section>
     );
   }
@@ -1110,6 +1491,56 @@ function NewsFeedState({
       <Search size={23} />
       <h2>暂无匹配新闻</h2>
       <p>可以切换分类或调整搜索关键词。</p>
+    </section>
+  );
+}
+
+function NewsSearchState({
+  onRetry,
+  query,
+  status,
+}: {
+  onRetry(): void;
+  query: string;
+  status: NewsFeedStatus;
+}) {
+  if (status === "ready") {
+    return null;
+  }
+  if (status === "loading") {
+    return (
+      <section aria-live="polite" className="news-h5-state">
+        <LoaderCircle className="is-spinning" size={22} />
+        <h2>正在搜索</h2>
+        <p>正在检索与“{query}”相关的资讯。</p>
+      </section>
+    );
+  }
+  if (status === "unavailable") {
+    return (
+      <section className="news-h5-state" role="status">
+        <WifiOff size={23} />
+        <h2>新闻服务未连接</h2>
+        <p>新闻服务暂时无法连接，请稍后重试。</p>
+      </section>
+    );
+  }
+  if (status === "error") {
+    return (
+      <section className="news-h5-state" role="alert">
+        <WifiOff size={23} />
+        <h2>搜索暂不可用</h2>
+        <button onClick={onRetry} type="button">
+          <RefreshCw size={14} />重试
+        </button>
+      </section>
+    );
+  }
+  return (
+    <section className="news-h5-state" role="status">
+      <Search size={23} />
+      <h2>暂无匹配新闻</h2>
+      <p>可以调整搜索关键词后重试。</p>
     </section>
   );
 }

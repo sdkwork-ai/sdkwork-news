@@ -12,7 +12,7 @@
   "generatedFiles": [
     {
       "path": "bin/publish-core.mjs",
-      "sha256": "a47e95119bf3eafcbcb2102f7024c147f967924e4e3f343d1a29effb4b6765df"
+      "sha256": "6c2553df857f332f1a19e552f24b3320632d898eea5bd7a75fa5dc13a84b141b"
     },
     {
       "path": "bin/publish.ps1",
@@ -60,7 +60,7 @@
     },
     {
       "path": "src/api/news.ts",
-      "sha256": "f38cd9e16ff057cb3a9e13a1f81e15baf544b20660506f59fe66eb02e433511a"
+      "sha256": "a9fc6e45e6247ca7e5c4e3dd9b2da51a13da3d2921735a63ee91ed1cfaa5abde"
     },
     {
       "path": "src/api/paths.ts",
@@ -72,7 +72,7 @@
     },
     {
       "path": "src/http/client.ts",
-      "sha256": "dc26863043ee769b1f0f1b000e341bff76f0fac2b70ccfc383e911221e8cd2a5"
+      "sha256": "d5a54608d354ee9b5fabaa8022528c7a92002239cfa39abab2001bd77be43940"
     },
     {
       "path": "src/http/index.ts",

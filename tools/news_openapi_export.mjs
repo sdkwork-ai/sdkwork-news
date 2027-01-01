@@ -855,19 +855,19 @@ const schemas = {
 };
 
 const appRoutes = [
-  route("get", "/app/v3/api/news/categories", "categories.list", { schema: arrayOf("NewsCategory") }, false),
-  route("get", "/app/v3/api/news/items", "items.list", { schema: arrayOf("NewsItem") }, false, listParams()),
-  route("get", "/app/v3/api/news/items/{itemId}", "items.retrieve", { schema: ref("NewsItem") }, false, [pathParam("itemId")]),
-  route("get", "/app/v3/api/news/items/by_slug/{slug}", "items.bySlug.retrieve", { schema: ref("NewsItem") }, false, [pathParam("slug")]),
+  route("get", "/app/v3/api/news/categories", "categories.list", { schema: arrayOf("NewsCategory") }, true),
+  route("get", "/app/v3/api/news/items", "items.list", { schema: arrayOf("NewsItem") }, true, publicListParams()),
+  route("get", "/app/v3/api/news/items/{itemId}", "items.retrieve", { schema: ref("NewsItem") }, true, [pathParam("itemId")]),
+  route("get", "/app/v3/api/news/items/by_slug/{slug}", "items.bySlug.retrieve", { schema: ref("NewsItem") }, true, [pathParam("slug")]),
   route("get", "/app/v3/api/news/overview", "overview.retrieve", { schema: ref("NewsOverview") }, false),
-  route("get", "/app/v3/api/news/channels", "channels.list", { schema: arrayOf("NewsChannel") }, false, pageParams()),
-  route("get", "/app/v3/api/news/channels/{channelId}/feed", "channels.feed.list", { schema: ref("NewsFeedPage") }, false, [pathParam("channelId"), ...feedParams()]),
+  route("get", "/app/v3/api/news/channels", "channels.list", { schema: arrayOf("NewsChannel") }, true, pageParams()),
+  route("get", "/app/v3/api/news/channels/{channelId}/feed", "channels.feed.list", { schema: ref("NewsFeedPage") }, true, [pathParam("channelId"), ...feedParams()]),
   route("get", "/app/v3/api/news/topics", "topics.list", { schema: arrayOf("NewsTopic") }, false, pageParams()),
   route("get", "/app/v3/api/news/topics/{topicId}/items", "topics.items.list", { schema: ref("NewsItemPage") }, false, [pathParam("topicId"), ...feedParams()]),
   route("get", "/app/v3/api/news/feed/personalized", "feed.personalized.list", { schema: ref("NewsFeedPage") }, false, feedParams()),
-  route("get", "/app/v3/api/news/items/{itemId}/related", "items.related.list", { schema: ref("NewsItemPage") }, false, [pathParam("itemId"), ...pageParams()]),
-  route("get", "/app/v3/api/news/trending", "trending.list", { schema: arrayOf("NewsTrendingMetric") }, false, pageParams()),
-  route("get", "/app/v3/api/news/search", "search.list", { schema: ref("NewsSearchResultPage") }, false, searchParams()),
+  route("get", "/app/v3/api/news/items/{itemId}/related", "items.related.list", { schema: ref("NewsItemPage") }, true, [pathParam("itemId"), ...pageParams()]),
+  route("get", "/app/v3/api/news/trending", "trending.list", { schema: arrayOf("NewsItem") }, true, pageParams()),
+  route("get", "/app/v3/api/news/search", "search.list", { schema: ref("NewsSearchResultPage") }, true, searchParams()),
   route("get", "/app/v3/api/news/search/suggestions", "search.suggestions.list", { schema: ref("NewsSearchSuggestionListResponse") }, false, suggestionParams()),
   route("post", "/app/v3/api/news/events", "events.create", { schema: ref("NewsApiResult") }, false, [], "NewsRecommendationEventCommand"),
   route("get", "/app/v3/api/news/favorites", "favorites.list", { schema: ref("NewsFavoritePage") }, false, pageParams()),
@@ -898,7 +898,7 @@ const appRoutes = [
 ];
 
 const openRoutes = [
-  route("get", "/open/v3/api/news/items", "items.list", { schema: arrayOf("NewsItem") }, true, listParams()),
+  route("get", "/open/v3/api/news/items", "items.list", { schema: arrayOf("NewsItem") }, true, publicListParams()),
   route("get", "/open/v3/api/news/items/{itemId}", "items.retrieve", { schema: ref("NewsItem") }, true, [pathParam("itemId")]),
   route("get", "/open/v3/api/news/items/by_slug/{slug}", "items.bySlug.retrieve", { schema: ref("NewsItem") }, true, [pathParam("slug")]),
   route("get", "/open/v3/api/news/channels", "channels.list", { schema: arrayOf("NewsChannel") }, true, pageParams()),
@@ -1078,6 +1078,10 @@ function listParams() {
   return [queryParam("category_id"), queryParam("q"), queryParam("status")];
 }
 
+function publicListParams() {
+  return [...listParams(), ...pageParams()];
+}
+
 function pageParams() {
   return [queryParam("cursor"), pageSizeParam()];
 }
@@ -1164,6 +1168,7 @@ function route(method, pathKey, operationId, response, isPublic, parameters = []
         401: problemResponse(),
       },
       security: isPublic ? [] : [{ AuthToken: [], AccessToken: [] }],
+      ...(isPublic ? { "x-sdkwork-auth-mode": "anonymous" } : {}),
       "x-sdkwork-owner": OWNER,
       "x-sdkwork-api-authority": "",
       "x-sdkwork-domain": DOMAIN,

@@ -15,6 +15,7 @@ through the root script itself:
 
 ```bash
 pnpm prod -- --architecture all --dry-run
+pnpm prod -- --oem-domain birdcoder.com --dry-run
 ```
 
 ## 1. What it starts and what it never starts
@@ -217,12 +218,69 @@ SDKWORK_ACCESS_TOKEN=<materialized public application access token> pnpm prod --
 | Selection has no automatable runner (for example `mini-program` alone) | print the manual step, start nothing, non-zero exit |
 | A live development session is already recorded | refuse and point at `pnpm stop` |
 
-## 10. Verification
+## 10. OEM-selected online development
+
+`pnpm prod -- --oem-domain <domain>` (or `SDKWORK_OEM_DOMAIN=<domain> pnpm
+prod`) is the governed way to run the PC and H5 applications as a named OEM
+against that binding's already deployed production environment. The domain is
+the only selector: the catalog default, a binding key, and
+`VITE_SDKWORK_OEM` are never accepted as substitutes.
+
+```bash
+pnpm prod -- --oem-domain birdcoder.com
+pnpm prod -- --oem-domain birdcoder.com --dry-run
+SDKWORK_OEM_DOMAIN=birdcoder.com pnpm prod
+```
+
+The launcher resolves the domain through `oem-binding.mjs`, requires the
+binding to be release-enabled, and pins the session to `cloud.production`. For
+the selected binding it verifies the domain-named PC and H5 files below before
+starting either renderer:
+
+- `etc/oem/<key>/config/<domain>/<domain>.sdkwork-news-pc.cloud.production.env`
+- `etc/oem/<key>/config/<domain>/<domain>.sdkwork-news-h5.cloud.production.env`
+
+Each file is checked against its manifest and the selected binding. Its OEM
+key, primary domain, lifecycle, API edge, application origin, surface, and
+public application access token claims must agree. The two surfaces keep their
+own deploy-application anchors and tokens; the session never applies the PC
+token to H5 or the reverse. These are local renderer overlays only. The
+committed default-brand `.env.<profile>` files and topology carriers are never
+rewritten. Missing or stale OEM materialization fails before startup and names
+the `oem-build-context.mjs --oem-domain <domain>` command that fixes it.
+
+OEM mode starts the complete declared PC/H5 adaptive pair behind
+`http://127.0.0.1:5575` by default: the PC Vite renderer listens internally on
+`5577`, the H5 renderer on `5578`, and the adaptive ingress routes desktop
+classes to PC and mobile classes to H5. Both renderers must become ready. A
+busy ingress/renderer port, startup failure, readiness failure, or later
+renderer exit stops the session; it never serves one device class from the
+other renderer.
+
+OEM mode uses the selected binding's `production.apiBaseUrl` directly as the
+browser API base (for `birdcoder.com`, `https://api.birdcoder.com`). The local
+entry remains the document origin, so the deployed production CORS policy must
+allow that workstation origin; the launcher probes and reports a missing
+allowance without modifying the deployed policy. The OEM command does not
+combine with `--architecture`, `--port`, `--device`, `--api-origin`,
+`--browser-api-origin`, or the same-origin fan-out fallback. Those flags remain
+available to the ordinary pinned-profile plan when no OEM domain is selected.
+
+The OEM `--dry-run` plan prints the binding key/domain, profile, edge,
+application origin, both verified surface-config paths, adaptive entry, and
+each renderer's root and port without printing a token, starting a process, or
+making a network request. A real session checks `<edge>/healthz`, records the
+supervisor/renderer pids and OEM identity in the shared development-session
+registry, and removes only its local session on stop. It remains development
+evidence and is never release, deploy, or packaging evidence.
+
+## 11. Verification
 
 ```bash
 node ../sdkwork-specs/tools/check-online-dev-standard.mjs --root .
 node --test tests/news-online-dev.test.mjs
 node tools/news-online-dev.mjs --architecture all --dry-run
+node tools/news-online-dev.mjs --oem-domain birdcoder.com --dry-run
 ```
 
 The dry-run plan lists every shipped runtime target and the exact injected keys;

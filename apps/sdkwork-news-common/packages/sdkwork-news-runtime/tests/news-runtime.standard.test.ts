@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createTokenManager } from "@sdkwork/sdk-common";
 import {
   createNewsBrowserRuntime,
@@ -24,6 +24,61 @@ describe("sdkwork-news runtime", () => {
     expect(runtime.tokenManager).toBe(tokenManager);
     expect(runtime.client).toBeDefined();
     expect(runtime.service).toBeDefined();
+  });
+
+  it("loads the public homepage feed without session credentials", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      code: 0,
+      data: {
+        items: [{
+          categoryId: "technology",
+          featured: true,
+          id: "public-article",
+          priority: 1,
+          publishedAt: "2027-01-01T00:00:00.000Z",
+          slug: "public-article",
+          status: "published",
+          summary: "Public summary",
+          tags: ["public"],
+          tenantId: "100001",
+          title: "Public homepage story",
+        }],
+        pageInfo: {
+          hasMore: false,
+          mode: "cursor",
+          nextCursor: null,
+          pageSize: 20,
+        },
+      },
+      traceId: "trace-public-runtime",
+    }), {
+      headers: { "content-type": "application/json" },
+      status: 200,
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    try {
+      const runtime = createNewsFeedRuntime({
+        newsApplicationPublicHttpUrl: "https://news.example.test",
+        tokenManager: createTokenManager(),
+      });
+
+      const page = await runtime.service.listFeed({ pageSize: 20 });
+
+      expect(page.items.map((item) => item.title)).toEqual([
+        "Public homepage story",
+      ]);
+      const [url, init] = fetchMock.mock.calls[0] as unknown as [
+        string,
+        RequestInit,
+      ];
+      const headers = new Headers(init.headers);
+      expect(url).toContain("/app/v3/api/news/items");
+      expect(headers.has("Access-Token")).toBe(false);
+      expect(headers.has("Authorization")).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("resolves the News URL from the platform gateway and strips trailing slashes", () => {
