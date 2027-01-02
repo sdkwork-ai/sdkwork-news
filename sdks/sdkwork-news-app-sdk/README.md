@@ -40,7 +40,7 @@ Extension points are limited to public exports, runtime entrypoints, SDK clients
 Owner and lifecycle status are tracked in `specs/component.spec.json`. Update that contract before changing public integration behavior.
 
 <!-- sdkwork:sdk-docs:start -->
-<!-- sdkwork-docs:hash=f29397f9d8c51e7b018555322c8d031a31f691543ef0f6847986ea6ef05b2f3a template=1 -->
+<!-- sdkwork-docs:hash=343635dd2ef780778c4ae5b109dfcaf225b8008301c019a2af479298ff2dff14 template=1 -->
 ## SDK Capability Reference (Generated)
 
 > Generated from `sdk-manifest.json`, `specs/component.spec.json`, and the family OpenAPI contract by `sdkwork-specs/tools/sync-sdk-docs.mjs`. Do not edit this block by hand; run the sync command after regenerating the SDK.
@@ -56,7 +56,7 @@ Owner and lifecycle status are tracked in `specs/component.spec.json`. Update th
 | Surface | `app-api` |
 | API prefix | `/app/v3/api` |
 | Protocol | `http-openapi` |
-| Auth | dual-token |
+| Auth | anonymous, dual-token |
 | Primary client | `see generated README` |
 | License | `AGPL-3.0-or-later` |
 
@@ -64,19 +64,19 @@ Owner and lifecycle status are tracked in `specs/component.spec.json`. Update th
 
 | Resource | Action | HTTP | Auth | Call path | Summary |
 | --- | --- | --- | --- | --- | --- |
-| `news.categories` | `list` | `GET /app/v3/api/news/categories` | dual-token | `news.categories.list` | News categories.list |
-| `news.items` | `list` | `GET /app/v3/api/news/items` | dual-token | `news.items.list` | News items.list |
-| `news.items` | `retrieve` | `GET /app/v3/api/news/items/{itemId}` | dual-token | `news.items.retrieve` | News items.retrieve |
-| `news.items.bySlug` | `retrieve` | `GET /app/v3/api/news/items/by_slug/{slug}` | dual-token | `news.items.bySlug.retrieve` | News items.bySlug.retrieve |
+| `news.categories` | `list` | `GET /app/v3/api/news/categories` | anonymous | `news.categories.list` | News categories.list |
+| `news.items` | `list` | `GET /app/v3/api/news/items` | anonymous | `news.items.list` | News items.list |
+| `news.items` | `retrieve` | `GET /app/v3/api/news/items/{itemId}` | anonymous | `news.items.retrieve` | News items.retrieve |
+| `news.items.bySlug` | `retrieve` | `GET /app/v3/api/news/items/by_slug/{slug}` | anonymous | `news.items.bySlug.retrieve` | News items.bySlug.retrieve |
 | `news.overview` | `retrieve` | `GET /app/v3/api/news/overview` | dual-token | `news.overview.retrieve` | News overview.retrieve |
-| `news.channels` | `list` | `GET /app/v3/api/news/channels` | dual-token | `news.channels.list` | News channels.list |
-| `news.channels.feed` | `list` | `GET /app/v3/api/news/channels/{channelId}/feed` | dual-token | `news.channels.feed.list` | News channels.feed.list |
+| `news.channels` | `list` | `GET /app/v3/api/news/channels` | anonymous | `news.channels.list` | News channels.list |
+| `news.channels.feed` | `list` | `GET /app/v3/api/news/channels/{channelId}/feed` | anonymous | `news.channels.feed.list` | News channels.feed.list |
 | `news.topics` | `list` | `GET /app/v3/api/news/topics` | dual-token | `news.topics.list` | News topics.list |
 | `news.topics.items` | `list` | `GET /app/v3/api/news/topics/{topicId}/items` | dual-token | `news.topics.items.list` | News topics.items.list |
 | `news.feed.personalized` | `list` | `GET /app/v3/api/news/feed/personalized` | dual-token | `news.feed.personalized.list` | News feed.personalized.list |
-| `news.items.related` | `list` | `GET /app/v3/api/news/items/{itemId}/related` | dual-token | `news.items.related.list` | News items.related.list |
-| `news.trending` | `list` | `GET /app/v3/api/news/trending` | dual-token | `news.trending.list` | News trending.list |
-| `news.search` | `list` | `GET /app/v3/api/news/search` | dual-token | `news.search.list` | News search.list |
+| `news.items.related` | `list` | `GET /app/v3/api/news/items/{itemId}/related` | anonymous | `news.items.related.list` | News items.related.list |
+| `news.trending` | `list` | `GET /app/v3/api/news/trending` | anonymous | `news.trending.list` | News trending.list |
+| `news.search` | `list` | `GET /app/v3/api/news/search` | anonymous | `news.search.list` | News search.list |
 | `news.search.suggestions` | `list` | `GET /app/v3/api/news/search/suggestions` | dual-token | `news.search.suggestions.list` | News search.suggestions.list |
 | `news.events` | `create` | `POST /app/v3/api/news/events` | dual-token | `news.events.create` | News events.create |
 | `news.favorites` | `list` | `GET /app/v3/api/news/favorites` | dual-token | `news.favorites.list` | News favorites.list |

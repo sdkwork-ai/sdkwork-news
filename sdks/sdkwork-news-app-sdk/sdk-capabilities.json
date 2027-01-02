@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "sdkwork.sdk.capabilities",
   "templateVersion": "1",
-  "sourceFingerprint": "sha256:f29397f9d8c51e7b018555322c8d031a31f691543ef0f6847986ea6ef05b2f3a",
+  "sourceFingerprint": "sha256:343635dd2ef780778c4ae5b109dfcaf225b8008301c019a2af479298ff2dff14",
   "generatedBy": "sdkwork-specs/tools/sync-sdk-docs.mjs",
   "sdkFamily": "sdkwork-news-app-sdk",
   "sdkName": "sdkwork-news-app-sdk",
@@ -13,6 +13,7 @@
   "surface": "app-api",
   "protocol": "http-openapi",
   "authModes": [
+    "anonymous",
     "dual-token"
   ],
   "primaryClient": null,
@@ -56,7 +57,7 @@
           "action": "list",
           "httpMethod": "GET",
           "path": "/app/v3/api/news/categories",
-          "auth": "dual-token",
+          "auth": "anonymous",
           "summary": "News categories.list"
         }
       ]
@@ -71,7 +72,7 @@
           "action": "list",
           "httpMethod": "GET",
           "path": "/app/v3/api/news/channels",
-          "auth": "dual-token",
+          "auth": "anonymous",
           "summary": "News channels.list"
         }
       ]
@@ -86,7 +87,7 @@
           "action": "list",
           "httpMethod": "GET",
           "path": "/app/v3/api/news/channels/{channelId}/feed",
-          "auth": "dual-token",
+          "auth": "anonymous",
           "summary": "News channels.feed.list"
         }
       ]
@@ -320,7 +321,7 @@
           "action": "list",
           "httpMethod": "GET",
           "path": "/app/v3/api/news/items",
-          "auth": "dual-token",
+          "auth": "anonymous",
           "summary": "News items.list"
         },
         {
@@ -329,7 +330,7 @@
           "action": "retrieve",
           "httpMethod": "GET",
           "path": "/app/v3/api/news/items/{itemId}",
-          "auth": "dual-token",
+          "auth": "anonymous",
           "summary": "News items.retrieve"
         }
       ]
@@ -344,7 +345,7 @@
           "action": "retrieve",
           "httpMethod": "GET",
           "path": "/app/v3/api/news/items/by_slug/{slug}",
-          "auth": "dual-token",
+          "auth": "anonymous",
           "summary": "News items.bySlug.retrieve"
         }
       ]
@@ -359,7 +360,7 @@
           "action": "list",
           "httpMethod": "GET",
           "path": "/app/v3/api/news/items/{itemId}/related",
-          "auth": "dual-token",
+          "auth": "anonymous",
           "summary": "News items.related.list"
         }
       ]
@@ -491,7 +492,7 @@
           "action": "list",
           "httpMethod": "GET",
           "path": "/app/v3/api/news/search",
-          "auth": "dual-token",
+          "auth": "anonymous",
           "summary": "News search.list"
         }
       ]
@@ -551,7 +552,7 @@
           "action": "list",
           "httpMethod": "GET",
           "path": "/app/v3/api/news/trending",
-          "auth": "dual-token",
+          "auth": "anonymous",
           "summary": "News trending.list"
         }
       ]
